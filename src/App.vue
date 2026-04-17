@@ -4,6 +4,13 @@
     <main class="main-content">
       <div class="grid-layout">
         <section class="hero-panel">
+          <div class="hero-bg">
+            <img 
+              src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=happy%20golden%20retriever%20dog%20and%20cute%20tabby%20cat%20sitting%20together%20in%20cozy%20living%20room%20with%20sunlight%20warm%20atmosphere&image_size=landscape_16_9" 
+              alt="背景" 
+              class="hero-bg-img" 
+            />
+          </div>
           <div class="hero-content">
             <h2 class="hero-title">
               分享快乐瞬间，<br />
@@ -16,13 +23,6 @@
               <button class="btn btn-primary">开始分享</button>
               <button class="btn btn-secondary">探索商城</button>
             </div>
-          </div>
-          <div class="hero-image-container">
-            <img 
-              src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=happy%20golden%20retriever%20dog%20and%20cute%20tabby%20cat%20sitting%20together%20in%20cozy%20living%20room%20with%20sunlight%20warm%20atmosphere&image_size=landscape_16_9" 
-              alt="宠物" 
-              class="hero-img" 
-            />
           </div>
         </section>
         
@@ -183,27 +183,48 @@ const products = [
   grid-template-columns: 1.2fr 0.8fr;
   grid-template-rows: auto auto;
   gap: 40px;
-  align-items: start;
+}
+
+.grid-layout > * {
+  align-self: stretch;
 }
 
 .hero-panel {
   grid-column: 1;
   grid-row: 1;
-  background-color: #fffaf0;
+  position: relative;
   border-radius: 30px;
   overflow: hidden;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: stretch;
+  min-height: 400px;
+}
+
+.hero-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.hero-bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .hero-content {
+  position: relative;
+  z-index: 2;
   padding: 60px 50px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: 25px;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(to right, rgba(255, 250, 240, 0.95), rgba(255, 250, 240, 0.7), transparent);
 }
 
 .hero-title {
@@ -259,18 +280,6 @@ const products = [
   box-shadow: 0 4px 15px rgba(255, 218, 185, 0.4);
 }
 
-.hero-image-container {
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-}
-
-.hero-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
 .pets-section {
   display: flex;
   flex-direction: column;
@@ -299,6 +308,7 @@ const products = [
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-shrink: 0;
 }
 
 .section-title {
@@ -327,6 +337,7 @@ const products = [
 .pet-cards {
   display: grid;
   gap: 20px;
+  align-items: start;
 }
 
 .pet-cards.horizontal {
@@ -337,6 +348,7 @@ const products = [
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 20px;
+  align-items: start;
 }
 
 @media (max-width: 1400px) {
@@ -371,6 +383,11 @@ const products = [
   .product-cards {
     grid-template-columns: repeat(2, 1fr);
   }
+  
+  .hero-content {
+    width: 100%;
+    background: rgba(255, 250, 240, 0.85);
+  }
 }
 
 @media (max-width: 768px) {
@@ -379,17 +396,13 @@ const products = [
   }
   
   .hero-panel {
-    grid-template-columns: 1fr;
-  }
-  
-  .hero-image-container {
-    height: 250px;
-    order: 1;
+    min-height: 300px;
   }
   
   .hero-content {
-    order: 2;
     padding: 30px 20px;
+    width: 100%;
+    background: rgba(255, 250, 240, 0.9);
   }
   
   .hero-title {
