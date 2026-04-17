@@ -8,8 +8,8 @@ class ProductBase(BaseModel):
     name: str = Field(..., min_length=1, max_length=200)
     image_url: str
     description: Optional[str] = None
-    price: Decimal = Field(..., gt=0, max_digits=10, decimal_places=2)
-    original_price: Optional[Decimal] = Field(None, gt=0, max_digits=10, decimal_places=2)
+    price: Decimal = Field(..., gt=0)
+    original_price: Optional[Decimal] = Field(None, gt=0)
     stock: int = Field(0, ge=0)
     category: Optional[str] = Field(None, max_length=50)
     is_featured: int = Field(0, ge=0, le=1)
@@ -24,8 +24,8 @@ class ProductUpdate(BaseModel):
     name: Optional[str] = Field(None, min_length=1, max_length=200)
     image_url: Optional[str] = None
     description: Optional[str] = None
-    price: Optional[Decimal] = Field(None, gt=0, max_digits=10, decimal_places=2)
-    original_price: Optional[Decimal] = Field(None, gt=0, max_digits=10, decimal_places=2)
+    price: Optional[Decimal] = Field(None, gt=0)
+    original_price: Optional[Decimal] = Field(None, gt=0)
     stock: Optional[int] = Field(None, ge=0)
     category: Optional[str] = Field(None, max_length=50)
     is_featured: Optional[int] = Field(None, ge=0, le=1)
