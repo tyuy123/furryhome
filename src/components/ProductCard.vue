@@ -31,6 +31,9 @@ const props = defineProps({
   transition: transform 0.3s ease, box-shadow 0.3s ease;
   cursor: pointer;
   border: 3px solid #f5deb3;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
 .product-card:hover {
@@ -40,9 +43,10 @@ const props = defineProps({
 
 .product-image {
   width: 100%;
-  height: 200px;
+  flex: 1;
   overflow: hidden;
   background-color: #f9f5f0;
+  min-height: 120px;
 }
 
 .product-img {

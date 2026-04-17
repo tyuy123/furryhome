@@ -45,6 +45,9 @@ const props = defineProps({
   transition: transform 0.3s ease, box-shadow 0.3s ease;
   cursor: pointer;
   border: 3px solid #f5deb3;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
 .pet-card:hover {
@@ -54,8 +57,9 @@ const props = defineProps({
 
 .pet-image {
   width: 100%;
-  height: 250px;
+  flex: 1;
   overflow: hidden;
+  min-height: 150px;
 }
 
 .pet-img {
