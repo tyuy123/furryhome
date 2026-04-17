@@ -2,34 +2,115 @@
   <div class="app">
     <NavBar />
     <main class="main-content">
-      <HeroSection />
-      <section class="featured-section">
-        <div class="pets-section">
-          <h2 class="section-title">本周精选宠物瞬间</h2>
-          <div class="pet-cards">
-            <PetCard v-for="pet in pets" :key="pet.id" :pet="pet" />
+      <div class="grid-layout">
+        <section class="hero-panel">
+          <div class="hero-content">
+            <h2 class="hero-title">
+              分享快乐瞬间，<br />
+              宠爱你的毛孩子！
+            </h2>
+            <p class="hero-subtitle">
+              欢迎来到"毛茸茸的家"——你的宠物社交与购物乐园。
+            </p>
+            <div class="hero-buttons">
+              <button class="btn btn-primary">开始分享</button>
+              <button class="btn btn-secondary">探索商城</button>
+            </div>
           </div>
-        </div>
-        <div class="products-section">
-          <h2 class="section-title">毛孩子精品推荐</h2>
+          <div class="hero-image-container">
+            <img 
+              src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=happy%20golden%20retriever%20dog%20and%20cute%20tabby%20cat%20sitting%20together%20in%20cozy%20living%20room%20with%20sunlight%20warm%20atmosphere&image_size=landscape_16_9" 
+              alt="宠物" 
+              class="hero-img" 
+            />
+          </div>
+        </section>
+        
+        <section class="pets-section top-right">
+          <div class="section-header">
+            <h2 class="section-title">本周精选宠物瞬间</h2>
+            <div class="decoration">
+              <span class="arrow">↶</span>
+              <span class="heart">❤️</span>
+            </div>
+          </div>
+          <div class="pet-cards horizontal">
+            <PetCard v-for="pet in topRightPets" :key="pet.id" :pet="pet" />
+          </div>
+        </section>
+        
+        <section class="pets-section bottom-left">
+          <div class="section-header">
+            <h2 class="section-title">本周精选宠物瞬间</h2>
+            <div class="decoration">
+              <span class="heart">❤️</span>
+              <span class="heart">❤️</span>
+            </div>
+          </div>
+          <div class="pet-cards horizontal">
+            <PetCard v-for="pet in bottomLeftPets" :key="pet.id" :pet="pet" />
+          </div>
+        </section>
+        
+        <section class="products-section">
+          <div class="section-header">
+            <h2 class="section-title">毛孩子精品推荐</h2>
+            <div class="decoration">
+              <span class="heart">❤️</span>
+            </div>
+          </div>
           <div class="product-cards">
             <ProductCard v-for="product in products" :key="product.id" :product="product" />
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </main>
   </div>
 </template>
 
 <script setup>
 import NavBar from './components/NavBar.vue'
-import HeroSection from './components/HeroSection.vue'
 import PetCard from './components/PetCard.vue'
 import ProductCard from './components/ProductCard.vue'
 
-const pets = [
+const topRightPets = [
   {
     id: 1,
+    name: 'Buddy',
+    username: 'username',
+    likes: 120,
+    comments: 35,
+    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=a%20cute%20sleeping%20cat%20close%20up%20photo&image_size=square'
+  },
+  {
+    id: 2,
+    name: 'Lily',
+    username: 'Lily',
+    likes: 120,
+    comments: 35,
+    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=a%20happy%20golden%20retriever%20dog%20running%20in%20grass&image_size=square'
+  },
+  {
+    id: 3,
+    name: 'Hamster',
+    username: 'hamster',
+    likes: 120,
+    comments: 35,
+    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=a%20cute%20hamster%20holding%20food%20close%20up&image_size=square'
+  },
+  {
+    id: 4,
+    name: 'Rabbit',
+    username: 'rubbnma',
+    likes: 120,
+    comments: 35,
+    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=a%20cute%20rabbit%20sitting%20in%20grass&image_size=square'
+  }
+]
+
+const bottomLeftPets = [
+  {
+    id: 5,
     name: 'Buddy',
     username: 'username',
     likes: 120,
@@ -37,7 +118,7 @@ const pets = [
     image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=a%20cute%20sleeping%20cat%20close%20up%20photo&image_size=square'
   },
   {
-    id: 2,
+    id: 6,
     name: 'Lily',
     username: 'Lily',
     likes: 35,
@@ -45,7 +126,7 @@ const pets = [
     image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=a%20happy%20golden%20retriever%20dog%20running%20in%20grass&image_size=square'
   },
   {
-    id: 3,
+    id: 7,
     name: 'Hamster',
     username: 'hamster',
     likes: 25,
@@ -53,7 +134,7 @@ const pets = [
     image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=a%20cute%20hamster%20holding%20food%20close%20up&image_size=square'
   },
   {
-    id: 4,
+    id: 8,
     name: 'Rabbit',
     username: 'rubbnma',
     likes: 35,
@@ -93,29 +174,162 @@ const products = [
 
 .main-content {
   padding: 20px;
-  max-width: 1400px;
+  max-width: 1600px;
   margin: 0 auto;
 }
 
-.featured-section {
+.grid-layout {
   display: grid;
   grid-template-columns: 1.2fr 0.8fr;
+  grid-template-rows: auto auto;
   gap: 40px;
-  margin-top: 40px;
+}
+
+.hero-panel {
+  grid-column: 1;
+  grid-row: 1;
+  background-color: #fffaf0;
+  border-radius: 30px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: stretch;
+}
+
+.hero-content {
+  padding: 60px 50px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 25px;
+}
+
+.hero-title {
+  font-size: 2.8rem;
+  font-weight: bold;
+  color: #5c3a21;
+  line-height: 1.3;
+  margin: 0;
+}
+
+.hero-subtitle {
+  font-size: 1.2rem;
+  color: #8b7355;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.hero-buttons {
+  display: flex;
+  gap: 20px;
+  margin-top: 15px;
+}
+
+.btn {
+  padding: 15px 40px;
+  font-size: 1.3rem;
+  font-weight: bold;
+  border: none;
+  border-radius: 30px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-primary {
+  background-color: #add8e6;
+  color: #5c3a21;
+}
+
+.btn-primary:hover {
+  background-color: #87ceeb;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(173, 216, 230, 0.4);
+}
+
+.btn-secondary {
+  background-color: #ffdab9;
+  color: #5c3a21;
+}
+
+.btn-secondary:hover {
+  background-color: #ffcba4;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(255, 218, 185, 0.4);
+}
+
+.hero-image-container {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.hero-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pets-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.top-right {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.bottom-left {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.products-section {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .section-title {
-  font-size: 2rem;
+  font-size: 1.8rem;
   color: #5c3a21;
-  margin-bottom: 30px;
-  position: relative;
-  padding-left: 10px;
+  margin: 0;
+  font-weight: bold;
+}
+
+.decoration {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.arrow {
+  font-size: 2rem;
+  color: #8b7355;
+}
+
+.heart {
+  font-size: 1.5rem;
+  color: #ff6b6b;
 }
 
 .pet-cards {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
   gap: 20px;
+}
+
+.pet-cards.horizontal {
+  grid-template-columns: repeat(4, 1fr);
 }
 
 .product-cards {
@@ -124,12 +338,32 @@ const products = [
   gap: 20px;
 }
 
-@media (max-width: 1200px) {
-  .featured-section {
+@media (max-width: 1400px) {
+  .grid-layout {
     grid-template-columns: 1fr;
   }
   
-  .pet-cards {
+  .hero-panel {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  
+  .top-right {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  
+  .bottom-left {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  
+  .products-section {
+    grid-column: 1;
+    grid-row: 4;
+  }
+  
+  .pet-cards.horizontal {
     grid-template-columns: repeat(2, 1fr);
   }
   
@@ -143,7 +377,34 @@ const products = [
     padding: 10px;
   }
   
-  .pet-cards {
+  .hero-panel {
+    grid-template-columns: 1fr;
+  }
+  
+  .hero-image-container {
+    height: 250px;
+    order: 1;
+  }
+  
+  .hero-content {
+    order: 2;
+    padding: 30px 20px;
+  }
+  
+  .hero-title {
+    font-size: 1.8rem;
+  }
+  
+  .hero-buttons {
+    flex-direction: column;
+  }
+  
+  .btn {
+    width: 100%;
+    text-align: center;
+  }
+  
+  .pet-cards.horizontal {
     grid-template-columns: 1fr;
   }
   
