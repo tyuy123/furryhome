@@ -45,7 +45,6 @@ const props = defineProps({
   transition: transform 0.3s ease, box-shadow 0.3s ease;
   cursor: pointer;
   border: 3px solid #f5deb3;
-  height: 100%;
   display: flex;
   flex-direction: column;
 }
@@ -57,9 +56,9 @@ const props = defineProps({
 
 .pet-image {
   width: 100%;
-  flex: 1;
+  aspect-ratio: 1/1;
   overflow: hidden;
-  min-height: 150px;
+  flex-shrink: 0;
 }
 
 .pet-img {
@@ -70,6 +69,7 @@ const props = defineProps({
 
 .pet-info {
   padding: 15px;
+  flex-shrink: 0;
 }
 
 .pet-header {
@@ -85,6 +85,7 @@ const props = defineProps({
   border-radius: 50%;
   overflow: hidden;
   border: 2px solid #ffdab9;
+  flex-shrink: 0;
 }
 
 .avatar-img {
@@ -96,6 +97,7 @@ const props = defineProps({
 .pet-details {
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 .pet-name {
@@ -103,12 +105,18 @@ const props = defineProps({
   font-weight: bold;
   color: #5c3a21;
   margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .pet-username {
   font-size: 0.8rem;
   color: #a0826d;
   margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .pet-stats {
@@ -124,6 +132,7 @@ const props = defineProps({
   background-color: #fffaf0;
   padding: 5px 10px;
   border-radius: 15px;
+  flex-shrink: 0;
 }
 
 .stat-icon {
@@ -134,11 +143,5 @@ const props = defineProps({
   font-size: 0.9rem;
   font-weight: bold;
   color: #5c3a21;
-}
-
-@media (max-width: 768px) {
-  .pet-image {
-    height: 200px;
-  }
 }
 </style>

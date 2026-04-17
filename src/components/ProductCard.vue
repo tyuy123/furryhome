@@ -31,7 +31,6 @@ const props = defineProps({
   transition: transform 0.3s ease, box-shadow 0.3s ease;
   cursor: pointer;
   border: 3px solid #f5deb3;
-  height: 100%;
   display: flex;
   flex-direction: column;
 }
@@ -43,10 +42,10 @@ const props = defineProps({
 
 .product-image {
   width: 100%;
-  flex: 1;
+  aspect-ratio: 1/1;
   overflow: hidden;
   background-color: #f9f5f0;
-  min-height: 120px;
+  flex-shrink: 0;
 }
 
 .product-img {
@@ -57,6 +56,7 @@ const props = defineProps({
 
 .product-info {
   padding: 15px;
+  flex-shrink: 0;
 }
 
 .product-name {
@@ -64,6 +64,9 @@ const props = defineProps({
   font-weight: bold;
   color: #5c3a21;
   margin: 0 0 10px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .product-row {
@@ -90,16 +93,11 @@ const props = defineProps({
   align-items: center;
   justify-content: center;
   transition: all 0.3s ease;
+  flex-shrink: 0;
 }
 
 .cart-btn:hover {
   background-color: #87ceeb;
   transform: scale(1.1);
-}
-
-@media (max-width: 768px) {
-  .product-image {
-    height: 180px;
-  }
 }
 </style>

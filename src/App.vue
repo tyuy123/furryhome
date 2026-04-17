@@ -176,17 +176,14 @@ const products = [
   padding: 20px;
   max-width: 1600px;
   margin: 0 auto;
-  height: calc(100vh - 150px);
-  min-height: 600px;
 }
 
 .grid-layout {
   display: grid;
   grid-template-columns: 1.2fr 0.8fr;
-  grid-template-rows: 1fr 1fr;
+  grid-template-rows: auto auto;
   gap: 40px;
-  align-items: stretch;
-  height: 100%;
+  align-items: start;
 }
 
 .hero-panel {
@@ -278,7 +275,6 @@ const products = [
   display: flex;
   flex-direction: column;
   gap: 20px;
-  height: 100%;
 }
 
 .top-right {
@@ -297,7 +293,6 @@ const products = [
   display: flex;
   flex-direction: column;
   gap: 20px;
-  height: 100%;
 }
 
 .section-header {
@@ -332,7 +327,6 @@ const products = [
 .pet-cards {
   display: grid;
   gap: 20px;
-  flex: 1;
 }
 
 .pet-cards.horizontal {
@@ -343,7 +337,6 @@ const products = [
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 20px;
-  flex: 1;
 }
 
 @media (max-width: 1400px) {
