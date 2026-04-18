@@ -37,9 +37,8 @@ def get_featured_products(
     db: Session = Depends(get_db)
 ):
     products = db.query(Product).filter(
-        Product.is_featured == 1,
         Product.is_active == 1
-    ).order_by(desc(Product.created_at)).limit(limit).all()
+    ).order_by(desc(Product.is_featured), desc(Product.created_at)).limit(limit).all()
     return products
 
 
