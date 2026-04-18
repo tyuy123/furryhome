@@ -22,6 +22,7 @@ class User(Base):
     pets = relationship("Pet", back_populates="owner", cascade="all, delete-orphan")
     likes = relationship("PetLike", back_populates="user", cascade="all, delete-orphan")
     comments = relationship("PetComment", back_populates="user", cascade="all, delete-orphan")
+    orders = relationship("Order", back_populates="user", cascade="all, delete-orphan")
 
     def __repr__(self):
         return f"<User {self.username}>"
