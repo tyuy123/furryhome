@@ -1,163 +1,147 @@
 <template>
-  <div class="auth-page">
-    <div class="auth-container">
-      <div class="auth-left">
-        <div class="auth-illustration">
-          <img 
-            src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=group%20of%20cute%20puppies%20and%20kittens%20playing%20together%20in%20sunny%20garden%20happy%20pet%20friends%20illustration&image_size=portrait_4_3" 
-            alt="可爱的宠物们" 
-            class="illustration-img" 
+  <div class="auth-card-modal">
+    <button class="close-btn" @click="$emit('close')">✕</button>
+    
+    <div class="auth-header">
+      <div class="logo-small">
+        <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cute%20dog%20and%20cat%20cartoon%20icon%20circle%20logo&image_size=square" alt="Logo" class="logo-img" />
+      </div>
+      <h1 class="auth-title">注册</h1>
+      <p class="auth-subtitle">创建你的毛茸茸的家账户</p>
+    </div>
+    
+    <form @submit.prevent="handleRegister" class="auth-form">
+      <div class="form-group">
+        <label class="form-label">
+          <span class="label-icon">👤</span>
+          用户名
+        </label>
+        <input 
+          v-model="form.username" 
+          type="text" 
+          placeholder="请输入用户名（2-50字符）" 
+          class="form-input"
+          :disabled="loading"
+          autocomplete="username"
+        />
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">
+          <span class="label-icon">📧</span>
+          邮箱
+        </label>
+        <input 
+          v-model="form.email" 
+          type="email" 
+          placeholder="请输入邮箱地址" 
+          class="form-input"
+          :disabled="loading"
+          autocomplete="email"
+        />
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">
+          <span class="label-icon">🏷️</span>
+          昵称（选填）
+        </label>
+        <input 
+          v-model="form.nickname" 
+          type="text" 
+          placeholder="请输入昵称" 
+          class="form-input"
+          :disabled="loading"
+          autocomplete="nickname"
+        />
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">
+          <span class="label-icon">🔒</span>
+          密码
+        </label>
+        <div class="password-input-wrapper">
+          <input 
+            v-model="form.password" 
+            :type="showPassword ? 'text' : 'password'" 
+            placeholder="请输入密码（至少6位）" 
+            class="form-input password-input"
+            :disabled="loading"
+            autocomplete="new-password"
           />
-        </div>
-        <div class="auth-welcome">
-          <h2>加入我们！</h2>
-          <p>创建账户，与全世界的宠物爱好者分享你的毛孩子</p>
-          <div class="decoration-hearts">
-            <span class="heart">❤️</span>
-            <span class="heart">❤️</span>
-            <span class="heart">❤️</span>
-          </div>
+          <button 
+            type="button" 
+            class="password-toggle"
+            @click="showPassword = !showPassword"
+            tabindex="-1"
+          >
+            {{ showPassword ? '🙈' : '👁️' }}
+          </button>
         </div>
       </div>
       
-      <div class="auth-right">
-        <div class="auth-card">
-          <div class="auth-header">
-            <div class="logo-small">
-              <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cute%20dog%20and%20cat%20cartoon%20icon%20circle%20logo&image_size=square" alt="Logo" class="logo-img" />
-            </div>
-            <h1 class="auth-title">注册</h1>
-            <p class="auth-subtitle">创建你的毛茸茸的家账户</p>
-          </div>
-          
-          <form @submit.prevent="handleRegister" class="auth-form">
-            <div class="form-group">
-              <label class="form-label">
-                <span class="label-icon">👤</span>
-                用户名
-              </label>
-              <input 
-                v-model="form.username" 
-                type="text" 
-                placeholder="请输入用户名（2-50字符）" 
-                class="form-input"
-                :disabled="loading"
-              />
-            </div>
-            
-            <div class="form-group">
-              <label class="form-label">
-                <span class="label-icon">📧</span>
-                邮箱
-              </label>
-              <input 
-                v-model="form.email" 
-                type="email" 
-                placeholder="请输入邮箱地址" 
-                class="form-input"
-                :disabled="loading"
-              />
-            </div>
-            
-            <div class="form-group">
-              <label class="form-label">
-                <span class="label-icon">🏷️</span>
-                昵称（选填）
-              </label>
-              <input 
-                v-model="form.nickname" 
-                type="text" 
-                placeholder="请输入昵称" 
-                class="form-input"
-                :disabled="loading"
-              />
-            </div>
-            
-            <div class="form-group">
-              <label class="form-label">
-                <span class="label-icon">🔒</span>
-                密码
-              </label>
-              <div class="password-input-wrapper">
-                <input 
-                  v-model="form.password" 
-                  :type="showPassword ? 'text' : 'password'" 
-                  placeholder="请输入密码（至少6位）" 
-                  class="form-input password-input"
-                  :disabled="loading"
-                />
-                <button 
-                  type="button" 
-                  class="password-toggle"
-                  @click="showPassword = !showPassword"
-                >
-                  {{ showPassword ? '🙈' : '👁️' }}
-                </button>
-              </div>
-            </div>
-            
-            <div class="form-group">
-              <label class="form-label">
-                <span class="label-icon">🔒</span>
-                确认密码
-              </label>
-              <div class="password-input-wrapper">
-                <input 
-                  v-model="form.confirmPassword" 
-                  :type="showConfirmPassword ? 'text' : 'password'" 
-                  placeholder="请再次输入密码" 
-                  class="form-input password-input"
-                  :disabled="loading"
-                  @keyup.enter="handleRegister"
-                />
-                <button 
-                  type="button" 
-                  class="password-toggle"
-                  @click="showConfirmPassword = !showConfirmPassword"
-                >
-                  {{ showConfirmPassword ? '🙈' : '👁️' }}
-                </button>
-              </div>
-            </div>
-            
-            <div class="form-agreement">
-              <label class="agreement-label">
-                <input type="checkbox" v-model="form.agreed" :disabled="loading" />
-                <span>我已阅读并同意 <a href="#" class="link-text">用户协议</a> 和 <a href="#" class="link-text">隐私政策</a></span>
-              </label>
-            </div>
-            
-            <button 
-              type="submit" 
-              class="btn-submit"
-              :disabled="loading"
-            >
-              <span v-if="loading" class="loading-spinner"></span>
-              <span v-else>{{ loading ? '注册中...' : '注册' }}</span>
-            </button>
-          </form>
-          
-          <div class="divider">
-            <span class="divider-text">或</span>
-          </div>
-          
-          <div class="social-login">
-            <button class="social-btn">
-              <span class="social-icon">🐶</span>
-              <span>微信注册</span>
-            </button>
-            <button class="social-btn">
-              <span class="social-icon">🐱</span>
-              <span>QQ注册</span>
-            </button>
-          </div>
-          
-          <div class="auth-footer">
-            <span>已有账户？</span>
-            <a href="#" class="switch-link" @click.prevent="$emit('switchToLogin')">立即登录</a>
-          </div>
+      <div class="form-group">
+        <label class="form-label">
+          <span class="label-icon">🔒</span>
+          确认密码
+        </label>
+        <div class="password-input-wrapper">
+          <input 
+            v-model="form.confirmPassword" 
+            :type="showConfirmPassword ? 'text' : 'password'" 
+            placeholder="请再次输入密码" 
+            class="form-input password-input"
+            :disabled="loading"
+            @keyup.enter="handleRegister"
+            autocomplete="new-password"
+          />
+          <button 
+            type="button" 
+            class="password-toggle"
+            @click="showConfirmPassword = !showConfirmPassword"
+            tabindex="-1"
+          >
+            {{ showConfirmPassword ? '🙈' : '👁️' }}
+          </button>
         </div>
       </div>
+      
+      <div class="form-agreement">
+        <label class="agreement-label">
+          <input type="checkbox" v-model="form.agreed" :disabled="loading" />
+          <span>我已阅读并同意 <a href="#" class="link-text">用户协议</a> 和 <a href="#" class="link-text">隐私政策</a></span>
+        </label>
+      </div>
+      
+      <button 
+        type="submit" 
+        class="btn-submit"
+        :disabled="loading"
+      >
+        <span v-if="loading" class="loading-spinner"></span>
+        <span v-else>{{ loading ? '注册中...' : '注册' }}</span>
+      </button>
+    </form>
+    
+    <div class="divider">
+      <span class="divider-text">或</span>
+    </div>
+    
+    <div class="social-login">
+      <button class="social-btn" type="button">
+        <span class="social-icon">🐶</span>
+        <span>微信注册</span>
+      </button>
+      <button class="social-btn" type="button">
+        <span class="social-icon">🐱</span>
+        <span>QQ注册</span>
+      </button>
+    </div>
+    
+    <div class="auth-footer">
+      <span>已有账户？</span>
+      <a href="#" class="switch-link" @click.prevent="$emit('switchToLogin')">立即登录</a>
     </div>
   </div>
 </template>
@@ -165,7 +149,7 @@
 <script setup>
 import { ref, reactive } from 'vue'
 
-const emit = defineEmits(['switchToLogin', 'registerSuccess'])
+const emit = defineEmits(['switchToLogin', 'registerSuccess', 'close'])
 
 const form = reactive({
   username: '',
@@ -228,7 +212,6 @@ const handleRegister = async () => {
     })
     
     if (response.ok) {
-      const data = await response.json()
       alert('注册成功！请登录')
       emit('registerSuccess', { username: form.username })
     } else {
@@ -245,125 +228,55 @@ const handleRegister = async () => {
 </script>
 
 <style scoped>
-.auth-page {
-  min-height: 100vh;
-  background-color: #fff8e6;
-  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><text x="10" y="40" font-size="30" opacity="0.05">🐾</text><text x="60" y="80" font-size="20" opacity="0.05">🐾</text></svg>');
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 40px 20px;
-}
-
-.auth-container {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0;
-  max-width: 1100px;
-  width: 100%;
+.auth-card-modal {
+  position: relative;
   background: #fffaf0;
-  border-radius: 30px;
-  overflow: hidden;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
-}
-
-.auth-left {
-  background: linear-gradient(135deg, #ffdab9 0%, #ffcba4 100%);
-  padding: 40px 35px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 30px;
-}
-
-.auth-illustration {
-  width: 100%;
-  max-width: 320px;
   border-radius: 25px;
-  overflow: hidden;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
-}
-
-.illustration-img {
+  padding: 25px 35px;
   width: 100%;
-  height: auto;
-  display: block;
-}
-
-.auth-welcome {
-  text-align: center;
-}
-
-.auth-welcome h2 {
-  font-size: 1.8rem;
-  color: #5c3a21;
-  margin-bottom: 12px;
-  font-weight: bold;
-}
-
-.auth-welcome p {
-  font-size: 1rem;
-  color: #8b7355;
-  line-height: 1.6;
-}
-
-.decoration-hearts {
-  display: flex;
-  justify-content: center;
-  gap: 12px;
-  margin-top: 20px;
-}
-
-.heart {
-  font-size: 1.5rem;
-  opacity: 0.7;
-  animation: heartbeat 1.5s ease-in-out infinite;
-}
-
-.heart:nth-child(2) {
-  animation-delay: 0.2s;
-}
-
-.heart:nth-child(3) {
-  animation-delay: 0.4s;
-}
-
-@keyframes heartbeat {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.15); }
-}
-
-.auth-right {
-  padding: 35px 50px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  max-width: 420px;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+  border: 3px solid #ffdab9;
+  max-height: 90vh;
   overflow-y: auto;
-  max-height: 100vh;
 }
 
-.auth-card {
-  width: 100%;
-  max-width: 380px;
+.close-btn {
+  position: absolute;
+  top: 15px;
+  right: 20px;
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  color: #8b7355;
+  cursor: pointer;
+  padding: 5px;
+  transition: all 0.3s ease;
+  z-index: 10;
+}
+
+.close-btn:hover {
+  color: #5c3a21;
+  transform: scale(1.1);
 }
 
 .auth-header {
   text-align: center;
-  margin-bottom: 25px;
+  margin-bottom: 20px;
+  padding-top: 10px;
 }
 
 .logo-small {
-  width: 60px;
-  height: 60px;
+  width: 55px;
+  height: 55px;
   border-radius: 50%;
-  background-color: #ffe4b5;
+  background-color: #ffdab9;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  margin: 0 auto 15px;
-  border: 3px solid #d2691e;
+  margin: 0 auto 12px;
+  border: 2px solid #d2691e;
 }
 
 .logo-small .logo-img {
@@ -373,52 +286,53 @@ const handleRegister = async () => {
 }
 
 .auth-title {
-  font-size: 1.7rem;
+  font-size: 1.6rem;
   color: #5c3a21;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
   font-weight: bold;
 }
 
 .auth-subtitle {
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   color: #8b7355;
 }
 
 .auth-form {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
 }
 
 .form-group {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .form-label {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 0.95rem;
+  gap: 5px;
+  font-size: 0.9rem;
   color: #5c3a21;
   font-weight: 600;
 }
 
 .label-icon {
-  font-size: 1.1rem;
+  font-size: 1rem;
 }
 
 .form-input {
   width: 100%;
-  padding: 12px 18px;
+  padding: 12px 16px;
   font-size: 0.95rem;
   border: 2px solid #f5deb3;
-  border-radius: 12px;
+  border-radius: 10px;
   background-color: #fffaf0;
   color: #5c3a21;
   transition: all 0.3s ease;
   outline: none;
+  box-sizing: border-box;
 }
 
 .form-input::placeholder {
@@ -428,7 +342,7 @@ const handleRegister = async () => {
 .form-input:focus {
   border-color: #ffdab9;
   background-color: #fff;
-  box-shadow: 0 0 0 4px rgba(255, 218, 185, 0.3);
+  box-shadow: 0 0 0 3px rgba(255, 218, 185, 0.3);
 }
 
 .password-input-wrapper {
@@ -436,7 +350,7 @@ const handleRegister = async () => {
 }
 
 .password-input {
-  padding-right: 55px;
+  padding-right: 50px;
 }
 
 .password-toggle {
@@ -446,7 +360,7 @@ const handleRegister = async () => {
   transform: translateY(-50%);
   background: none;
   border: none;
-  font-size: 1.2rem;
+  font-size: 1.1rem;
   cursor: pointer;
   padding: 5px;
 }
@@ -458,7 +372,7 @@ const handleRegister = async () => {
 .agreement-label {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
+  gap: 6px;
   cursor: pointer;
   color: #5c3a21;
   font-size: 0.85rem;
@@ -485,13 +399,13 @@ const handleRegister = async () => {
 
 .btn-submit {
   width: 100%;
-  padding: 14px;
-  font-size: 1.1rem;
+  padding: 13px;
+  font-size: 1.05rem;
   font-weight: bold;
   color: #5c3a21;
   background: linear-gradient(135deg, #ffdab9 0%, #ffcba4 100%);
   border: none;
-  border-radius: 12px;
+  border-radius: 10px;
   cursor: pointer;
   transition: all 0.3s ease;
   display: flex;
@@ -502,7 +416,7 @@ const handleRegister = async () => {
 
 .btn-submit:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(255, 218, 185, 0.5);
+  box-shadow: 0 5px 18px rgba(255, 218, 185, 0.5);
 }
 
 .btn-submit:disabled {
@@ -511,9 +425,9 @@ const handleRegister = async () => {
 }
 
 .loading-spinner {
-  width: 18px;
-  height: 18px;
-  border: 3px solid rgba(92, 58, 33, 0.3);
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(92, 58, 33, 0.3);
   border-top-color: #5c3a21;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
@@ -526,7 +440,7 @@ const handleRegister = async () => {
 .divider {
   display: flex;
   align-items: center;
-  margin: 22px 0;
+  margin: 18px 0;
 }
 
 .divider::before,
@@ -538,14 +452,14 @@ const handleRegister = async () => {
 }
 
 .divider-text {
-  padding: 0 18px;
+  padding: 0 12px;
   color: #a0826d;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
 }
 
 .social-login {
   display: flex;
-  gap: 12px;
+  gap: 10px;
   justify-content: center;
 }
 
@@ -553,14 +467,14 @@ const handleRegister = async () => {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 10px 20px;
+  padding: 9px 18px;
   background-color: #fffaf0;
   border: 2px solid #f5deb3;
-  border-radius: 10px;
+  border-radius: 8px;
   cursor: pointer;
   transition: all 0.3s ease;
   color: #5c3a21;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
 }
 
 .social-btn:hover {
@@ -569,14 +483,14 @@ const handleRegister = async () => {
 }
 
 .social-icon {
-  font-size: 1.2rem;
+  font-size: 1.1rem;
 }
 
 .auth-footer {
   text-align: center;
-  margin-top: 25px;
+  margin-top: 18px;
   color: #8b7355;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
 }
 
 .switch-link {
@@ -591,31 +505,18 @@ const handleRegister = async () => {
   color: #e55555;
 }
 
-@media (max-width: 900px) {
-  .auth-container {
-    grid-template-columns: 1fr;
-  }
-  
-  .auth-left {
-    display: none;
-  }
-  
-  .auth-right {
-    padding: 30px 25px;
-  }
-}
-
 @media (max-width: 480px) {
-  .auth-page {
-    padding: 15px 10px;
-  }
-  
-  .auth-right {
-    padding: 25px 15px;
+  .auth-card-modal {
+    padding: 20px 18px;
+    border-radius: 18px;
   }
   
   .auth-title {
-    font-size: 1.5rem;
+    font-size: 1.4rem;
+  }
+  
+  .form-input {
+    padding: 11px 14px;
   }
   
   .social-login {

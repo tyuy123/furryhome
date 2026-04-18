@@ -438,16 +438,12 @@ onMounted(() => {
   justify-content: center;
   padding: 20px;
   overflow-y: auto;
+  backdrop-filter: blur(4px);
 }
 
-.auth-modal::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  backdrop-filter: blur(4px);
+.auth-modal > * {
+  position: relative;
+  z-index: 1;
 }
 
 @media (max-width: 1400px) {
