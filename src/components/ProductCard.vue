@@ -17,8 +17,6 @@
 </template>
 
 <script setup>
-import { useCart } from '../composables/useCart.js'
-
 const props = defineProps({
   product: {
     type: Object,
@@ -28,10 +26,7 @@ const props = defineProps({
 
 const emit = defineEmits(['buy', 'add-to-cart'])
 
-const { addToCart } = useCart()
-
 const handleAddToCart = () => {
-  addToCart(props.product, 1)
   emit('add-to-cart', props.product)
 }
 
