@@ -9,6 +9,7 @@ from app.routers.auth import get_current_active_admin
 router = APIRouter(prefix="/stats", tags=["数据统计"])
 
 
+@router.get("")
 @router.get("/")
 def get_stats(
     current_user: User = Depends(get_current_active_admin),
