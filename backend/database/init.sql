@@ -143,7 +143,7 @@ INSERT INTO users (username, email, password_hash, nickname, is_admin) VALUES
 (
     'admin', 
     'admin@furryhome.com', 
-    '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/odqKf5bD2p8JmX/2',
+    '$2b$12$qmxHkX.EWPCwX3ybQRrAcOtfTpTLrCrO9f9hI3zTQ5HOAgqsHWDae',
     '管理员',
     1
 );
@@ -153,7 +153,7 @@ INSERT INTO users (username, email, password_hash, nickname, avatar_url, bio) VA
 (
     'user1', 
     'user1@example.com', 
-    '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/odqKf5bD2p8JmX/2',
+    '$2b$12$NOXW9DOaE8uAF0kavTYh8eWNaxBsVrvLVw3J86KE3ER3pXTnKE1Oq',
     '花花',
     'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=a%20cute%20cat%20avatar%20icon&image_size=square',
     '喜欢小动物的铲屎官'
@@ -161,7 +161,7 @@ INSERT INTO users (username, email, password_hash, nickname, avatar_url, bio) VA
 (
     'user2', 
     'user2@example.com', 
-    '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/odqKf5bD2p8JmX/2',
+    '$2b$12$NOXW9DOaE8uAF0kavTYh8eWNaxBsVrvLVw3J86KE3ER3pXTnKE1Oq',
     'Lily',
     'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=a%20cute%20dog%20avatar%20icon&image_size=square',
     '热爱分享宠物日常'
@@ -169,7 +169,7 @@ INSERT INTO users (username, email, password_hash, nickname, avatar_url, bio) VA
 (
     'user3', 
     'user3@example.com', 
-    '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/odqKf5bD2p8JmX/2',
+    '$2b$12$NOXW9DOaE8uAF0kavTYh8eWNaxBsVrvLVw3J86KE3ER3pXTnKE1Oq',
     '小仓鼠',
     'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=a%20cute%20hamster%20avatar%20icon&image_size=square',
     '养了三只小仓鼠'
