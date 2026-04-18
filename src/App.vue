@@ -219,41 +219,49 @@ const bottomLeftPets = [
   }
 ]
 
+const getDefaultProducts = () => [
+  {
+    id: 1,
+    name: '舒适猫窝',
+    price: 45.00,
+    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=a%20cozy%20soft%20cat%20bed%20round%20shape&image_size=square'
+  },
+  {
+    id: 2,
+    name: '营养狗粮',
+    price: 29.99,
+    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=premium%20dog%20food%20bag%20with%20dog%20image&image_size=square'
+  },
+  {
+    id: 3,
+    name: '互动玩具',
+    price: 18.50,
+    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=colorful%20pet%20toys%20balls%20and%20chew%20toys&image_size=square'
+  }
+]
+
 const fetchProducts = async () => {
   loadingProducts.value = true
   try {
     const response = await fetch('/api/products/featured?limit=3')
     if (response.ok) {
       const data = await response.json()
-      products.value = data.map(p => ({
-        id: p.id,
-        name: p.name,
-        price: parseFloat(p.price),
-        image: p.image_url
-      }))
+      if (data && data.length > 0) {
+        products.value = data.map(p => ({
+          id: p.id,
+          name: p.name,
+          price: parseFloat(p.price),
+          image: p.image_url
+        }))
+      } else {
+        products.value = getDefaultProducts()
+      }
+    } else {
+      products.value = getDefaultProducts()
     }
   } catch (error) {
     console.error('Failed to fetch products:', error)
-    products.value = [
-      {
-        id: 1,
-        name: '舒适猫窝',
-        price: 45.00,
-        image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=a%20cozy%20soft%20cat%20bed%20round%20shape&image_size=square'
-      },
-      {
-        id: 2,
-        name: '营养狗粮',
-        price: 29.99,
-        image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=premium%20dog%20food%20bag%20with%20dog%20image&image_size=square'
-      },
-      {
-        id: 3,
-        name: '互动玩具',
-        price: 18.50,
-        image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=colorful%20pet%20toys%20balls%20and%20chew%20toys&image_size=square'
-      }
-    ]
+    products.value = getDefaultProducts()
   } finally {
     loadingProducts.value = false
   }
