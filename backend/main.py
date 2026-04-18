@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 
 from app.config import settings
 from app.database import Base, engine
-from app.routers import auth_router, pets_router, products_router
+from app.routers import auth_router, pets_router, products_router, users_router, orders_router, stats_router
 
 
 def create_tables():
@@ -34,6 +34,9 @@ app.add_middleware(
 app.include_router(auth_router, prefix=settings.API_PREFIX)
 app.include_router(pets_router, prefix=settings.API_PREFIX)
 app.include_router(products_router, prefix=settings.API_PREFIX)
+app.include_router(users_router, prefix=settings.API_PREFIX)
+app.include_router(orders_router, prefix=settings.API_PREFIX)
+app.include_router(stats_router, prefix=settings.API_PREFIX)
 
 
 @app.get("/")

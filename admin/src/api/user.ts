@@ -35,10 +35,21 @@ export interface UpdateUserParams {
 }
 
 export const getUserList = (params?: UserListParams) => {
+  const queryParams: any = {}
+  if (params?.limit !== undefined) {
+    queryParams.limit = params.limit
+  }
+  if (params?.page !== undefined && params?.limit !== undefined) {
+    queryParams.skip = (params.page - 1) * params.limit
+  }
+  if (params?.keyword) {
+    queryParams.keyword = params.keyword
+  }
+  
   return request<User[]>({
     url: '/users',
     method: 'get',
-    params
+    params: queryParams
   })
 }
 

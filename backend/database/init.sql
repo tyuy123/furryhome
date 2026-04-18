@@ -81,7 +81,38 @@ CREATE TABLE IF NOT EXISTS pet_comments (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================
--- 5. 商品表 (products)
+-- 5. 订单表 (orders)
+-- ============================================
+CREATE TABLE IF NOT EXISTS orders (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    order_no VARCHAR(50) NOT NULL UNIQUE,
+    user_id INT NOT NULL,
+    product_id INT NOT NULL,
+    product_name VARCHAR(200) NOT NULL,
+    product_image TEXT,
+    product_price DECIMAL(10, 2) NOT NULL,
+    quantity INT DEFAULT 1,
+    total_amount DECIMAL(10, 2) NOT NULL,
+    status VARCHAR(20) DEFAULT 'pending',
+    receiver_name VARCHAR(50),
+    receiver_phone VARCHAR(20),
+    receiver_address TEXT,
+    paid_at DATETIME,
+    shipped_at DATETIME,
+    completed_at DATETIME,
+    is_active TINYINT(1) DEFAULT 1,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_order_no (order_no),
+    INDEX idx_user_id (user_id),
+    INDEX idx_status (status),
+    INDEX idx_created_at (created_at),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================
+-- 6. 商品表 (products)
 -- ============================================
 CREATE TABLE IF NOT EXISTS products (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -239,6 +270,83 @@ INSERT INTO products (name, image_url, description, price, original_price, stock
     '狗用品',
     0,
     1
+);
+
+-- 插入订单测试数据
+INSERT INTO orders (
+    order_no, user_id, product_id, product_name, product_image, 
+    product_price, quantity, total_amount, status, 
+    receiver_name, receiver_phone, receiver_address
+) VALUES
+(
+    'FH202403200001',
+    2,
+    1,
+    '舒适猫窝',
+    'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=a%20cozy%20soft%20cat%20bed%20round%20shape&image_size=square',
+    45.00,
+    2,
+    90.00,
+    'paid',
+    '花花',
+    '138****8888',
+    '北京市朝阳区xxx街道xxx号'
+),
+(
+    'FH202403190002',
+    3,
+    2,
+    '营养狗粮',
+    'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=premium%20dog%20food%20bag%20with%20dog%20image&image_size=square',
+    29.99,
+    3,
+    89.97,
+    'shipped',
+    'Lily',
+    '139****6666',
+    '上海市浦东新区xxx路xxx号'
+),
+(
+    'FH202403180003',
+    4,
+    3,
+    '互动玩具',
+    'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=colorful%20pet%20toys%20balls%20and%20chew%20toys&image_size=square',
+    18.50,
+    5,
+    92.50,
+    'completed',
+    '小仓鼠',
+    '137****5555',
+    '广州市天河区xxx大道xxx号'
+),
+(
+    'FH202403170004',
+    2,
+    4,
+    '猫咪零食',
+    'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cat%20treats%20snacks%20in%20packaging&image_size=square',
+    15.80,
+    10,
+    158.00,
+    'pending',
+    '花花',
+    '138****8888',
+    '北京市朝阳区xxx街道xxx号'
+),
+(
+    'FH202403160005',
+    3,
+    5,
+    '宠物牵引绳',
+    'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=colorful%20pet%20leash%20and%20collar&image_size=square',
+    25.00,
+    1,
+    25.00,
+    'cancelled',
+    'Lily',
+    '139****6666',
+    '上海市浦东新区xxx路xxx号'
 );
 
 -- ============================================

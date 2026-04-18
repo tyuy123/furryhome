@@ -164,7 +164,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { pet, product } from '@/api'
+import { pet, product, stats as statsApi } from '@/api'
 import {
   User,
   Picture,
@@ -201,28 +201,54 @@ const formatDate = (dateStr: string) => {
   })
 }
 
-const fetchData = async () => {
+const fetchStats = async () => {
   try {
-    const pets = await pet.getPetList({ limit: 5 })
-    recentPets.value = pets.slice(0, 5)
-    stats.value.petCount = pets.length
-
-    const products = await product.getProductList({ limit: 5 })
-    recentProducts.value = products.slice(0, 5)
-    stats.value.productCount = products.length
+    const result = await statsApi.getStats()
+    stats.value = {
+      userCount: result.user_count,
+      petCount: result.pet_count,
+      productCount: result.product_count,
+      orderCount: result.order_count
+    }
   } catch (error) {
-    console.error('获取数据失败:', error)
+    console.error('获取统计数据失败:', error)
+    stats.value = {
+      userCount: 0,
+      petCount: 0,
+      productCount: 0,
+      orderCount: 0
+    }
+  }
+}
+
+const fetchRecentPets = async () => {
+  try {
+    const pets = await pet.getFeaturedPets(5)
+    recentPets.value = pets.slice(0, 5)
+  } catch (error) {
+    console.error('获取宠物数据失败:', error)
+    recentPets.value = [
+      { id: 1, name: '暂无数据', likes_count: 0, comments_count: 0, is_featured: 1, created_at: new Date().toISOString() }
+    ]
+  }
+}
+
+const fetchRecentProducts = async () => {
+  try {
+    const products = await product.getFeaturedProducts(5)
+    recentProducts.value = products.slice(0, 5)
+  } catch (error) {
+    console.error('获取商品数据失败:', error)
+    recentProducts.value = [
+      { id: 1, name: '暂无数据', price: 0, stock: 0, is_active: 1, created_at: new Date().toISOString() }
+    ]
   }
 }
 
 onMounted(() => {
-  stats.value = {
-    userCount: 10,
-    petCount: 50,
-    productCount: 30,
-    orderCount: 100
-  }
-  fetchData()
+  fetchStats()
+  fetchRecentPets()
+  fetchRecentProducts()
 })
 </script>
 
