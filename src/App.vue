@@ -1,7 +1,13 @@
 <template>
   <div class="app">
-    <NavBar />
-    <main class="main-content">
+    <NavBar 
+      :isLoggedIn="isLoggedIn" 
+      :username="username"
+      @openLogin="showLogin = true"
+      @logout="handleLogout"
+    />
+    
+    <main v-if="!showLogin && !showRegister" class="main-content">
       <div class="grid-layout">
         <section class="hero-panel">
           <div class="hero-bg">
@@ -20,7 +26,7 @@
               欢迎来到"毛茸茸的家"——你的宠物社交与购物乐园。
             </p>
             <div class="hero-buttons">
-              <button class="btn btn-primary">开始分享</button>
+              <button class="btn btn-primary" @click="showLogin = true">开始分享</button>
               <button class="btn btn-secondary">探索商城</button>
             </div>
           </div>
@@ -65,13 +71,37 @@
         </section>
       </div>
     </main>
+    
+    <div v-if="showLogin" class="auth-modal">
+      <Login 
+        @switchToRegister="switchToRegister" 
+        @loginSuccess="handleLoginSuccess"
+        @close="showLogin = false"
+      />
+    </div>
+    
+    <div v-if="showRegister" class="auth-modal">
+      <Register 
+        @switchToLogin="switchToLogin" 
+        @registerSuccess="handleRegisterSuccess"
+        @close="showRegister = false"
+      />
+    </div>
   </div>
 </template>
 
 <script setup>
+import { ref, onMounted } from 'vue'
 import NavBar from './components/NavBar.vue'
 import PetCard from './components/PetCard.vue'
 import ProductCard from './components/ProductCard.vue'
+import Login from './views/Login.vue'
+import Register from './views/Register.vue'
+
+const isLoggedIn = ref(false)
+const username = ref('')
+const showLogin = ref(false)
+const showRegister = ref(false)
 
 const topRightPets = [
   {
@@ -163,6 +193,50 @@ const products = [
     image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=colorful%20pet%20toys%20balls%20and%20chew%20toys&image_size=square'
   }
 ]
+
+const checkLoginStatus = () => {
+  const token = localStorage.getItem('token')
+  const storedUsername = localStorage.getItem('username')
+  if (token && storedUsername) {
+    isLoggedIn.value = true
+    username.value = storedUsername
+  } else {
+    isLoggedIn.value = false
+    username.value = ''
+  }
+}
+
+const handleLoginSuccess = (data) => {
+  isLoggedIn.value = true
+  username.value = data.username
+  showLogin.value = false
+}
+
+const handleRegisterSuccess = (data) => {
+  showRegister.value = false
+  showLogin.value = true
+}
+
+const handleLogout = () => {
+  localStorage.removeItem('token')
+  localStorage.removeItem('username')
+  isLoggedIn.value = false
+  username.value = ''
+}
+
+const switchToRegister = () => {
+  showLogin.value = false
+  showRegister.value = true
+}
+
+const switchToLogin = () => {
+  showRegister.value = false
+  showLogin.value = true
+}
+
+onMounted(() => {
+  checkLoginStatus()
+})
 </script>
 
 <style scoped>
@@ -349,6 +423,31 @@ const products = [
   grid-template-columns: repeat(3, 1fr);
   gap: 20px;
   align-items: start;
+}
+
+.auth-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.auth-modal::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  backdrop-filter: blur(4px);
 }
 
 @media (max-width: 1400px) {

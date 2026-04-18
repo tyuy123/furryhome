@@ -21,9 +21,41 @@
           <div class="nav-icon shop-icon">🛍️</div>
           <span class="nav-text">宠物店铺</span>
         </div>
-        <div class="nav-item">
+        <div 
+          v-if="!isLoggedIn" 
+          class="nav-item" 
+          @click="$emit('openLogin')"
+        >
           <div class="nav-icon user-icon">👤</div>
-          <span class="nav-text">登录/登册</span>
+          <span class="nav-text">登录/注册</span>
+        </div>
+        <div v-else class="nav-item-dropdown">
+          <div class="nav-item dropdown-toggle" @click="toggleDropdown">
+            <div class="nav-icon user-icon">👤</div>
+            <div class="user-info">
+              <span class="nav-text">{{ username }}</span>
+              <span class="dropdown-arrow">{{ isDropdownOpen ? '▲' : '▼' }}</span>
+            </div>
+          </div>
+          <div v-if="isDropdownOpen" class="dropdown-menu">
+            <div class="dropdown-item">
+              <span class="dropdown-icon">👤</span>
+              <span>个人中心</span>
+            </div>
+            <div class="dropdown-item">
+              <span class="dropdown-icon">❤️</span>
+              <span>我的收藏</span>
+            </div>
+            <div class="dropdown-item">
+              <span class="dropdown-icon">📦</span>
+              <span>我的订单</span>
+            </div>
+            <div class="dropdown-divider"></div>
+            <div class="dropdown-item logout-item" @click="handleLogout">
+              <span class="dropdown-icon">🚪</span>
+              <span>退出登录</span>
+            </div>
+          </div>
         </div>
       </div>
       
@@ -38,6 +70,25 @@
 </template>
 
 <script setup>
+import { ref } from 'vue'
+
+defineProps({
+  isLoggedIn: Boolean,
+  username: String
+})
+
+const emit = defineEmits(['openLogin', 'logout'])
+
+const isDropdownOpen = ref(false)
+
+const toggleDropdown = () => {
+  isDropdownOpen.value = !isDropdownOpen.value
+}
+
+const handleLogout = () => {
+  isDropdownOpen.value = false
+  emit('logout')
+}
 </script>
 
 <style scoped>
@@ -99,6 +150,7 @@
   border-radius: 15px;
   cursor: pointer;
   transition: all 0.3s ease;
+  position: relative;
 }
 
 .nav-item:hover {
@@ -140,6 +192,78 @@
   font-size: 1.2rem;
   font-weight: bold;
   color: #5c3a21;
+}
+
+/* Dropdown Styles */
+.nav-item-dropdown {
+  position: relative;
+}
+
+.dropdown-toggle {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.dropdown-arrow {
+  font-size: 0.8rem;
+  color: #8b7355;
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 10px;
+  background-color: #fffaf0;
+  border-radius: 15px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+  min-width: 160px;
+  z-index: 100;
+  overflow: hidden;
+  border: 2px solid #ffe4b5;
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  color: #5c3a21;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.dropdown-item:hover {
+  background-color: #ffe4b5;
+}
+
+.dropdown-icon {
+  font-size: 1.2rem;
+}
+
+.dropdown-divider {
+  height: 1px;
+  background-color: #f5deb3;
+  margin: 5px 0;
+}
+
+.logout-item {
+  color: #ff6b6b;
+}
+
+.logout-item:hover {
+  background-color: #ff6b6b;
+  color: #fff;
 }
 
 .search-section {
@@ -226,6 +350,13 @@
   
   .search-input {
     width: 150px;
+  }
+  
+  .dropdown-menu {
+    position: fixed;
+    top: auto;
+    right: 50%;
+    transform: translateX(0);
   }
 }
 </style>
