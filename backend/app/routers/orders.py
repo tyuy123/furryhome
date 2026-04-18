@@ -141,12 +141,6 @@ def create_user_order(
             detail="商品不存在"
         )
     
-    if not product.is_active:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="商品已下架"
-        )
-    
     if product.stock < order_data.quantity:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,

@@ -8,8 +8,8 @@
       <div class="product-row">
         <span class="product-price">${{ product.price.toFixed(2) }}</span>
         <div class="product-actions">
-          <button class="buy-btn" @click.stop="handleBuy">购买</button>
-          <button class="cart-btn" @click.stop="handleAddToCart">🛒</button>
+          <button class="buy-btn" @click="handleBuy">购买</button>
+          <button class="cart-btn" @click="handleAddToCart">🛒</button>
         </div>
       </div>
     </div>
