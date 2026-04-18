@@ -5,9 +5,11 @@
       :username="username"
       @openLogin="showLogin = true"
       @logout="handleLogout"
+      @openCart="handleOpenCart"
+      @openOrders="handleOpenOrders"
     />
     
-    <main v-if="!showLogin && !showRegister" class="main-content">
+    <main v-if="!showLogin && !showRegister && !showCart && !showOrderConfirm && !showOrders" class="main-content">
       <div class="grid-layout">
         <section class="hero-panel">
           <div class="hero-bg">
@@ -66,7 +68,13 @@
             </div>
           </div>
           <div class="product-cards">
-            <ProductCard v-for="product in products" :key="product.id" :product="product" />
+            <ProductCard 
+              v-for="product in products" 
+              :key="product.id" 
+              :product="product"
+              @buy="handleBuyProduct"
+              @add-to-cart="handleAddToCart"
+            />
           </div>
         </section>
       </div>
@@ -87,21 +95,57 @@
         @close="showRegister = false"
       />
     </div>
+    
+    <div v-if="showCart" class="auth-modal">
+      <CartModal 
+        @close="showCart = false"
+        @checkout="handleCheckoutCart"
+      />
+    </div>
+    
+    <div v-if="showOrderConfirm" class="auth-modal">
+      <OrderConfirm 
+        :isLoggedIn="isLoggedIn"
+        :orderItems="currentOrderItems"
+        @close="showOrderConfirm = false"
+        @goLogin="showLogin = true; showOrderConfirm = false"
+        @success="handleOrderSuccess"
+      />
+    </div>
+    
+    <div v-if="showOrders" class="auth-modal">
+      <MyOrders 
+        :isLoggedIn="isLoggedIn"
+        @close="showOrders = false"
+        @goLogin="showLogin = true; showOrders = false"
+      />
+    </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import NavBar from './components/NavBar.vue'
 import PetCard from './components/PetCard.vue'
 import ProductCard from './components/ProductCard.vue'
 import Login from './views/Login.vue'
 import Register from './views/Register.vue'
+import CartModal from './components/CartModal.vue'
+import OrderConfirm from './components/OrderConfirm.vue'
+import MyOrders from './components/MyOrders.vue'
+import { useCart } from './composables/useCart.js'
+
+const { cartItems, addToCart, loadCart } = useCart()
 
 const isLoggedIn = ref(false)
 const username = ref('')
 const showLogin = ref(false)
 const showRegister = ref(false)
+const showCart = ref(false)
+const showOrderConfirm = ref(false)
+const showOrders = ref(false)
+
+const currentOrderItems = ref([])
 
 const topRightPets = [
   {
@@ -234,8 +278,42 @@ const switchToLogin = () => {
   showLogin.value = true
 }
 
+const handleOpenCart = () => {
+  showCart.value = true
+}
+
+const handleOpenOrders = () => {
+  showOrders.value = true
+}
+
+const handleBuyProduct = (product) => {
+  currentOrderItems.value = [{
+    id: product.id,
+    name: product.name,
+    price: product.price,
+    image: product.image,
+    quantity: 1
+  }]
+  showOrderConfirm.value = true
+}
+
+const handleAddToCart = (product) => {
+  addToCart(product, 1)
+}
+
+const handleCheckoutCart = () => {
+  currentOrderItems.value = [...cartItems.value]
+  showOrderConfirm.value = true
+}
+
+const handleOrderSuccess = () => {
+  showOrderConfirm.value = false
+  showOrders.value = true
+}
+
 onMounted(() => {
   checkLoginStatus()
+  loadCart()
 })
 </script>
 

@@ -21,6 +21,15 @@
           <div class="nav-icon shop-icon">🛍️</div>
           <span class="nav-text">宠物店铺</span>
         </div>
+        
+        <div class="nav-item cart-item" @click="$emit('openCart')">
+          <div class="nav-icon cart-icon">
+            🛒
+            <span v-if="cartCount > 0" class="cart-badge">{{ cartCount > 99 ? '99+' : cartCount }}</span>
+          </div>
+          <span class="nav-text">购物车</span>
+        </div>
+        
         <div 
           v-if="!isLoggedIn" 
           class="nav-item" 
@@ -46,7 +55,7 @@
               <span class="dropdown-icon">❤️</span>
               <span>我的收藏</span>
             </div>
-            <div class="dropdown-item">
+            <div class="dropdown-item" @click="handleOpenOrders">
               <span class="dropdown-icon">📦</span>
               <span>我的订单</span>
             </div>
@@ -71,14 +80,16 @@
 
 <script setup>
 import { ref } from 'vue'
+import { useCart } from '../composables/useCart.js'
 
 defineProps({
   isLoggedIn: Boolean,
   username: String
 })
 
-const emit = defineEmits(['openLogin', 'logout'])
+const emit = defineEmits(['openLogin', 'logout', 'openCart', 'openOrders'])
 
+const { cartCount } = useCart()
 const isDropdownOpen = ref(false)
 
 const toggleDropdown = () => {
@@ -88,6 +99,11 @@ const toggleDropdown = () => {
 const handleLogout = () => {
   isDropdownOpen.value = false
   emit('logout')
+}
+
+const handleOpenOrders = () => {
+  isDropdownOpen.value = false
+  emit('openOrders')
 }
 </script>
 
@@ -170,6 +186,7 @@ const handleLogout = () => {
   align-items: center;
   justify-content: center;
   font-size: 2rem;
+  position: relative;
 }
 
 .home-icon {
@@ -184,6 +201,27 @@ const handleLogout = () => {
   background-color: #ffdab9;
 }
 
+.cart-icon {
+  background-color: #add8e6;
+}
+
+.cart-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  background-color: #ff6b6b;
+  color: white;
+  font-size: 0.75rem;
+  font-weight: bold;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fff8e6;
+}
+
 .user-icon {
   background-color: #f5deb3;
 }
@@ -194,7 +232,6 @@ const handleLogout = () => {
   color: #5c3a21;
 }
 
-/* Dropdown Styles */
 .nav-item-dropdown {
   position: relative;
 }
@@ -332,6 +369,7 @@ const handleLogout = () => {
   
   .nav-menu {
     gap: 10px;
+    flex-wrap: wrap;
   }
   
   .nav-item {

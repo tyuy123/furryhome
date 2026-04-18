@@ -7,19 +7,37 @@
       <h3 class="product-name">{{ product.name }}</h3>
       <div class="product-row">
         <span class="product-price">${{ product.price.toFixed(2) }}</span>
-        <button class="cart-btn">🛒</button>
+        <div class="product-actions">
+          <button class="buy-btn" @click.stop="handleBuy">购买</button>
+          <button class="cart-btn" @click.stop="handleAddToCart">🛒</button>
+        </div>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
+import { useCart } from '../composables/useCart.js'
+
 const props = defineProps({
   product: {
     type: Object,
     required: true
   }
 })
+
+const emit = defineEmits(['buy', 'add-to-cart'])
+
+const { addToCart } = useCart()
+
+const handleAddToCart = () => {
+  addToCart(props.product, 1)
+  emit('add-to-cart', props.product)
+}
+
+const handleBuy = () => {
+  emit('buy', props.product)
+}
 </script>
 
 <style scoped>
@@ -79,6 +97,29 @@ const props = defineProps({
   font-size: 1.3rem;
   font-weight: bold;
   color: #5c3a21;
+}
+
+.product-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.buy-btn {
+  padding: 8px 16px;
+  font-size: 0.9rem;
+  font-weight: bold;
+  color: white;
+  background-color: #ff6b6b;
+  border: none;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.buy-btn:hover {
+  background-color: #e55555;
+  transform: scale(1.05);
 }
 
 .cart-btn {
