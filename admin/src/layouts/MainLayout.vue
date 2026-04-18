@@ -19,7 +19,7 @@
         router
       >
         <el-menu-item index="/dashboard">
-          <el-icon><DataAnalysis /></el-icon>
+          <el-icon><DataLine /></el-icon>
           <span>数据概览</span>
         </el-menu-item>
         <el-menu-item index="/users">
@@ -27,15 +27,15 @@
           <span>用户管理</span>
         </el-menu-item>
         <el-menu-item index="/pets">
-          <el-icon><Pictures /></el-icon>
+          <el-icon><Picture /></el-icon>
           <span>宠物管理</span>
         </el-menu-item>
         <el-menu-item index="/products">
-          <el-icon><Goods /></el-icon>
+          <el-icon><ShoppingCart /></el-icon>
           <span>商品管理</span>
         </el-menu-item>
         <el-menu-item index="/orders">
-          <el-icon><Document /></el-icon>
+          <el-icon><Notebook /></el-icon>
           <span>订单管理</span>
         </el-menu-item>
         <el-menu-item index="/settings">
@@ -88,11 +88,11 @@ import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '@/stores'
 import { ElMessageBox } from 'element-plus'
 import {
-  DataAnalysis,
+  DataLine,
   User,
-  Pictures,
-  Goods,
-  Document,
+  Picture,
+  ShoppingCart,
+  Notebook,
   Setting,
   Fold,
   Expand,

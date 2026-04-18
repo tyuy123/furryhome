@@ -18,7 +18,7 @@
         <el-card class="stats-card">
           <div class="stats-content">
             <div class="stats-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
-              <el-icon :size="30"><Pictures /></el-icon>
+              <el-icon :size="30"><Picture /></el-icon>
             </div>
             <div class="stats-info">
               <div class="stats-value">{{ stats.petCount }}</div>
@@ -31,7 +31,7 @@
         <el-card class="stats-card">
           <div class="stats-content">
             <div class="stats-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
-              <el-icon :size="30"><Goods /></el-icon>
+              <el-icon :size="30"><ShoppingCart /></el-icon>
             </div>
             <div class="stats-info">
               <div class="stats-value">{{ stats.productCount }}</div>
@@ -44,7 +44,7 @@
         <el-card class="stats-card">
           <div class="stats-content">
             <div class="stats-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
-              <el-icon :size="30"><Document /></el-icon>
+              <el-icon :size="30"><Notebook /></el-icon>
             </div>
             <div class="stats-info">
               <div class="stats-value">{{ stats.orderCount }}</div>
@@ -133,19 +133,19 @@
             </el-col>
             <el-col :span="3">
               <div class="action-card" @click="$router.push('/pets')">
-                <el-icon :size="40" color="#f5576c"><Pictures /></el-icon>
+                <el-icon :size="40" color="#f5576c"><Picture /></el-icon>
                 <span>宠物管理</span>
               </div>
             </el-col>
             <el-col :span="3">
               <div class="action-card" @click="$router.push('/products')">
-                <el-icon :size="40" color="#4facfe"><Goods /></el-icon>
+                <el-icon :size="40" color="#4facfe"><ShoppingCart /></el-icon>
                 <span>商品管理</span>
               </div>
             </el-col>
             <el-col :span="3">
               <div class="action-card" @click="$router.push('/orders')">
-                <el-icon :size="40" color="#43e97b"><Document /></el-icon>
+                <el-icon :size="40" color="#43e97b"><Notebook /></el-icon>
                 <span>订单管理</span>
               </div>
             </el-col>
@@ -167,9 +167,9 @@ import { ref, onMounted } from 'vue'
 import { pet, product } from '@/api'
 import {
   User,
-  Pictures,
-  Goods,
-  Document,
+  Picture,
+  ShoppingCart,
+  Notebook,
   Setting
 } from '@element-plus/icons-vue'
 
