@@ -11,6 +11,7 @@ from app.routers.auth import get_current_user, get_current_active_admin
 router = APIRouter(prefix="/orders", tags=["订单管理"])
 
 
+@router.get("", response_model=List[OrderResponse])
 @router.get("/", response_model=List[OrderResponse])
 def get_orders(
     skip: int = Query(0, ge=0),
