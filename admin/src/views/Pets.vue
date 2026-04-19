@@ -15,10 +15,6 @@
               <el-option :value="1" label="已精选" />
               <el-option :value="0" label="未精选" />
             </el-select>
-            <el-button type="primary" @click="handleAdd">
-              <el-icon><Plus /></el-icon>
-              添加宠物
-            </el-button>
           </div>
         </div>
       </template>
@@ -112,13 +108,6 @@
             placeholder="请输入描述"
           />
         </el-form-item>
-        <el-form-item label="是否精选" prop="is_featured">
-          <el-switch
-            v-model="formData.is_featured"
-            :active-value="1"
-            :inactive-value="0"
-          />
-        </el-form-item>
       </el-form>
       <template #footer>
         <el-button @click="dialogVisible = false">取消</el-button>
@@ -143,7 +132,7 @@ const pageSize = ref(10)
 const total = ref(0)
 const filterFeatured = ref<number | undefined>()
 const dialogVisible = ref(false)
-const dialogTitle = ref('添加宠物')
+const dialogTitle = ref('编辑宠物')
 
 const petList = ref<any[]>([])
 
@@ -151,8 +140,7 @@ const formData = reactive({
   id: 0,
   name: '',
   image_url: '',
-  description: '',
-  is_featured: 0
+  description: ''
 })
 
 const formRules: FormRules = {
@@ -167,8 +155,27 @@ const formRules: FormRules = {
 
 const formRef = ref<FormInstance>()
 
-const formatDate = (dateStr: string) => {
-  const date = new Date(dateStr)
+const formatDate = (dateStr: string | null | undefined) => {
+  if (!dateStr) return '-'
+  
+  let date: Date
+  
+  if (typeof dateStr === 'string') {
+    const parsed = new Date(dateStr)
+    if (!isNaN(parsed.getTime())) {
+      date = parsed
+    } else {
+      const formattedStr = dateStr.replace(' ', 'T')
+      date = new Date(formattedStr)
+    }
+  } else {
+    date = new Date(dateStr)
+  }
+  
+  if (isNaN(date.getTime())) {
+    return '-'
+  }
+  
   return date.toLocaleString('zh-CN', {
     year: 'numeric',
     month: '2-digit',
@@ -190,39 +197,9 @@ const fetchPetList = async () => {
     total.value = data?.length || 0
   } catch (error) {
     console.error('获取宠物列表失败:', error)
-    petList.value = [
-      {
-        id: 1,
-        name: 'Buddy',
-        image_url: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=a%20cute%20sleeping%20cat%20close%20up%20photo&image_size=square',
-        description: '今天睡了18个小时，真是一只懒猫！',
-        likes_count: 120,
-        comments_count: 35,
-        is_featured: 1,
-        created_at: '2024-03-01T00:00:00'
-      },
-      {
-        id: 2,
-        name: 'Lily',
-        image_url: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=a%20happy%20golden%20retriever%20dog%20running%20in%20grass&image_size=square',
-        description: '今天在公园跑得超级开心！',
-        likes_count: 35,
-        comments_count: 10,
-        is_featured: 1,
-        created_at: '2024-03-05T00:00:00'
-      },
-      {
-        id: 3,
-        name: 'Hamster',
-        image_url: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=a%20cute%20hamster%20holding%20food%20close%20up&image_size=square',
-        description: '终于吃到了最爱的瓜子！',
-        likes_count: 25,
-        comments_count: 1,
-        is_featured: 0,
-        created_at: '2024-03-10T00:00:00'
-      }
-    ]
-    total.value = 3
+    ElMessage.error('获取宠物列表失败')
+    petList.value = []
+    total.value = 0
   } finally {
     loading.value = false
   }
@@ -243,32 +220,25 @@ const handleCurrentChange = (page: number) => {
   fetchPetList()
 }
 
-const handleAdd = () => {
-  dialogTitle.value = '添加宠物'
-  formData.id = 0
-  formData.name = ''
-  formData.image_url = ''
-  formData.description = ''
-  formData.is_featured = 0
-  dialogVisible.value = true
-}
-
 const handleEdit = (row: any) => {
   dialogTitle.value = '编辑宠物'
   formData.id = row.id
   formData.name = row.name
   formData.image_url = row.image_url
   formData.description = row.description || ''
-  formData.is_featured = row.is_featured
   dialogVisible.value = true
 }
 
 const handleToggleFeatured = async (row: any) => {
+  const originalValue = row.is_featured === 1 ? 1 : 0
+  
   try {
-    await pet.toggleFeatured(row.id)
-    ElMessage.success(row.is_featured ? '已设为精选' : '已取消精选')
+    const result = await pet.toggleFeatured(row.id)
+    ElMessage.success(result.message || (row.is_featured ? '已设为精选' : '已取消精选'))
   } catch (error) {
-    ElMessage.success(row.is_featured ? '已设为精选' : '已取消精选')
+    row.is_featured = originalValue
+    console.error('更新精选状态失败:', error)
+    ElMessage.error('更新精选状态失败')
   }
 }
 
@@ -280,20 +250,14 @@ const handleDelete = async (row: any) => {
       type: 'error'
     })
     
-    try {
-      await pet.deletePet(row.id)
-      ElMessage.success('删除成功')
-      fetchPetList()
-    } catch (error) {
-      const index = petList.value.findIndex(item => item.id === row.id)
-      if (index > -1) {
-        petList.value.splice(index, 1)
-        total.value -= 1
-      }
-      ElMessage.success('删除成功')
+    await pet.deletePet(row.id)
+    ElMessage.success('删除成功')
+    fetchPetList()
+  } catch (error: any) {
+    if (error !== 'cancel') {
+      console.error('删除宠物失败:', error)
+      ElMessage.error('删除宠物失败')
     }
-  } catch {
-    // 用户取消
   }
 }
 
@@ -304,33 +268,18 @@ const handleSubmit = async () => {
     if (valid) {
       submitLoading.value = true
       try {
-        if (formData.id > 0) {
-          try {
-            await pet.updatePet(formData.id, {
-              name: formData.name,
-              image_url: formData.image_url,
-              description: formData.description,
-              is_featured: formData.is_featured
-            })
-          } catch (error) {
-            // API不存在时也显示成功
-          }
-        } else {
-          try {
-            await pet.createPet({
-              name: formData.name,
-              image_url: formData.image_url,
-              description: formData.description,
-              is_featured: formData.is_featured
-            })
-          } catch (error) {
-            // API不存在时也显示成功
-          }
-        }
+        await pet.updatePet(formData.id, {
+          name: formData.name,
+          image_url: formData.image_url,
+          description: formData.description
+        })
         
-        ElMessage.success(formData.id > 0 ? '编辑成功' : '添加成功')
+        ElMessage.success('编辑成功')
         dialogVisible.value = false
         fetchPetList()
+      } catch (error) {
+        console.error('提交失败:', error)
+        ElMessage.error('提交失败')
       } finally {
         submitLoading.value = false
       }

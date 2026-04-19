@@ -1,7 +1,7 @@
 from typing import Optional, List
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
-from sqlalchemy import desc, func
+from sqlalchemy import desc
 
 from app.database import get_db
 from app.models import User, Pet, PetLike, PetComment
@@ -14,6 +14,7 @@ from app.routers.auth import get_current_user, get_current_active_admin
 router = APIRouter(prefix="/pets", tags=["宠物"], redirect_slashes=False)
 
 
+@router.get("", response_model=List[PetPublic])
 @router.get("/", response_model=List[PetPublic])
 def get_pets(
     skip: int = Query(0, ge=0),
@@ -32,7 +33,7 @@ def get_pets(
 
 @router.get("/featured", response_model=List[PetPublic])
 def get_featured_pets(
-    limit: int = Query(4, ge=1, le=20),
+    limit: int = Query(8, ge=1, le=20),
     db: Session = Depends(get_db)
 ):
     pets = db.query(Pet).filter(
@@ -52,6 +53,7 @@ def get_pet(pet_id: int, db: Session = Depends(get_db)):
     return pet
 
 
+@router.post("", response_model=PetResponse, status_code=status.HTTP_201_CREATED)
 @router.post("/", response_model=PetResponse, status_code=status.HTTP_201_CREATED)
 def create_pet(
     pet_data: PetCreate,
@@ -62,7 +64,7 @@ def create_pet(
         name=pet_data.name,
         image_url=pet_data.image_url,
         description=pet_data.description,
-        is_featured=pet_data.is_featured,
+        is_featured=0,
         owner_id=current_user.id,
         likes_count=0,
         comments_count=0

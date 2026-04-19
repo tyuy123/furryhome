@@ -26,6 +26,8 @@ class OrderResponse(BaseModel):
     id: int
     order_no: str
     user_id: int
+    user_name: Optional[str] = None
+    user_nickname: Optional[str] = None
     product_id: int
     product_name: str
     product_image: Optional[str]
@@ -36,11 +38,11 @@ class OrderResponse(BaseModel):
     receiver_name: Optional[str]
     receiver_phone: Optional[str]
     receiver_address: Optional[str]
-    paid_at: Optional[datetime]
-    shipped_at: Optional[datetime]
-    completed_at: Optional[datetime]
-    created_at: datetime
-    updated_at: datetime
+    paid_at: Optional[datetime] = None
+    shipped_at: Optional[datetime] = None
+    completed_at: Optional[datetime] = None
+    created_at: Optional[datetime] = None
+    updated_at: Optional[datetime] = None
 
     class Config:
         from_attributes = True

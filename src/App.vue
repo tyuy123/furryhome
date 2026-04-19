@@ -28,7 +28,10 @@
               欢迎来到"毛茸茸的家"——你的宠物社交与购物乐园。
             </p>
             <div class="hero-buttons">
-              <button class="btn btn-primary" @click="showLogin = true">开始分享</button>
+              <button class="btn btn-primary" @click="showLogin = true" v-if="!isLoggedIn">开始分享</button>
+              <button class="btn btn-primary" @click="showUploadModal = true" v-else>
+                <span>📸</span> 上传宠物照片
+              </button>
               <button class="btn btn-secondary">探索商城</button>
             </div>
           </div>
@@ -42,8 +45,11 @@
               <span class="heart">❤️</span>
             </div>
           </div>
-          <div class="pet-cards horizontal">
+          <div class="pet-cards horizontal" v-loading="loadingPets">
             <PetCard v-for="pet in topRightPets" :key="pet.id" :pet="pet" />
+            <div v-if="topRightPets.length === 0 && !loadingPets" class="empty-pets">
+              <span>暂无精选宠物</span>
+            </div>
           </div>
         </section>
         
@@ -55,8 +61,11 @@
               <span class="heart">❤️</span>
             </div>
           </div>
-          <div class="pet-cards horizontal">
+          <div class="pet-cards horizontal" v-loading="loadingPets">
             <PetCard v-for="pet in bottomLeftPets" :key="pet.id" :pet="pet" />
+            <div v-if="bottomLeftPets.length === 0 && !loadingPets" class="empty-pets">
+              <span>暂无精选宠物</span>
+            </div>
           </div>
         </section>
         
@@ -120,6 +129,62 @@
         @goLogin="showLogin = true; showOrders = false"
       />
     </div>
+    
+    <div v-if="showUploadModal" class="auth-modal">
+      <div class="upload-modal">
+        <h2 class="upload-title">上传宠物照片</h2>
+        <div class="upload-form">
+          <div class="upload-field">
+            <label class="upload-label">宠物照片</label>
+            <div class="upload-area" @click="triggerFileInput">
+              <input 
+                type="file" 
+                ref="fileInputRef"
+                accept="image/*"
+                @change="handleFileChange"
+                style="display: none;"
+              />
+              <div v-if="!previewImage" class="upload-placeholder">
+                <span class="upload-icon">📷</span>
+                <span class="upload-text">点击上传图片</span>
+              </div>
+              <img v-else :src="previewImage" class="preview-img" />
+            </div>
+          </div>
+          
+          <div class="upload-field">
+            <label class="upload-label">宠物名称 <span style="color: #f5576c;">*</span></label>
+            <input 
+              type="text" 
+              v-model="uploadForm.name"
+              class="upload-input"
+              placeholder="请输入宠物名称"
+            />
+          </div>
+          
+          <div class="upload-field">
+            <label class="upload-label">描述</label>
+            <textarea 
+              v-model="uploadForm.description"
+              class="upload-textarea"
+              placeholder="分享一下这张照片的故事吧..."
+              rows="3"
+            />
+          </div>
+        </div>
+        <div class="upload-footer">
+          <button class="btn btn-cancel" @click="showUploadModal = false">取消</button>
+          <button 
+            class="btn btn-primary" 
+            :disabled="!canSubmit || uploading"
+            @click="handleSubmitPet"
+          >
+            <span v-if="uploading">上传中...</span>
+            <span v-else>提交</span>
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -144,80 +209,29 @@ const showRegister = ref(false)
 const showCart = ref(false)
 const showOrderConfirm = ref(false)
 const showOrders = ref(false)
+const showUploadModal = ref(false)
 
 const currentOrderItems = ref([])
 const products = ref([])
 const loadingProducts = ref(false)
+const loadingPets = ref(false)
+const uploading = ref(false)
 
-const topRightPets = [
-  {
-    id: 1,
-    name: 'Buddy',
-    username: 'username',
-    likes: 120,
-    comments: 35,
-    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=a%20cute%20sleeping%20cat%20close%20up%20photo&image_size=square'
-  },
-  {
-    id: 2,
-    name: 'Lily',
-    username: 'Lily',
-    likes: 120,
-    comments: 35,
-    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=a%20happy%20golden%20retriever%20dog%20running%20in%20grass&image_size=square'
-  },
-  {
-    id: 3,
-    name: 'Hamster',
-    username: 'hamster',
-    likes: 120,
-    comments: 35,
-    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=a%20cute%20hamster%20holding%20food%20close%20up&image_size=square'
-  },
-  {
-    id: 4,
-    name: 'Rabbit',
-    username: 'rubbnma',
-    likes: 120,
-    comments: 35,
-    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=a%20cute%20rabbit%20sitting%20in%20grass&image_size=square'
-  }
-]
+const allFeaturedPets = ref([])
 
-const bottomLeftPets = [
-  {
-    id: 5,
-    name: 'Buddy',
-    username: 'username',
-    likes: 120,
-    comments: 1,
-    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=a%20cute%20sleeping%20cat%20close%20up%20photo&image_size=square'
-  },
-  {
-    id: 6,
-    name: 'Lily',
-    username: 'Lily',
-    likes: 35,
-    comments: 10,
-    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=a%20happy%20golden%20retriever%20dog%20running%20in%20grass&image_size=square'
-  },
-  {
-    id: 7,
-    name: 'Hamster',
-    username: 'hamster',
-    likes: 25,
-    comments: 1,
-    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=a%20cute%20hamster%20holding%20food%20close%20up&image_size=square'
-  },
-  {
-    id: 8,
-    name: 'Rabbit',
-    username: 'rubbnma',
-    likes: 35,
-    comments: 1,
-    image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=a%20cute%20rabbit%20sitting%20in%20grass&image_size=square'
-  }
-]
+const fileInputRef = ref(null)
+const previewImage = ref('')
+const uploadForm = reactive({
+  name: '',
+  description: ''
+})
+
+const canSubmit = computed(() => {
+  return uploadForm.name && previewImage
+})
+
+const topRightPets = computed(() => allFeaturedPets.value.slice(0, 4))
+const bottomLeftPets = computed(() => allFeaturedPets.value.slice(4, 8))
 
 const getDefaultProducts = () => [
   {
@@ -239,6 +253,15 @@ const getDefaultProducts = () => [
     image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=colorful%20pet%20toys%20balls%20and%20chew%20toys&image_size=square'
   }
 ]
+
+const getAuthHeaders = () => {
+  const token = localStorage.getItem('token')
+  const headers = { 'Content-Type': 'application/json' }
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`
+  }
+  return headers
+}
 
 const fetchProducts = async () => {
   loadingProducts.value = true
@@ -264,6 +287,135 @@ const fetchProducts = async () => {
     products.value = getDefaultProducts()
   } finally {
     loadingProducts.value = false
+  }
+}
+
+const fetchFeaturedPets = async () => {
+  loadingPets.value = true
+  try {
+    const response = await fetch('/api/pets/featured?limit=8')
+    if (response.ok) {
+      const data = await response.json()
+      if (data && data.length > 0) {
+        allFeaturedPets.value = data.map(pet => ({
+          id: pet.id,
+          name: pet.name,
+          username: pet.owner?.nickname || pet.owner?.username || '匿名用户',
+          likes: pet.likes_count || 0,
+          comments: pet.comments_count || 0,
+          image: pet.image_url,
+          image_url: pet.image_url
+        }))
+      } else {
+        allFeaturedPets.value = []
+      }
+    } else {
+      allFeaturedPets.value = []
+    }
+  } catch (error) {
+    console.error('Failed to fetch pets:', error)
+    allFeaturedPets.value = []
+  } finally {
+    loadingPets.value = false
+  }
+}
+
+const triggerFileInput = () => {
+  fileInputRef.value?.click()
+}
+
+const handleFileChange = (event) => {
+  const file = event.target.files[0]
+  if (file) {
+    if (!file.type.startsWith('image/')) {
+      alert('请选择图片文件')
+      return
+    }
+    
+    const reader = new FileReader()
+    reader.onload = (e) => {
+      previewImage.value = e.target.result
+    }
+    reader.readAsDataURL(file)
+  }
+}
+
+const handleSubmitPet = async () => {
+  if (!canSubmit.value || uploading.value) return
+  
+  uploading.value = true
+  
+  try {
+    const token = localStorage.getItem('token')
+    if (!token) {
+      alert('请先登录')
+      showUploadModal.value = false
+      showLogin.value = true
+      return
+    }
+    
+    const fileInput = fileInputRef.value
+    const file = fileInput?.files?.[0]
+    
+    if (!file) {
+      alert('请选择图片文件')
+      return
+    }
+    
+    const uploadFormData = new FormData()
+    uploadFormData.append('file', file)
+    
+    const uploadResponse = await fetch('/api/upload/image', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`
+      },
+      body: uploadFormData
+    })
+    
+    if (!uploadResponse.ok) {
+      const errorData = await uploadResponse.json().catch(() => ({}))
+      throw new Error(errorData.detail || '图片上传失败')
+    }
+    
+    const uploadResult = await uploadResponse.json()
+    const imageUrl = uploadResult.url || uploadResult.file_url
+    
+    const createResponse = await fetch('/api/pets', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({
+        name: uploadForm.name,
+        image_url: imageUrl,
+        description: uploadForm.description
+      })
+    })
+    
+    if (!createResponse.ok) {
+      const errorData = await createResponse.json().catch(() => ({}))
+      throw new Error(errorData.detail || '创建宠物失败')
+    }
+    
+    alert('上传成功！等待管理员审核后将会展示在精选列表中。')
+    showUploadModal.value = false
+    
+    uploadForm.name = ''
+    uploadForm.description = ''
+    previewImage.value = ''
+    if (fileInputRef.value) {
+      fileInputRef.value.value = ''
+    }
+    
+    fetchFeaturedPets()
+    
+  } catch (error) {
+    console.error('上传失败:', error)
+    alert(error.message || '上传失败，请重试')
+  } finally {
+    uploading.value = false
   }
 }
 
@@ -344,6 +496,7 @@ onMounted(() => {
   checkLoginStatus()
   loadCart()
   fetchProducts()
+  fetchFeaturedPets()
 })
 </script>
 
@@ -445,10 +598,15 @@ onMounted(() => {
   color: #5c3a21;
 }
 
-.btn-primary:hover {
+.btn-primary:hover:not(:disabled) {
   background-color: #87ceeb;
   transform: translateY(-2px);
   box-shadow: 0 4px 15px rgba(173, 216, 230, 0.4);
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .btn-secondary {
@@ -460,6 +618,15 @@ onMounted(() => {
   background-color: #ffcba4;
   transform: translateY(-2px);
   box-shadow: 0 4px 15px rgba(255, 218, 185, 0.4);
+}
+
+.btn-cancel {
+  background-color: #f0f0f0;
+  color: #666;
+}
+
+.btn-cancel:hover {
+  background-color: #e0e0e0;
 }
 
 .pets-section {
@@ -526,6 +693,13 @@ onMounted(() => {
   grid-template-columns: repeat(4, 1fr);
 }
 
+.empty-pets {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 40px;
+  color: #999;
+}
+
 .product-cards {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -552,6 +726,112 @@ onMounted(() => {
 .auth-modal > * {
   position: relative;
   z-index: 1;
+}
+
+.upload-modal {
+  background-color: white;
+  border-radius: 20px;
+  padding: 30px;
+  width: 100%;
+  max-width: 500px;
+}
+
+.upload-title {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #5c3a21;
+  margin: 0 0 20px 0;
+  text-align: center;
+}
+
+.upload-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.upload-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.upload-label {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #5c3a21;
+}
+
+.upload-area {
+  border: 2px dashed #d4c5b8;
+  border-radius: 15px;
+  padding: 30px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.upload-area:hover {
+  border-color: #87ceeb;
+  background-color: #f0f8ff;
+}
+
+.upload-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.upload-icon {
+  font-size: 3rem;
+}
+
+.upload-text {
+  color: #999;
+  font-size: 0.95rem;
+}
+
+.preview-img {
+  max-width: 200px;
+  max-height: 200px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.upload-input {
+  padding: 12px 16px;
+  border: 1px solid #d4c5b8;
+  border-radius: 10px;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.3s ease;
+}
+
+.upload-input:focus {
+  border-color: #87ceeb;
+}
+
+.upload-textarea {
+  padding: 12px 16px;
+  border: 1px solid #d4c5b8;
+  border-radius: 10px;
+  font-size: 1rem;
+  outline: none;
+  resize: none;
+  transition: border-color 0.3s ease;
+  font-family: inherit;
+}
+
+.upload-textarea:focus {
+  border-color: #87ceeb;
+}
+
+.upload-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 15px;
+  margin-top: 10px;
 }
 
 @media (max-width: 1400px) {
@@ -627,6 +907,11 @@ onMounted(() => {
   
   .product-cards {
     grid-template-columns: 1fr;
+  }
+  
+  .upload-modal {
+    padding: 20px;
+    margin: 10px;
   }
 }
 </style>

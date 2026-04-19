@@ -8,7 +8,6 @@ class PetBase(BaseModel):
     name: str = Field(..., min_length=1, max_length=100)
     image_url: str
     description: Optional[str] = None
-    is_featured: int = Field(0, ge=0, le=1)
 
 
 class PetCreate(PetBase):
@@ -19,7 +18,6 @@ class PetUpdate(BaseModel):
     name: Optional[str] = Field(None, min_length=1, max_length=100)
     image_url: Optional[str] = None
     description: Optional[str] = None
-    is_featured: Optional[int] = Field(None, ge=0, le=1)
 
 
 class PetResponse(PetBase):
@@ -27,6 +25,7 @@ class PetResponse(PetBase):
     owner_id: int
     likes_count: int
     comments_count: int
+    is_featured: int
     created_at: datetime
     updated_at: datetime
     owner: Optional[UserPublic] = None
@@ -42,7 +41,9 @@ class PetPublic(BaseModel):
     description: Optional[str]
     likes_count: int
     comments_count: int
+    is_featured: int
     owner: Optional[UserPublic] = None
+    created_at: Optional[datetime] = None
 
     class Config:
         from_attributes = True
