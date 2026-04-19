@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from app.database import get_db
 from app.models import User
-from app.routers.auth import get_current_active_admin
+from app.routers.auth import get_current_user
 
 router = APIRouter(prefix="/upload", tags=["上传"], redirect_slashes=False)
 
@@ -43,7 +43,7 @@ def generate_filename(original_filename: str, content_type: str) -> str:
 @router.post("/image")
 async def upload_image(
     file: UploadFile = File(...),
-    current_user: User = Depends(get_current_active_admin),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
     ensure_upload_dir()
