@@ -18,15 +18,19 @@ def get_products(
     limit: int = Query(20, ge=1, le=100),
     is_featured: Optional[int] = Query(None, ge=0, le=1),
     category: Optional[str] = Query(None),
+    is_active: Optional[int] = Query(None, ge=0, le=1),
     db: Session = Depends(get_db)
 ):
-    query = db.query(Product).filter(Product.is_active == 1)
+    query = db.query(Product)
     
     if is_featured is not None:
         query = query.filter(Product.is_featured == is_featured)
     
     if category:
         query = query.filter(Product.category == category)
+    
+    if is_active is not None:
+        query = query.filter(Product.is_active == is_active)
     
     products = query.order_by(desc(Product.created_at)).offset(skip).limit(limit).all()
     return products

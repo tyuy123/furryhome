@@ -8,7 +8,7 @@
             <el-select
               v-model="filterCategory"
               placeholder="商品分类"
-              style="width: 150px; margin-right: 10px;"
+              style="width: 120px; margin-right: 10px;"
               clearable
               @change="handleFilter"
             >
@@ -18,6 +18,26 @@
                 :value="cat.name"
                 :label="cat.name"
               />
+            </el-select>
+            <el-select
+              v-model="filterFeatured"
+              placeholder="精选状态"
+              style="width: 120px; margin-right: 10px;"
+              clearable
+              @change="handleFilter"
+            >
+              <el-option :value="1" label="已精选" />
+              <el-option :value="0" label="未精选" />
+            </el-select>
+            <el-select
+              v-model="filterActive"
+              placeholder="上架状态"
+              style="width: 120px; margin-right: 10px;"
+              clearable
+              @change="handleFilter"
+            >
+              <el-option :value="1" label="已上架" />
+              <el-option :value="0" label="已下架" />
             </el-select>
             <el-button type="primary" @click="handleAdd">
               <el-icon><Plus /></el-icon>
@@ -260,6 +280,8 @@ const currentPage = ref(1)
 const pageSize = ref(10)
 const total = ref(0)
 const filterCategory = ref<string | undefined>()
+const filterFeatured = ref<number | undefined>()
+const filterActive = ref<number | undefined>()
 const dialogVisible = ref(false)
 const dialogTitle = ref('添加商品')
 
@@ -342,7 +364,9 @@ const fetchProductList = async () => {
     const data = await product.getProductList({
       page: currentPage.value,
       limit: pageSize.value,
-      category: filterCategory.value
+      category: filterCategory.value,
+      is_featured: filterFeatured.value,
+      is_active: filterActive.value
     })
     productList.value = data || []
     total.value = data?.length || 0

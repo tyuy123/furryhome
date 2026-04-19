@@ -29,6 +29,7 @@ export interface ProductListParams {
   limit?: number
   is_featured?: number
   category?: string
+  is_active?: number
 }
 
 export interface CreateProductParams {
