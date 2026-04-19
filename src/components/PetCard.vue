@@ -1,5 +1,5 @@
 <template>
-  <div class="pet-card">
+  <div class="pet-card" @click="handleClick">
     <div class="pet-image">
       <img :src="pet.image" :alt="pet.name" class="pet-img" />
     </div>
@@ -34,6 +34,12 @@ const props = defineProps({
     required: true
   }
 })
+
+const emit = defineEmits(['view-detail'])
+
+const handleClick = () => {
+  emit('view-detail', props.pet)
+}
 </script>
 
 <style scoped>

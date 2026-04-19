@@ -9,7 +9,7 @@
       @openOrders="handleOpenOrders"
     />
     
-    <main v-if="!showLogin && !showRegister && !showCart && !showOrderConfirm && !showOrders" class="main-content">
+    <main v-if="!showLogin && !showRegister && !showCart && !showOrderConfirm && !showOrders && !showPetDetail" class="main-content">
       <div class="grid-layout">
         <section class="hero-panel">
           <div class="hero-bg">
@@ -46,7 +46,7 @@
             </div>
           </div>
           <div class="pet-cards horizontal" v-loading="loadingPets">
-            <PetCard v-for="pet in topRightPets" :key="pet.id" :pet="pet" />
+            <PetCard v-for="pet in topRightPets" :key="pet.id" :pet="pet" @view-detail="handleViewPetDetail" />
             <div v-if="topRightPets.length === 0 && !loadingPets" class="empty-pets">
               <span>暂无精选宠物</span>
             </div>
@@ -62,7 +62,7 @@
             </div>
           </div>
           <div class="pet-cards horizontal" v-loading="loadingPets">
-            <PetCard v-for="pet in bottomLeftPets" :key="pet.id" :pet="pet" />
+            <PetCard v-for="pet in bottomLeftPets" :key="pet.id" :pet="pet" @view-detail="handleViewPetDetail" />
             <div v-if="bottomLeftPets.length === 0 && !loadingPets" class="empty-pets">
               <span>暂无精选宠物</span>
             </div>
@@ -185,6 +185,14 @@
         </div>
       </div>
     </div>
+    
+    <PetDetail 
+      v-if="showPetDetail && currentPetId"
+      :petId="currentPetId"
+      :isLoggedIn="isLoggedIn"
+      @close="showPetDetail = false; currentPetId = null"
+      @openLogin="showPetDetail = false; currentPetId = null; showLogin = true"
+    />
   </div>
 </template>
 
@@ -192,6 +200,7 @@
 import { ref, reactive, onMounted, computed } from 'vue'
 import NavBar from './components/NavBar.vue'
 import PetCard from './components/PetCard.vue'
+import PetDetail from './components/PetDetail.vue'
 import ProductCard from './components/ProductCard.vue'
 import Login from './views/Login.vue'
 import Register from './views/Register.vue'
@@ -210,6 +219,8 @@ const showCart = ref(false)
 const showOrderConfirm = ref(false)
 const showOrders = ref(false)
 const showUploadModal = ref(false)
+const showPetDetail = ref(false)
+const currentPetId = ref(null)
 
 const currentOrderItems = ref([])
 const products = ref([])
@@ -490,6 +501,11 @@ const handleCheckoutCart = () => {
 const handleOrderSuccess = () => {
   showOrderConfirm.value = false
   showOrders.value = true
+}
+
+const handleViewPetDetail = (pet) => {
+  currentPetId.value = pet.id
+  showPetDetail.value = true
 }
 
 onMounted(() => {
