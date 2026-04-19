@@ -1,6 +1,7 @@
 import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse, InternalAxiosRequestConfig } from 'axios'
 import { ElMessage } from 'element-plus'
 import router from '@/router'
+import { useUserStore } from '@/stores/user'  // 添加这行
 
 const service: AxiosInstance = axios.create({
   baseURL: '/api',
@@ -12,9 +13,9 @@ const service: AxiosInstance = axios.create({
 
 service.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
-    const token = localStorage.getItem('token')
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`
+    const userStore = useUserStore()  // 使用 userStore
+    if (userStore.token) {
+      config.headers.Authorization = `Bearer ${userStore.token}`
     }
     return config
   },
@@ -32,9 +33,9 @@ service.interceptors.response.use(
     if (response) {
       switch (response.status) {
         case 401:
+          const userStore = useUserStore()  // 使用 userStore
           ElMessage.error('登录已过期，请重新登录')
-          localStorage.removeItem('token')
-          localStorage.removeItem('userInfo')
+          userStore.logoutAction()  // 使用 logoutAction 而不是直接操作 localStorage
           router.push('/login')
           break
         case 403:
