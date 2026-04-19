@@ -329,8 +329,27 @@ const formRules: FormRules = {
 
 const formRef = ref<FormInstance>()
 
-const formatDate = (dateStr: string) => {
-  const date = new Date(dateStr)
+const formatDate = (dateStr: string | null | undefined) => {
+  if (!dateStr) return '-'
+  
+  let date: Date
+  
+  if (typeof dateStr === 'string') {
+    const parsed = new Date(dateStr)
+    if (!isNaN(parsed.getTime())) {
+      date = parsed
+    } else {
+      const formattedStr = dateStr.replace(' ', 'T')
+      date = new Date(formattedStr)
+    }
+  } else {
+    date = new Date(dateStr)
+  }
+  
+  if (isNaN(date.getTime())) {
+    return '-'
+  }
+  
   return date.toLocaleString('zh-CN', {
     year: 'numeric',
     month: '2-digit',
