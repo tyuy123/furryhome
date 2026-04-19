@@ -7,9 +7,10 @@ from app.models import User, Category
 from app.schemas import CategoryCreate, CategoryUpdate, CategoryResponse
 from app.routers.auth import get_current_active_admin
 
-router = APIRouter(prefix="/categories", tags=["分类"])
+router = APIRouter(prefix="/categories", tags=["分类"], redirect_slashes=False)
 
 
+@router.get("", response_model=List[CategoryResponse])
 @router.get("/", response_model=List[CategoryResponse])
 def get_categories(db: Session = Depends(get_db)):
     categories = db.query(Category).order_by(Category.id).all()

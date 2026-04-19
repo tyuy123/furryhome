@@ -8,7 +8,7 @@ from app.models import User
 from app.schemas import UserResponse, UserUpdate
 from app.routers.auth import get_current_user, get_current_active_admin
 
-router = APIRouter(prefix="/users", tags=["用户管理"])
+router = APIRouter(prefix="/users", tags=["用户管理"], redirect_slashes=False)
 
 
 @router.get("", response_model=List[UserResponse])

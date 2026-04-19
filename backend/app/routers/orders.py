@@ -9,7 +9,7 @@ from app.models import User, Product, Order
 from app.schemas.order import OrderResponse, OrderUpdate, OrderCreate
 from app.routers.auth import get_current_user, get_current_active_admin
 
-router = APIRouter(prefix="/orders", tags=["订单管理"])
+router = APIRouter(prefix="/orders", tags=["订单管理"], redirect_slashes=False)
 
 
 @router.get("", response_model=List[OrderResponse])

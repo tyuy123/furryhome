@@ -11,7 +11,7 @@ from app.schemas import (
 )
 from app.routers.auth import get_current_user, get_current_active_admin
 
-router = APIRouter(prefix="/pets", tags=["宠物"])
+router = APIRouter(prefix="/pets", tags=["宠物"], redirect_slashes=False)
 
 
 @router.get("/", response_model=List[PetPublic])

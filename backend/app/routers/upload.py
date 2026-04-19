@@ -11,7 +11,7 @@ from app.database import get_db
 from app.models import User
 from app.routers.auth import get_current_active_admin
 
-router = APIRouter(prefix="/upload", tags=["上传"])
+router = APIRouter(prefix="/upload", tags=["上传"], redirect_slashes=False)
 
 UPLOAD_DIR = "uploads"
 ALLOWED_TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp"]

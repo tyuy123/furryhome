@@ -6,7 +6,7 @@ from app.database import get_db
 from app.models import User, Pet, Product, Order
 from app.routers.auth import get_current_active_admin
 
-router = APIRouter(prefix="/stats", tags=["数据统计"])
+router = APIRouter(prefix="/stats", tags=["数据统计"], redirect_slashes=False)
 
 
 @router.get("")

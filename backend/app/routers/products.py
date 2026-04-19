@@ -8,9 +8,10 @@ from app.models import User, Product
 from app.schemas import ProductCreate, ProductUpdate, ProductResponse, ProductPublic
 from app.routers.auth import get_current_user, get_current_active_admin
 
-router = APIRouter(prefix="/products", tags=["商品"])
+router = APIRouter(prefix="/products", tags=["商品"], redirect_slashes=False)
 
 
+@router.get("", response_model=List[ProductPublic])
 @router.get("/", response_model=List[ProductPublic])
 def get_products(
     skip: int = Query(0, ge=0),
@@ -70,6 +71,7 @@ def get_product(product_id: int, db: Session = Depends(get_db)):
     return product
 
 
+@router.post("", response_model=ProductResponse, status_code=status.HTTP_201_CREATED)
 @router.post("/", response_model=ProductResponse, status_code=status.HTTP_201_CREATED)
 def create_product(
     product_data: ProductCreate,
