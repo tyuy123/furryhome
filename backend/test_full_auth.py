@@ -1,138 +1,142 @@
-import urllib.request
-import urllib.parse
+import requests
 import json
-import socket
 
-socket.setdefaulttimeout(10)
+BASE_URL = "http://localhost:8000/api"
 
-print("=" * 70)
-print("Full Authentication Flow Test")
-print("=" * 70)
-print()
-
-# Step 1: Login to get token
-print("Step 1: Login to get access token...")
-print("   (Username: admin, Password: admin123)")
-try:
+def test_full_auth_flow():
+    print("=" * 60)
+    print("完整认证流程测试")
+    print("=" * 60)
+    
+    # 1. 登录获取 token
+    print("\n[步骤 1] 登录获取 token")
+    print("-" * 40)
+    
+    url = f"{BASE_URL}/auth/login"
     data = {
-        'username': 'admin',
-        'password': 'admin123'
+        "username": "admin",
+        "password": "admin123"
     }
-    body = urllib.parse.urlencode(data).encode('utf-8')
+    headers = {
+        "Content-Type": "application/x-www-form-urlencoded"
+    }
     
-    req = urllib.request.Request(
-        'http://localhost:8000/api/auth/login',
-        data=body,
-        headers={'Content-Type': 'application/x-www-form-urlencoded'}
-    )
-    
-    with urllib.request.urlopen(req, timeout=10) as response:
-        result = response.read().decode('utf-8')
-        print(f"   Status: {response.status}")
-        print(f"   Response: {result}")
+    try:
+        response = requests.post(url, data=data, headers=headers)
+        print(f"状态码: {response.status_code}")
         
-        json_data = json.loads(result)
-        if 'access_token' in json_data:
-            token = json_data['access_token']
-            print()
-            print("   ***********************************")
-            print("   *    LOGIN SUCCESS!              *")
-            print("   ***********************************")
-            print(f"   Token: {token[:80]}...")
-            print(f"   Token length: {len(token)}")
+        if response.status_code == 200:
+            token = response.json().get("access_token")
+            print(f"[OK] 登录成功，token: {token[:50]}...")
         else:
-            print("   ERROR: No access_token in response")
-            token = None
-            
-except urllib.error.HTTPError as e:
-    print(f"   HTTP Error: {e.code}")
-    token = None
-    try:
-        error_body = e.read().decode('utf-8')
-        print(f"   Error Details: {error_body}")
-    except:
-        pass
-except Exception as e:
-    print(f"   Error: {type(e).__name__}: {e}")
-    token = None
-
-print()
-
-# Step 2: Test /api/auth/me with token
-if token:
-    print("Step 2: Test /api/auth/me with token...")
-    try:
-        req = urllib.request.Request(
-            'http://localhost:8000/api/auth/me',
-            headers={
-                'Authorization': f'Bearer {token}'
-            }
-        )
-        
-        with urllib.request.urlopen(req, timeout=10) as response:
-            result = response.read().decode('utf-8')
-            print(f"   Status: {response.status}")
-            print(f"   Response: {result}")
-            
-            user_info = json.loads(result)
-            print()
-            print("   User Info:")
-            print(f"   - ID: {user_info.get('id')}")
-            print(f"   - Username: {user_info.get('username')}")
-            print(f"   - Is Admin: {user_info.get('is_admin')}")
-            print(f"   - Is Active: {user_info.get('is_active')}")
-            
-    except urllib.error.HTTPError as e:
-        print(f"   HTTP Error: {e.code}")
-        try:
-            error_body = e.read().decode('utf-8')
-            print(f"   Error Details: {error_body}")
-        except:
-            pass
+            print(f"[ERROR] 登录失败: {response.text}")
+            return None
     except Exception as e:
-        print(f"   Error: {type(e).__name__}: {e}")
-else:
-    print("Step 2: Skipped - no token available")
-
-print()
-
-# Step 3: Test /api/stats/ with token
-if token:
-    print("Step 3: Test /api/stats/ with token...")
+        print(f"[ERROR] 异常: {e}")
+        return None
+    
+    # 2. 获取当前用户信息
+    print("\n[步骤 2] 获取当前用户信息 (GET /auth/me)")
+    print("-" * 40)
+    
+    url = f"{BASE_URL}/auth/me"
+    headers = {
+        "Authorization": f"Bearer {token}"
+    }
+    
     try:
-        req = urllib.request.Request(
-            'http://localhost:8000/api/stats/',
-            headers={
-                'Authorization': f'Bearer {token}'
-            }
-        )
+        response = requests.get(url, headers=headers)
+        print(f"状态码: {response.status_code}")
+        print(f"响应: {response.text[:1000]}")
         
-        with urllib.request.urlopen(req, timeout=10) as response:
-            result = response.read().decode('utf-8')
-            print(f"   Status: {response.status}")
-            print(f"   Response: {result}")
-            
-            stats = json.loads(result)
-            print()
-            print("   Stats Data:")
-            print(f"   - User Count: {stats.get('user_count')}")
-            print(f"   - Pet Count: {stats.get('pet_count')}")
-            print(f"   - Product Count: {stats.get('product_count')}")
-            print(f"   - Order Count: {stats.get('order_count')}")
-            
-    except urllib.error.HTTPError as e:
-        print(f"   HTTP Error: {e.code}")
-        try:
-            error_body = e.read().decode('utf-8')
-            print(f"   Error Details: {error_body}")
-        except:
-            pass
+        if response.status_code == 200:
+            user_info = response.json()
+            print(f"[OK] 用户信息获取成功")
+            print(f"  - ID: {user_info.get('id')}")
+            print(f"  - 用户名: {user_info.get('username')}")
+            print(f"  - 管理员: {user_info.get('is_admin')}")
+        else:
+            print(f"[ERROR] 获取用户信息失败")
     except Exception as e:
-        print(f"   Error: {type(e).__name__}: {e}")
-else:
-    print("Step 3: Skipped - no token available")
+        print(f"[ERROR] 异常: {e}")
+    
+    # 3. 获取统计数据
+    print("\n[步骤 3] 获取统计数据 (GET /stats)")
+    print("-" * 40)
+    
+    url = f"{BASE_URL}/stats"
+    
+    try:
+        response = requests.get(url, headers=headers)
+        print(f"状态码: {response.status_code}")
+        print(f"响应: {response.text[:1000]}")
+        
+        if response.status_code == 200:
+            print(f"[OK] 统计数据获取成功")
+        else:
+            print(f"[ERROR] 获取统计数据失败")
+    except Exception as e:
+        print(f"[ERROR] 异常: {e}")
+    
+    # 4. 创建产品
+    print("\n[步骤 4] 创建产品 (POST /products)")
+    print("-" * 40)
+    
+    url = f"{BASE_URL}/products"
+    headers["Content-Type"] = "application/json"
+    product_data = {
+        "name": "完整测试商品",
+        "image_url": "https://example.com/test2.jpg",
+        "description": "完整流程测试",
+        "price": 59.99,
+        "original_price": 79.99,
+        "stock": 50,
+        "category": "猫粮",
+        "is_featured": 0,
+        "is_active": 1
+    }
+    
+    try:
+        print(f"请求数据: {json.dumps(product_data, indent=2, ensure_ascii=False)}")
+        
+        response = requests.post(url, json=product_data, headers=headers)
+        print(f"\n状态码: {response.status_code}")
+        print(f"响应: {response.text[:1000]}")
+        
+        if response.status_code == 201:
+            print(f"[OK] 产品创建成功")
+            product = response.json()
+            print(f"  - ID: {product.get('id')}")
+            print(f"  - 名称: {product.get('name')}")
+        else:
+            print(f"[ERROR] 产品创建失败")
+    except Exception as e:
+        print(f"[ERROR] 异常: {e}")
+        import traceback
+        traceback.print_exc()
+    
+    # 5. 获取产品列表验证
+    print("\n[步骤 5] 获取产品列表验证")
+    print("-" * 40)
+    
+    url = f"{BASE_URL}/products"
+    
+    try:
+        response = requests.get(url, headers=headers)
+        print(f"状态码: {response.status_code}")
+        
+        if response.status_code == 200:
+            products = response.json()
+            print(f"[OK] 产品数量: {len(products)}")
+            for p in products[-3:]:
+                print(f"  - ID: {p.get('id')}, 名称: {p.get('name')}, 分类: {p.get('category')}")
+        else:
+            print(f"响应: {response.text[:500]}")
+    except Exception as e:
+        print(f"[ERROR] 异常: {e}")
+    
+    return token
 
-print()
-print("=" * 70)
-print("Test Complete")
-print("=" * 70)
+
+if __name__ == "__main__":
+    test_full_auth_flow()

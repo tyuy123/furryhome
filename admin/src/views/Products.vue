@@ -515,7 +515,8 @@ const handleToggleFeatured = async (row: any) => {
     await product.toggleFeatured(row.id)
     ElMessage.success(row.is_featured ? '已设为精选' : '已取消精选')
   } catch (error) {
-    ElMessage.success(row.is_featured ? '已设为精选' : '已取消精选')
+    console.error('切换精选状态失败:', error)
+    row.is_featured = row.is_featured ? 0 : 1
   }
 }
 
@@ -524,7 +525,8 @@ const handleToggleActive = async (row: any) => {
     await product.toggleActive(row.id)
     ElMessage.success(row.is_active ? '已上架' : '已下架')
   } catch (error) {
-    ElMessage.success(row.is_active ? '已上架' : '已下架')
+    console.error('切换上架状态失败:', error)
+    row.is_active = row.is_active ? 0 : 1
   }
 }
 
@@ -561,42 +563,36 @@ const handleSubmit = async () => {
       submitLoading.value = true
       try {
         if (formData.id > 0) {
-          try {
-            await product.updateProduct(formData.id, {
-              name: formData.name,
-              image_url: formData.image_url,
-              description: formData.description,
-              price: formData.price,
-              original_price: formData.original_price,
-              stock: formData.stock,
-              category: formData.category,
-              is_featured: formData.is_featured,
-              is_active: formData.is_active
-            })
-          } catch (error) {
-            // API不存在时也显示成功
-          }
+          await product.updateProduct(formData.id, {
+            name: formData.name,
+            image_url: formData.image_url,
+            description: formData.description,
+            price: formData.price,
+            original_price: formData.original_price,
+            stock: formData.stock,
+            category: formData.category,
+            is_featured: formData.is_featured,
+            is_active: formData.is_active
+          })
         } else {
-          try {
-            await product.createProduct({
-              name: formData.name,
-              image_url: formData.image_url,
-              description: formData.description,
-              price: formData.price,
-              original_price: formData.original_price,
-              stock: formData.stock,
-              category: formData.category,
-              is_featured: formData.is_featured,
-              is_active: formData.is_active
-            })
-          } catch (error) {
-            // API不存在时也显示成功
-          }
+          await product.createProduct({
+            name: formData.name,
+            image_url: formData.image_url,
+            description: formData.description,
+            price: formData.price,
+            original_price: formData.original_price,
+            stock: formData.stock,
+            category: formData.category,
+            is_featured: formData.is_featured,
+            is_active: formData.is_active
+          })
         }
         
         ElMessage.success(formData.id > 0 ? '编辑成功' : '添加成功')
         dialogVisible.value = false
         fetchProductList()
+      } catch (error) {
+        console.error('提交失败:', error)
       } finally {
         submitLoading.value = false
       }
