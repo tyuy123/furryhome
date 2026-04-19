@@ -1,5 +1,13 @@
 import request from '@/utils/request'
 
+export interface Category {
+  id: number
+  name: string
+  description?: string
+  created_at: string
+  updated_at: string
+}
+
 export interface Product {
   id: number
   name: string
@@ -66,6 +74,13 @@ export const getFeaturedProducts = (limit: number = 3) => {
 export const getProductCategories = () => {
   return request<{ categories: string[] }>({
     url: '/products/categories',
+    method: 'get'
+  })
+}
+
+export const getCategories = () => {
+  return request<Category[]>({
+    url: '/categories',
     method: 'get'
   })
 }

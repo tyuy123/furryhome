@@ -1,19 +1,28 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from contextlib import asynccontextmanager
+import os
 
 from app.config import settings
 from app.database import Base, engine
-from app.routers import auth_router, pets_router, products_router, users_router, orders_router, stats_router
+from app.routers import auth_router, pets_router, categories_router, products_router, upload_router, users_router, orders_router, stats_router
 
 
 def create_tables():
     Base.metadata.create_all(bind=engine)
 
 
+def ensure_upload_dir():
+    upload_dir = "uploads"
+    if not os.path.exists(upload_dir):
+        os.makedirs(upload_dir)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     create_tables()
+    ensure_upload_dir()
     yield
 
 
@@ -31,9 +40,13 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
+
 app.include_router(auth_router, prefix=settings.API_PREFIX)
 app.include_router(pets_router, prefix=settings.API_PREFIX)
+app.include_router(categories_router, prefix=settings.API_PREFIX)
 app.include_router(products_router, prefix=settings.API_PREFIX)
+app.include_router(upload_router, prefix=settings.API_PREFIX)
 app.include_router(users_router, prefix=settings.API_PREFIX)
 app.include_router(orders_router, prefix=settings.API_PREFIX)
 app.include_router(stats_router, prefix=settings.API_PREFIX)

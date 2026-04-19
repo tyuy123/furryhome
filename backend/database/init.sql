@@ -112,7 +112,18 @@ CREATE TABLE IF NOT EXISTS orders (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================
--- 6. 商品表 (products)
+-- 6. 分类表 (categories)
+-- ============================================
+CREATE TABLE IF NOT EXISTS categories (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(50) NOT NULL UNIQUE,
+    description VARCHAR(200),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================
+-- 7. 商品表 (products)
 -- ============================================
 CREATE TABLE IF NOT EXISTS products (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -136,6 +147,16 @@ CREATE TABLE IF NOT EXISTS products (
 -- ============================================
 -- 插入初始数据
 -- ============================================
+
+-- 插入分类数据
+INSERT INTO categories (name, description) VALUES
+('狗粮', '各类狗粮产品'),
+('猫粮', '各类猫粮产品'),
+('猫抓板', '猫抓板类用品'),
+('猫砂', '猫砂类产品'),
+('狗窝', '狗狗窝类产品'),
+('猫窝', '猫咪窝类产品'),
+('化毛膏', '猫咪化毛膏产品');
 
 -- 插入管理员用户（密码：admin123）
 -- 注意：密码已使用 bcrypt 加密，对应的明文是 'admin123'

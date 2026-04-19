@@ -13,10 +13,10 @@
               @change="handleFilter"
             >
               <el-option
-                v-for="cat in categories"
-                :key="cat"
-                :value="cat"
-                :label="cat"
+                v-for="cat in categoryList"
+                :key="cat.id"
+                :value="cat.name"
+                :label="cat.name"
               />
             </el-select>
             <el-button type="primary" @click="handleAdd">
@@ -119,12 +119,51 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="分类" prop="category">
-              <el-input v-model="formData.category" placeholder="请输入分类" />
+              <el-select
+                v-model="formData.category"
+                placeholder="请选择分类"
+                style="width: 100%;"
+              >
+                <el-option
+                  v-for="cat in categoryList"
+                  :key="cat.id"
+                  :value="cat.name"
+                  :label="cat.name"
+                />
+              </el-select>
             </el-form-item>
           </el-col>
         </el-row>
-        <el-form-item label="图片URL" prop="image_url">
-          <el-input v-model="formData.image_url" placeholder="请输入图片URL" />
+        <el-form-item label="图片">
+          <el-tabs v-model="imageUploadType" type="card">
+            <el-tab-pane label="上传图片" name="upload">
+              <el-upload
+                ref="uploadRef"
+                :action="uploadUrl"
+                :headers="uploadHeaders"
+                :on-success="handleUploadSuccess"
+                :on-error="handleUploadError"
+                :before-upload="beforeUpload"
+                :file-list="fileList"
+                :limit="1"
+                :on-exceed="handleExceed"
+                list-type="picture-card"
+                accept="image/*"
+              >
+                <el-icon><Plus /></el-icon>
+                <template #tip>
+                  <div class="el-upload__tip">只能上传 jpg/png 文件，且不超过 2MB</div>
+                </template>
+              </el-upload>
+            </el-tab-pane>
+            <el-tab-pane label="网络图片" name="url">
+              <el-input
+                v-model="formData.image_url"
+                placeholder="请输入图片URL"
+                @blur="handleUrlChange"
+              />
+            </el-tab-pane>
+          </el-tabs>
         </el-form-item>
         <el-form-item label="图片预览">
           <el-image
@@ -133,7 +172,7 @@
             fit="cover"
             style="width: 150px; height: 150px; border-radius: 8px;"
           />
-          <span v-else class="image-placeholder">请输入图片URL预览</span>
+          <span v-else class="image-placeholder">请上传图片或输入图片URL预览</span>
         </el-form-item>
         <el-form-item label="描述" prop="description">
           <el-input
@@ -207,10 +246,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
-import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
+import { ref, reactive, onMounted, computed } from 'vue'
+import { ElMessage, ElMessageBox, type FormInstance, type FormRules, type UploadInstance, type UploadFile, type UploadUserFile } from 'element-plus'
 import { product } from '@/api'
-import { Plus } from '@element-plus/icons-vue'
+import { Plus, Upload } from '@element-plus/icons-vue'
+import { useUserStore } from '@/stores/user'
+
+const userStore = useUserStore()
 
 const loading = ref(false)
 const submitLoading = ref(false)
@@ -221,8 +263,22 @@ const filterCategory = ref<string | undefined>()
 const dialogVisible = ref(false)
 const dialogTitle = ref('添加商品')
 
-const categories = ref<string[]>(['猫用品', '狗粮', '玩具', '零食'])
+const categoryList = ref<any[]>([])
 const productList = ref<any[]>([])
+
+const imageUploadType = ref<'upload' | 'url'>('upload')
+const uploadRef = ref<UploadInstance>()
+const fileList = ref<UploadUserFile[]>([])
+
+const uploadUrl = computed(() => {
+  return '/api/upload/image'
+})
+
+const uploadHeaders = computed(() => {
+  return {
+    'Authorization': `Bearer ${userStore.token}`
+  }
+})
 
 const formData = reactive({
   id: 0,
@@ -241,8 +297,8 @@ const formRules: FormRules = {
   name: [
     { required: true, message: '名称不能为空', trigger: 'blur' }
   ],
-  image_url: [
-    { required: true, message: '图片URL不能为空', trigger: 'blur' }
+  category: [
+    { required: true, message: '请选择分类', trigger: 'change' }
   ],
   price: [
     { required: true, message: '价格不能为空', trigger: 'blur' }
@@ -260,6 +316,24 @@ const formatDate = (dateStr: string) => {
     hour: '2-digit',
     minute: '2-digit'
   })
+}
+
+const fetchCategories = async () => {
+  try {
+    const data = await product.getCategories()
+    categoryList.value = data || []
+  } catch (error) {
+    console.error('获取分类列表失败:', error)
+    categoryList.value = [
+      { id: 1, name: '狗粮' },
+      { id: 2, name: '猫粮' },
+      { id: 3, name: '猫抓板' },
+      { id: 4, name: '猫砂' },
+      { id: 5, name: '狗窝' },
+      { id: 6, name: '猫窝' },
+      { id: 7, name: '化毛膏' }
+    ]
+  }
 }
 
 const fetchProductList = async () => {
@@ -283,7 +357,7 @@ const fetchProductList = async () => {
         price: 45.00,
         original_price: 59.00,
         stock: 100,
-        category: '猫用品',
+        category: '猫窝',
         is_featured: 1,
         is_active: 1,
         created_at: '2024-03-01T00:00:00'
@@ -303,26 +377,26 @@ const fetchProductList = async () => {
       },
       {
         id: 3,
-        name: '互动玩具',
-        image_url: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=colorful%20pet%20toys%20balls%20and%20chew%20toys&image_size=square',
-        description: '耐咬耐磨，适合各种大小的宠物。',
-        price: 18.50,
-        original_price: 25.00,
+        name: '猫咪化毛膏',
+        image_url: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cat%20hairball%20gel%20tube%20package&image_size=square',
+        description: '帮助猫咪排出毛球，营养健康。',
+        price: 35.00,
+        original_price: 45.00,
         stock: 150,
-        category: '玩具',
+        category: '化毛膏',
         is_featured: 1,
         is_active: 1,
         created_at: '2024-03-10T00:00:00'
       },
       {
         id: 4,
-        name: '猫咪零食',
-        image_url: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cat%20treats%20snacks%20in%20packaging&image_size=square',
-        description: '新鲜三文鱼配方，高蛋白低脂肪。',
-        price: 15.80,
+        name: '无尘猫砂',
+        image_url: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cat%20litter%20bag%20with%20cat%20image&image_size=square',
+        description: '无尘环保，快速结团。',
+        price: 25.80,
         original_price: 0,
         stock: 300,
-        category: '零食',
+        category: '猫砂',
         is_featured: 0,
         is_active: 0,
         created_at: '2024-03-15T00:00:00'
@@ -361,6 +435,8 @@ const handleAdd = () => {
   formData.category = ''
   formData.is_featured = 0
   formData.is_active = 1
+  imageUploadType.value = 'upload'
+  fileList.value = []
   dialogVisible.value = true
 }
 
@@ -376,7 +452,62 @@ const handleEdit = (row: any) => {
   formData.category = row.category || ''
   formData.is_featured = row.is_featured
   formData.is_active = row.is_active
+  imageUploadType.value = 'url'
+  fileList.value = row.image_url ? [
+    {
+      name: 'preview',
+      url: row.image_url
+    }
+  ] : []
   dialogVisible.value = true
+}
+
+const beforeUpload = (file: any) => {
+  const isImage = file.type.startsWith('image/')
+  if (!isImage) {
+    ElMessage.error('只能上传图片文件！')
+    return false
+  }
+  const isLt2M = file.size / 1024 / 1024 < 2
+  if (!isLt2M) {
+    ElMessage.error('图片大小不能超过 2MB！')
+    return false
+  }
+  return true
+}
+
+const handleUploadSuccess = (response: any, file: any, fileList: any[]) => {
+  if (response && response.url) {
+    formData.image_url = response.url
+    ElMessage.success('图片上传成功')
+  } else if (response && response.image_url) {
+    formData.image_url = response.image_url
+    ElMessage.success('图片上传成功')
+  } else {
+    ElMessage.error('上传失败，请重试')
+  }
+}
+
+const handleUploadError = (error: any) => {
+  console.error('上传失败:', error)
+  ElMessage.error('图片上传失败，请重试')
+}
+
+const handleExceed = (files: any[], fileList: any[]) => {
+  ElMessage.warning('只能上传一张图片')
+}
+
+const handleUrlChange = () => {
+  if (formData.image_url) {
+    fileList.value = [
+      {
+        name: 'preview',
+        url: formData.image_url
+      }
+    ]
+  } else {
+    fileList.value = []
+  }
 }
 
 const handleToggleFeatured = async (row: any) => {
@@ -474,6 +605,7 @@ const handleSubmit = async () => {
 }
 
 onMounted(() => {
+  fetchCategories()
   fetchProductList()
 })
 </script>
