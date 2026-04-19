@@ -2,7 +2,7 @@
   <div class="pet-detail-modal" @click.self="$emit('close')">
     <div class="pet-detail-content" v-loading="loading">
       <div class="pet-detail-header">
-        <h2 class="pet-detail-title">{{ pet.name || '宠物详情' }}</h2>
+        <h2 class="pet-detail-title">宠物详情 - {{ pet.name || '加载中...' }}</h2>
         <button class="close-btn" @click="$emit('close')">✕</button>
       </div>
       
@@ -12,32 +12,41 @@
         </div>
         
         <div class="pet-info-section">
-          <div class="pet-author">
-            <span class="author-label">发帖人：</span>
-            <span class="author-name">{{ pet.owner?.nickname || pet.owner?.username || '匿名用户' }}</span>
-          </div>
-          
-          <div class="pet-date">
-            <span class="date-label">发帖时间：</span>
-            <span class="date-value">{{ formatDate(pet.created_at) }}</span>
-          </div>
-          
-          <div class="pet-stats">
-            <div class="stat-item" @click="handleLike">
-              <span class="stat-icon">{{ isLiked ? '❤️' : '🤍' }}</span>
-              <span class="stat-value">{{ pet.likes_count || 0 }}</span>
-              <span class="stat-label">点赞</span>
+          <div class="info-card info-card-blue">
+            <div class="info-row">
+              <span class="info-label">发表人：</span>
+              <span class="info-value">{{ pet.owner?.nickname || pet.owner?.username || '匿名用户' }}</span>
             </div>
-            <div class="stat-item">
-              <span class="stat-icon">💬</span>
-              <span class="stat-value">{{ pet.comments_count || 0 }}</span>
-              <span class="stat-label">评论</span>
+            <div class="info-row">
+              <span class="info-label">发表时间：</span>
+              <span class="info-value">{{ formatDate(pet.created_at) }}</span>
             </div>
           </div>
           
-          <div class="pet-description" v-if="pet.description">
-            <h3 class="description-title">📝 宠物描述</h3>
-            <p class="description-text">{{ pet.description }}</p>
+          <div class="info-card info-card-orange" @click="handleLike">
+            <div class="info-row stat-row">
+              <span class="stat-icon-heart">{{ isLiked ? '❤️' : '🤍' }}</span>
+              <span class="info-label">收藏数量：</span>
+              <span class="info-value">{{ pet.likes_count || 0 }} 颗心</span>
+            </div>
+            <div class="info-row stat-row">
+              <span class="stat-icon-comment">💬</span>
+              <span class="info-label">评论数：</span>
+              <span class="info-value">{{ pet.comments_count || 0 }}</span>
+            </div>
+          </div>
+          
+          <div class="info-card info-card-beige">
+            <div class="info-row">
+              <span class="desc-icon">📝</span>
+              <span class="info-label desc-label">宠物描述</span>
+            </div>
+            <p class="description-text">{{ pet.description || '暂无描述' }}</p>
+          </div>
+          
+          <div class="decorative-elements">
+            <span class="paw-print">🐾</span>
+            <span class="paw-print">🐾</span>
           </div>
         </div>
       </div>
@@ -47,11 +56,16 @@
         
         <div class="comments-list" v-if="comments.length > 0">
           <div v-for="comment in comments" :key="comment.id" class="comment-item">
-            <div class="comment-header">
-              <span class="comment-author">{{ comment.user?.nickname || comment.user?.username || '匿名用户' }}</span>
-              <span class="comment-date">{{ formatDate(comment.created_at) }}</span>
+            <div class="comment-avatar">
+              <img :src="comment.user?.avatar || getDefaultAvatar(comment.user?.username)" :alt="comment.user?.nickname || '用户'" class="avatar-img" />
             </div>
-            <p class="comment-content">{{ comment.content }}</p>
+            <div class="comment-main">
+              <div class="comment-header">
+                <span class="comment-author">{{ comment.user?.nickname || comment.user?.username || '匿名用户' }}</span>
+                <span class="comment-date">{{ formatDate(comment.created_at) }}</span>
+              </div>
+              <p class="comment-content">{{ comment.content }}</p>
+            </div>
           </div>
         </div>
         
@@ -65,16 +79,20 @@
             class="comment-textarea"
             placeholder="说点什么..."
             rows="3"
-            @keydown.enter.exact="handleSubmitComment"
           />
-          <button 
-            class="submit-comment-btn" 
-            :disabled="!newComment.trim() || submittingComment"
-            @click="handleSubmitComment"
-          >
-            <span v-if="submittingComment">发送中...</span>
-            <span v-else>💬 发表评论</span>
-          </button>
+          <div class="comment-input-footer">
+            <span class="paw-print-footer">🐾</span>
+            <span class="paw-print-footer">🐾</span>
+            <button 
+              class="submit-comment-btn" 
+              :disabled="!newComment.trim() || submittingComment"
+              @click="handleSubmitComment"
+            >
+              <span class="btn-icon">💬</span>
+              <span v-if="submittingComment">发送中...</span>
+              <span v-else>发表评论</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -82,7 +100,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from 'vue'
+import { ref, watch } from 'vue'
 
 const props = defineProps({
   petId: {
@@ -107,22 +125,18 @@ const isLiked = ref(false)
 const formatDate = (dateStr) => {
   if (!dateStr) return ''
   const date = new Date(dateStr)
-  return date.toLocaleString('zh-CN', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit'
-  })
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  const hour = String(date.getHours()).padStart(2, '0')
+  const minute = String(date.getMinutes()).padStart(2, '0')
+  return `${year}/${month}/${day} ${hour}:${minute}`
 }
 
-const getAuthHeaders = () => {
-  const token = localStorage.getItem('token')
-  const headers = { 'Content-Type': 'application/json' }
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`
-  }
-  return headers
+const getDefaultAvatar = (username) => {
+  const seed = (username || 'user').charCodeAt(0) % 3
+  const animals = ['https://place-puppy.com/100x100', 'https://placekitten.com/100/100', 'https://loremflickr.com/100/100/pet']
+  return animals[seed]
 }
 
 const fetchPetDetail = async () => {
@@ -248,14 +262,15 @@ watch(() => props.petId, (newId) => {
 }
 
 .pet-detail-content {
-  background-color: white;
-  border-radius: 20px;
+  background-color: #fffaf0;
+  border-radius: 25px;
   width: 100%;
-  max-width: 800px;
+  max-width: 900px;
   max-height: 90vh;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
 }
 
 .pet-detail-header {
@@ -263,24 +278,27 @@ watch(() => props.petId, (newId) => {
   justify-content: space-between;
   align-items: center;
   padding: 20px 30px;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 2px solid #f5deb3;
   flex-shrink: 0;
+  background: linear-gradient(to bottom, #fffaf0, #fff8e6);
 }
 
 .pet-detail-title {
-  font-size: 1.5rem;
+  font-size: 2.2rem;
   font-weight: bold;
   color: #5c3a21;
   margin: 0;
+  font-family: 'Georgia', serif;
 }
 
 .close-btn {
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   border: none;
-  background-color: #f5f5f5;
+  background-color: #f5deb3;
   border-radius: 50%;
-  font-size: 1.2rem;
+  font-size: 1.3rem;
+  color: #8b7355;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -289,15 +307,16 @@ watch(() => props.petId, (newId) => {
 }
 
 .close-btn:hover {
-  background-color: #e0e0e0;
+  background-color: #8b7355;
+  color: #fffaf0;
   transform: rotate(90deg);
 }
 
 .pet-detail-body {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 20px;
-  padding: 20px 30px;
+  gap: 25px;
+  padding: 25px 30px;
   flex-shrink: 0;
 }
 
@@ -309,99 +328,127 @@ watch(() => props.petId, (newId) => {
 
 .pet-detail-image {
   width: 100%;
-  max-height: 400px;
+  max-height: 450px;
   object-fit: cover;
-  border-radius: 15px;
+  border-radius: 20px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
 }
 
 .pet-info-section {
   display: flex;
   flex-direction: column;
   gap: 15px;
+  position: relative;
 }
 
-.pet-author,
-.pet-date {
+.info-card {
+  padding: 20px 25px;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.info-card-blue {
+  background-color: #c9e4f0;
+}
+
+.info-card-orange {
+  background: linear-gradient(135deg, #ffdab9, #ffcba4);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.info-card-orange:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(255, 218, 185, 0.5);
+}
+
+.info-card-beige {
+  background-color: #faebd7;
+}
+
+.info-row {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.author-label,
-.date-label {
-  font-size: 0.9rem;
-  color: #8b7355;
-  font-weight: 500;
+.stat-row {
+  gap: 12px;
 }
 
-.author-name,
-.date-value {
-  font-size: 1rem;
+.info-label {
+  font-size: 1.2rem;
+  font-weight: 600;
   color: #5c3a21;
+}
+
+.info-value {
+  font-size: 1.3rem;
   font-weight: bold;
+  color: #3d2817;
 }
 
-.pet-stats {
-  display: flex;
-  gap: 20px;
-  padding: 15px;
-  background-color: #fffaf0;
-  border-radius: 15px;
-}
-
-.stat-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
+.stat-icon-heart {
+  font-size: 1.8rem;
   cursor: pointer;
-  padding: 10px 15px;
-  border-radius: 10px;
-  transition: background-color 0.3s ease;
 }
 
-.stat-item:hover {
-  background-color: #f5deb3;
-}
-
-.stat-icon {
+.stat-icon-comment {
   font-size: 1.5rem;
 }
 
-.stat-value {
-  font-size: 1.2rem;
-  font-weight: bold;
-  color: #5c3a21;
+.desc-icon {
+  font-size: 1.4rem;
 }
 
-.stat-label {
-  font-size: 0.8rem;
-  color: #8b7355;
-}
-
-.pet-description {
-  padding: 15px;
-  background-color: #f0f8ff;
-  border-radius: 15px;
-}
-
-.description-title {
-  font-size: 1rem;
-  font-weight: bold;
-  color: #5c3a21;
-  margin: 0 0 10px 0;
+.desc-label {
+  font-size: 1.3rem;
 }
 
 .description-text {
-  font-size: 0.95rem;
-  color: #5c3a21;
+  font-size: 1.15rem;
+  color: #3d2817;
   line-height: 1.6;
-  margin: 0;
+  margin: 5px 0 0 0;
+  white-space: pre-wrap;
+}
+
+.decorative-elements {
+  position: absolute;
+  right: 10px;
+  bottom: -10px;
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+}
+
+.paw-print {
+  font-size: 2.5rem;
+  opacity: 0.4;
+}
+
+.decorative-elements::after {
+  content: '💕';
+  font-size: 1.5rem;
+  position: absolute;
+  right: -5px;
+  top: -30px;
+}
+
+.decorative-elements::before {
+  content: '🐾';
+  font-size: 1.2rem;
+  opacity: 0.3;
+  position: absolute;
+  right: 30px;
+  top: -15px;
 }
 
 .comments-section {
   padding: 20px 30px;
-  border-top: 1px solid #f0f0f0;
+  border-top: 2px solid #f5deb3;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -409,7 +456,7 @@ watch(() => props.petId, (newId) => {
 }
 
 .comments-title {
-  font-size: 1.2rem;
+  font-size: 1.5rem;
   font-weight: bold;
   color: #5c3a21;
   margin: 0;
@@ -419,39 +466,80 @@ watch(() => props.petId, (newId) => {
 .comments-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  max-height: 200px;
+  gap: 12px;
+  max-height: 250px;
   overflow-y: auto;
   flex-shrink: 0;
+  padding-right: 10px;
+}
+
+.comments-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.comments-list::-webkit-scrollbar-track {
+  background: #fff8e6;
+  border-radius: 4px;
+}
+
+.comments-list::-webkit-scrollbar-thumb {
+  background: #d4c5b8;
+  border-radius: 4px;
+}
+
+.comments-list::-webkit-scrollbar-thumb:hover {
+  background: #8b7355;
 }
 
 .comment-item {
-  padding: 12px 15px;
-  background-color: #fffaf0;
-  border-radius: 12px;
+  display: flex;
+  gap: 15px;
+  padding: 15px 20px;
+  background-color: white;
+  border-radius: 18px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  border: 1px solid #f5deb3;
+}
+
+.comment-avatar {
+  flex-shrink: 0;
+}
+
+.avatar-img {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #ffdab9;
+}
+
+.comment-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .comment-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 8px;
 }
 
 .comment-author {
-  font-size: 0.9rem;
+  font-size: 1.15rem;
   font-weight: bold;
   color: #5c3a21;
 }
 
 .comment-date {
-  font-size: 0.8rem;
-  color: #999;
+  font-size: 0.95rem;
+  color: #8b7355;
 }
 
 .comment-content {
-  font-size: 0.95rem;
-  color: #5c3a21;
+  font-size: 1.05rem;
+  color: #3d2817;
   line-height: 1.5;
   margin: 0;
   word-break: break-word;
@@ -459,59 +547,84 @@ watch(() => props.petId, (newId) => {
 
 .no-comments {
   text-align: center;
-  padding: 20px;
-  color: #999;
-  font-size: 0.95rem;
+  padding: 30px;
+  color: #8b7355;
+  font-size: 1rem;
+  background-color: #fffaf0;
+  border-radius: 18px;
+  border: 2px dashed #f5deb3;
 }
 
 .comment-input-section {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 15px;
   flex-shrink: 0;
 }
 
 .comment-textarea {
   width: 100%;
-  padding: 12px 15px;
-  border: 1px solid #d4c5b8;
-  border-radius: 12px;
-  font-size: 0.95rem;
+  padding: 18px 20px;
+  border: 2px solid #d4c5b8;
+  border-radius: 18px;
+  font-size: 1.1rem;
+  color: #5c3a21;
+  background-color: white;
   outline: none;
   resize: none;
-  transition: border-color 0.3s ease;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
   font-family: inherit;
 }
 
 .comment-textarea:focus {
-  border-color: #87ceeb;
+  border-color: #ffdab9;
+  box-shadow: 0 0 0 3px rgba(255, 218, 185, 0.3);
 }
 
 .comment-textarea::placeholder {
-  color: #999;
+  color: #a0826d;
+  font-size: 1.1rem;
+}
+
+.comment-input-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.paw-print-footer {
+  font-size: 2rem;
+  opacity: 0.3;
 }
 
 .submit-comment-btn {
-  align-self: flex-end;
-  padding: 10px 25px;
-  background-color: #add8e6;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 30px;
+  background: linear-gradient(135deg, #ffdab9, #ffcba4);
   color: #5c3a21;
   border: none;
-  border-radius: 20px;
-  font-size: 0.95rem;
+  border-radius: 25px;
+  font-size: 1.1rem;
   font-weight: bold;
   cursor: pointer;
   transition: all 0.3s ease;
 }
 
 .submit-comment-btn:hover:not(:disabled) {
-  background-color: #87ceeb;
-  transform: translateY(-1px);
+  background: linear-gradient(135deg, #ffcba4, #ffdab9);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(255, 218, 185, 0.5);
 }
 
 .submit-comment-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+.btn-icon {
+  font-size: 1.2rem;
 }
 
 @media (max-width: 768px) {
@@ -521,6 +634,7 @@ watch(() => props.petId, (newId) => {
   
   .pet-detail-content {
     max-height: 95vh;
+    border-radius: 20px;
   }
   
   .pet-detail-header {
@@ -528,7 +642,7 @@ watch(() => props.petId, (newId) => {
   }
   
   .pet-detail-title {
-    font-size: 1.3rem;
+    font-size: 1.5rem;
   }
   
   .pet-detail-body {
@@ -545,7 +659,32 @@ watch(() => props.petId, (newId) => {
   }
   
   .comments-list {
-    max-height: 150px;
+    max-height: 200px;
+  }
+  
+  .comment-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .comment-avatar {
+    width: 50px;
+    height: 50px;
+  }
+  
+  .comment-input-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  
+  .paw-print-footer {
+    display: none;
+  }
+  
+  .submit-comment-btn {
+    width: 100%;
+    justify-content: center;
   }
 }
 </style>
