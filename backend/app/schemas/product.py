@@ -49,7 +49,13 @@ class ProductPublic(BaseModel):
     description: Optional[str]
     price: Decimal
     original_price: Optional[Decimal]
+    stock: int
     category: Optional[str]
+    is_featured: int
+    is_active: int
+    sales_count: int
+    created_at: Optional[datetime] = None
+    updated_at: Optional[datetime] = None
 
     class Config:
         from_attributes = True
