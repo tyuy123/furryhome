@@ -189,7 +189,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from 'vue'
+import { ref, reactive, onMounted, computed } from 'vue'
 import NavBar from './components/NavBar.vue'
 import PetCard from './components/PetCard.vue'
 import ProductCard from './components/ProductCard.vue'
