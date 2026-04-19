@@ -19,10 +19,12 @@ def ensure_upload_dir():
         os.makedirs(upload_dir)
 
 
+ensure_upload_dir()
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     create_tables()
-    ensure_upload_dir()
     yield
 
 
