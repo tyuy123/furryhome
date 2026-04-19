@@ -11,7 +11,7 @@ class ProductBase(BaseModel):
     price: Decimal = Field(..., gt=0)
     original_price: Optional[Decimal] = Field(None, gt=0)
     stock: int = Field(0, ge=0)
-    category: Optional[str] = Field(None, max_length=50)
+    category_id: Optional[int] = Field(None, ge=1)
     is_featured: int = Field(0, ge=0, le=1)
     is_active: int = Field(1, ge=0, le=1)
 
@@ -27,13 +27,14 @@ class ProductUpdate(BaseModel):
     price: Optional[Decimal] = Field(None, gt=0)
     original_price: Optional[Decimal] = Field(None, gt=0)
     stock: Optional[int] = Field(None, ge=0)
-    category: Optional[str] = Field(None, max_length=50)
+    category_id: Optional[int] = Field(None, ge=1)
     is_featured: Optional[int] = Field(None, ge=0, le=1)
     is_active: Optional[int] = Field(None, ge=0, le=1)
 
 
 class ProductResponse(ProductBase):
     id: int
+    category_name: Optional[str] = None
     sales_count: int
     created_at: datetime
     updated_at: datetime
@@ -50,7 +51,9 @@ class ProductPublic(BaseModel):
     price: Decimal
     original_price: Optional[Decimal]
     stock: int
-    category: Optional[str]
+    category_id: Optional[int] = None
+    category: Optional[str] = None
+    category_name: Optional[str] = None
     is_featured: int
     is_active: int
     sales_count: int

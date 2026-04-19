@@ -16,7 +16,9 @@ export interface Product {
   price: number
   original_price?: number
   stock: number
+  category_id?: number
   category?: string
+  category_name?: string
   is_featured: number
   is_active: number
   sales_count: number
@@ -28,7 +30,7 @@ export interface ProductListParams {
   page?: number
   limit?: number
   is_featured?: number
-  category?: string
+  category_id?: number
   is_active?: number
 }
 
@@ -39,7 +41,7 @@ export interface CreateProductParams {
   price: number
   original_price?: number
   stock?: number
-  category?: string
+  category_id?: number
   is_featured?: number
   is_active?: number
 }
@@ -51,7 +53,7 @@ export interface UpdateProductParams {
   price?: number
   original_price?: number
   stock?: number
-  category?: string
+  category_id?: number
   is_featured?: number
   is_active?: number
 }

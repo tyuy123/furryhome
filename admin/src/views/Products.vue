@@ -15,7 +15,7 @@
               <el-option
                 v-for="cat in categoryList"
                 :key="cat.id"
-                :value="cat.name"
+                :value="cat.id"
                 :label="cat.name"
               />
             </el-select>
@@ -68,7 +68,11 @@
           </template>
         </el-table-column>
         <el-table-column prop="stock" label="库存" width="80" />
-        <el-table-column prop="category" label="分类" width="100" />
+        <el-table-column label="分类" width="100">
+          <template #default="{ row }">
+            {{ row.category_name || row.category || '-' }}
+          </template>
+        </el-table-column>
         <el-table-column label="是否精选" width="100">
           <template #default="{ row }">
             <el-switch
@@ -138,16 +142,17 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="分类" prop="category">
+            <el-form-item label="分类" prop="category_id">
               <el-select
-                v-model="formData.category"
+                v-model="formData.category_id"
                 placeholder="请选择分类"
                 style="width: 100%;"
+                clearable
               >
                 <el-option
                   v-for="cat in categoryList"
                   :key="cat.id"
-                  :value="cat.name"
+                  :value="cat.id"
                   :label="cat.name"
                 />
               </el-select>
@@ -279,7 +284,7 @@ const submitLoading = ref(false)
 const currentPage = ref(1)
 const pageSize = ref(10)
 const total = ref(0)
-const filterCategory = ref<string | undefined>()
+const filterCategory = ref<number | undefined>()
 const filterFeatured = ref<number | undefined>()
 const filterActive = ref<number | undefined>()
 const dialogVisible = ref(false)
@@ -310,7 +315,7 @@ const formData = reactive({
   price: 0,
   original_price: 0,
   stock: 0,
-  category: '',
+  category_id: undefined as number | undefined,
   is_featured: 0,
   is_active: 1
 })
@@ -319,7 +324,7 @@ const formRules: FormRules = {
   name: [
     { required: true, message: '名称不能为空', trigger: 'blur' }
   ],
-  category: [
+  category_id: [
     { required: true, message: '请选择分类', trigger: 'change' }
   ],
   price: [
@@ -383,7 +388,7 @@ const fetchProductList = async () => {
     const data = await product.getProductList({
       page: currentPage.value,
       limit: pageSize.value,
-      category: filterCategory.value,
+      category_id: filterCategory.value,
       is_featured: filterFeatured.value,
       is_active: filterActive.value
     })
@@ -475,7 +480,7 @@ const handleAdd = () => {
   formData.price = 0
   formData.original_price = 0
   formData.stock = 0
-  formData.category = ''
+  formData.category_id = undefined
   formData.is_featured = 0
   formData.is_active = 1
   imageUploadType.value = 'upload'
@@ -492,7 +497,7 @@ const handleEdit = (row: any) => {
   formData.price = row.price
   formData.original_price = row.original_price || 0
   formData.stock = row.stock
-  formData.category = row.category || ''
+  formData.category_id = row.category_id
   formData.is_featured = row.is_featured
   formData.is_active = row.is_active
   imageUploadType.value = 'url'
@@ -613,7 +618,7 @@ const handleSubmit = async () => {
             price: formData.price,
             original_price: formData.original_price,
             stock: formData.stock,
-            category: formData.category,
+            category_id: formData.category_id,
             is_featured: formData.is_featured,
             is_active: formData.is_active
           })
@@ -625,7 +630,7 @@ const handleSubmit = async () => {
             price: formData.price,
             original_price: formData.original_price,
             stock: formData.stock,
-            category: formData.category,
+            category_id: formData.category_id,
             is_featured: formData.is_featured,
             is_active: formData.is_active
           })
