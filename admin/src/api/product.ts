@@ -72,13 +72,6 @@ export const getFeaturedProducts = (limit: number = 3) => {
   })
 }
 
-export const getProductCategories = () => {
-  return request<{ categories: string[] }>({
-    url: '/products/categories',
-    method: 'get'
-  })
-}
-
 export const getCategories = () => {
   return request<Category[]>({
     url: '/categories',

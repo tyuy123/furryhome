@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import desc
 
 from app.database import get_db
-from app.models import User, Product
+from app.models import User, Product, Category
 from app.schemas import ProductCreate, ProductUpdate, ProductResponse, ProductPublic
 from app.routers.auth import get_current_user, get_current_active_admin
 
@@ -47,18 +47,6 @@ def get_featured_products(
     return products
 
 
-@router.get("/categories")
-def get_categories(db: Session = Depends(get_db)):
-    categories = db.query(Product.category).filter(
-        Product.is_active == 1,
-        Product.category.isnot(None)
-    ).distinct().all()
-    
-    return {
-        "categories": [cat[0] for cat in categories if cat[0]]
-    }
-
-
 @router.get("/{product_id}", response_model=ProductResponse)
 def get_product(product_id: int, db: Session = Depends(get_db)):
     product = db.query(Product).filter(Product.id == product_id).first()
@@ -82,6 +70,14 @@ def create_product(
     current_user: User = Depends(get_current_active_admin),
     db: Session = Depends(get_db)
 ):
+    if product_data.category:
+        category = db.query(Category).filter(Category.name == product_data.category).first()
+        if not category:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"分类 '{product_data.category}' 不存在，请先创建该分类"
+            )
+    
     new_product = Product(
         name=product_data.name,
         image_url=product_data.image_url,
@@ -117,6 +113,15 @@ def update_product(
         )
     
     update_data = product_data.model_dump(exclude_unset=True)
+    
+    if 'category' in update_data and update_data['category']:
+        category = db.query(Category).filter(Category.name == update_data['category']).first()
+        if not category:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"分类 '{update_data['category']}' 不存在，请先创建该分类"
+            )
+    
     for key, value in update_data.items():
         setattr(product, key, value)
     
