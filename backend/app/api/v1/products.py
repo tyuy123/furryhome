@@ -1,6 +1,6 @@
 from typing import Optional, List
 from datetime import date
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -9,7 +9,8 @@ from app.core import (
     success_response,
     pagination_response,
     get_current_user,
-    get_current_active_admin
+    get_current_active_admin,
+    limiter
 )
 from app.services import product_service, category_service
 from app.schemas.product import ProductCreate, ProductUpdate, ProductPublic, ProductResponse
@@ -21,7 +22,9 @@ router = APIRouter(prefix="/products", tags=["商品"])
 
 @router.get("")
 @router.get("/")
+@limiter.limit("20/minute")
 def get_products(
+    request: Request,
     skip: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
     is_featured: Optional[int] = Query(None, ge=0, le=1),
@@ -63,7 +66,9 @@ def get_products(
 
 
 @router.get("/featured")
+@limiter.limit("20/minute")
 def get_featured_products(
+    request: Request,
     limit: int = Query(3, ge=1, le=20),
     db: Session = Depends(get_db)
 ):
@@ -92,7 +97,12 @@ def get_featured_products(
 
 
 @router.get("/{product_id}")
-def get_product(product_id: int, db: Session = Depends(get_db)):
+@limiter.limit("20/minute")
+def get_product(
+    request: Request,
+    product_id: int,
+    db: Session = Depends(get_db)
+):
     product = product_service.get_active_by_id(db, product_id)
     
     return success_response(
@@ -118,7 +128,9 @@ def get_product(product_id: int, db: Session = Depends(get_db)):
 
 @router.post("", status_code=201)
 @router.post("/", status_code=201)
+@limiter.limit("20/minute")
 def create_product(
+    request: Request,
     product_data: ProductCreate,
     current_user: User = Depends(get_current_active_admin),
     db: Session = Depends(get_db)
@@ -148,7 +160,9 @@ def create_product(
 
 
 @router.put("/{product_id}")
+@limiter.limit("20/minute")
 def update_product(
+    request: Request,
     product_id: int,
     product_data: ProductUpdate,
     current_user: User = Depends(get_current_active_admin),
@@ -178,7 +192,9 @@ def update_product(
 
 
 @router.delete("/{product_id}", status_code=204)
+@limiter.limit("20/minute")
 def delete_product(
+    request: Request,
     product_id: int,
     current_user: User = Depends(get_current_active_admin),
     db: Session = Depends(get_db)
@@ -192,7 +208,9 @@ def delete_product(
 
 
 @router.post("/{product_id}/feature")
+@limiter.limit("20/minute")
 def toggle_featured(
+    request: Request,
     product_id: int,
     current_user: User = Depends(get_current_active_admin),
     db: Session = Depends(get_db)
@@ -206,7 +224,9 @@ def toggle_featured(
 
 
 @router.post("/{product_id}/toggle")
+@limiter.limit("20/minute")
 def toggle_active(
+    request: Request,
     product_id: int,
     current_user: User = Depends(get_current_active_admin),
     db: Session = Depends(get_db)
@@ -224,7 +244,11 @@ router_categories = APIRouter(prefix="/categories", tags=["分类"])
 
 @router_categories.get("")
 @router_categories.get("/")
-def get_categories(db: Session = Depends(get_db)):
+@limiter.limit("20/minute")
+def get_categories(
+    request: Request,
+    db: Session = Depends(get_db)
+):
     categories = category_service.get_all(db)
     
     return success_response(
@@ -234,7 +258,12 @@ def get_categories(db: Session = Depends(get_db)):
 
 
 @router_categories.get("/{category_id}")
-def get_category(category_id: int, db: Session = Depends(get_db)):
+@limiter.limit("20/minute")
+def get_category(
+    request: Request,
+    category_id: int,
+    db: Session = Depends(get_db)
+):
     category = category_service.get_by_id(db, category_id)
     
     return success_response(
@@ -245,7 +274,9 @@ def get_category(category_id: int, db: Session = Depends(get_db)):
 
 @router_categories.post("", status_code=201)
 @router_categories.post("/", status_code=201)
+@limiter.limit("20/minute")
 def create_category(
+    request: Request,
     category_data: CategoryCreate,
     current_user: User = Depends(get_current_active_admin),
     db: Session = Depends(get_db)
@@ -260,7 +291,9 @@ def create_category(
 
 
 @router_categories.put("/{category_id}")
+@limiter.limit("20/minute")
 def update_category(
+    request: Request,
     category_id: int,
     category_data: CategoryUpdate,
     current_user: User = Depends(get_current_active_admin),
@@ -275,7 +308,9 @@ def update_category(
 
 
 @router_categories.delete("/{category_id}", status_code=204)
+@limiter.limit("20/minute")
 def delete_category(
+    request: Request,
     category_id: int,
     current_user: User = Depends(get_current_active_admin),
     db: Session = Depends(get_db)

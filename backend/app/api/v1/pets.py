@@ -1,5 +1,5 @@
 from typing import Optional, List
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -8,7 +8,8 @@ from app.core import (
     success_response,
     pagination_response,
     get_current_user,
-    get_current_active_admin
+    get_current_active_admin,
+    limiter
 )
 from app.services import pet_service
 from app.schemas import PetCreate, PetUpdate, PetPublic, PetResponse
@@ -19,7 +20,9 @@ router = APIRouter(prefix="/pets", tags=["宠物"])
 
 @router.get("")
 @router.get("/")
+@limiter.limit("20/minute")
 def get_pets(
+    request: Request,
     skip: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
     is_featured: Optional[int] = Query(None, ge=0, le=1),
@@ -40,7 +43,9 @@ def get_pets(
 
 
 @router.get("/featured")
+@limiter.limit("20/minute")
 def get_featured_pets(
+    request: Request,
     limit: int = Query(8, ge=1, le=20),
     db: Session = Depends(get_db)
 ):
@@ -52,7 +57,12 @@ def get_featured_pets(
 
 
 @router.get("/{pet_id}")
-def get_pet(pet_id: int, db: Session = Depends(get_db)):
+@limiter.limit("20/minute")
+def get_pet(
+    request: Request,
+    pet_id: int,
+    db: Session = Depends(get_db)
+):
     pet = pet_service.get_by_id(db, pet_id)
     return success_response(
         data=PetResponse.model_validate(pet),
@@ -62,7 +72,9 @@ def get_pet(pet_id: int, db: Session = Depends(get_db)):
 
 @router.post("", status_code=201)
 @router.post("/", status_code=201)
+@limiter.limit("20/minute")
 def create_pet(
+    request: Request,
     pet_data: PetCreate,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
@@ -76,7 +88,9 @@ def create_pet(
 
 
 @router.put("/{pet_id}")
+@limiter.limit("20/minute")
 def update_pet(
+    request: Request,
     pet_id: int,
     pet_data: PetUpdate,
     current_user: User = Depends(get_current_user),
@@ -90,7 +104,9 @@ def update_pet(
 
 
 @router.delete("/{pet_id}", status_code=204)
+@limiter.limit("20/minute")
 def delete_pet(
+    request: Request,
     pet_id: int,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
@@ -103,7 +119,9 @@ def delete_pet(
 
 
 @router.post("/{pet_id}/like")
+@limiter.limit("20/minute")
 def toggle_like(
+    request: Request,
     pet_id: int,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
@@ -116,7 +134,9 @@ def toggle_like(
 
 
 @router.get("/{pet_id}/comments")
+@limiter.limit("20/minute")
 def get_comments(
+    request: Request,
     pet_id: int,
     skip: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
@@ -137,7 +157,9 @@ def get_comments(
 
 
 @router.post("/{pet_id}/comments", status_code=201)
+@limiter.limit("20/minute")
 def create_comment(
+    request: Request,
     pet_id: int,
     comment_data: CommentCreate,
     current_user: User = Depends(get_current_user),
@@ -152,7 +174,9 @@ def create_comment(
 
 
 @router.delete("/comments/{comment_id}", status_code=204)
+@limiter.limit("20/minute")
 def delete_comment(
+    request: Request,
     comment_id: int,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
@@ -165,7 +189,9 @@ def delete_comment(
 
 
 @router.post("/{pet_id}/feature")
+@limiter.limit("20/minute")
 def toggle_featured(
+    request: Request,
     pet_id: int,
     current_user: User = Depends(get_current_active_admin),
     db: Session = Depends(get_db)

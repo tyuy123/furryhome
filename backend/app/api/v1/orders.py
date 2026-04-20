@@ -1,6 +1,6 @@
 from typing import Optional, List
 from datetime import date
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -9,7 +9,8 @@ from app.core import (
     success_response,
     pagination_response,
     get_current_user,
-    get_current_active_admin
+    get_current_active_admin,
+    limiter
 )
 from app.services import order_service
 from app.schemas.order import OrderCreate, OrderUpdate, OrderResponse
@@ -20,7 +21,9 @@ router = APIRouter(prefix="/orders", tags=["订单管理"])
 
 @router.get("")
 @router.get("/")
+@limiter.limit("20/minute")
 def get_orders(
+    request: Request,
     skip: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
     order_id: Optional[int] = Query(None, ge=1),
@@ -80,7 +83,9 @@ def get_orders(
 
 
 @router.get("/{order_id}")
+@limiter.limit("20/minute")
 def get_order(
+    request: Request,
     order_id: int,
     current_user: User = Depends(get_current_active_admin),
     db: Session = Depends(get_db)
@@ -115,7 +120,9 @@ def get_order(
 
 
 @router.put("/{order_id}")
+@limiter.limit("20/minute")
 def update_order(
+    request: Request,
     order_id: int,
     order_data: OrderUpdate,
     current_user: User = Depends(get_current_active_admin),
@@ -151,7 +158,9 @@ def update_order(
 
 
 @router.post("/{order_id}/ship")
+@limiter.limit("20/minute")
 def ship_order(
+    request: Request,
     order_id: int,
     current_user: User = Depends(get_current_active_admin),
     db: Session = Depends(get_db)
@@ -165,7 +174,9 @@ def ship_order(
 
 
 @router.post("/{order_id}/cancel")
+@limiter.limit("20/minute")
 def cancel_order(
+    request: Request,
     order_id: int,
     current_user: User = Depends(get_current_active_admin),
     db: Session = Depends(get_db)
@@ -179,7 +190,9 @@ def cancel_order(
 
 
 @router.post("/create", status_code=201)
+@limiter.limit("20/minute")
 def create_user_order(
+    request: Request,
     order_data: OrderCreate,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
@@ -215,7 +228,9 @@ def create_user_order(
 
 
 @router.get("/my/list")
+@limiter.limit("20/minute")
 def get_my_orders(
+    request: Request,
     skip: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
     status: Optional[str] = Query(None),
@@ -260,7 +275,9 @@ def get_my_orders(
 
 
 @router.get("/my/{order_id}")
+@limiter.limit("20/minute")
 def get_my_order(
+    request: Request,
     order_id: int,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
@@ -295,7 +312,9 @@ def get_my_order(
 
 
 @router.post("/my/{order_id}/cancel")
+@limiter.limit("20/minute")
 def cancel_my_order(
+    request: Request,
     order_id: int,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
@@ -309,7 +328,9 @@ def cancel_my_order(
 
 
 @router.post("/my/{order_id}/pay")
+@limiter.limit("20/minute")
 def pay_my_order(
+    request: Request,
     order_id: int,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
@@ -323,7 +344,9 @@ def pay_my_order(
 
 
 @router.post("/my/{order_id}/confirm")
+@limiter.limit("20/minute")
 def confirm_my_order(
+    request: Request,
     order_id: int,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)

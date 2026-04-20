@@ -1,6 +1,6 @@
 from typing import Optional, List
 from datetime import date
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
@@ -10,7 +10,8 @@ from app.core import (
     success_response,
     pagination_response,
     get_current_user,
-    get_current_active_admin
+    get_current_active_admin,
+    limiter
 )
 from app.services import auth_service, user_service
 from app.schemas import UserCreate, UserResponse, UserUpdate
@@ -20,7 +21,12 @@ router = APIRouter(prefix="/auth", tags=["认证"])
 
 
 @router.post("/register", status_code=201)
-def register(user_data: UserCreate, db: Session = Depends(get_db)):
+@limiter.limit("20/minute")
+def register(
+    request: Request,
+    user_data: UserCreate,
+    db: Session = Depends(get_db)
+):
     user = auth_service.register(db, user_data)
     return success_response(
         data=UserResponse.model_validate(user),
@@ -30,7 +36,9 @@ def register(user_data: UserCreate, db: Session = Depends(get_db)):
 
 
 @router.post("/login")
+@limiter.limit("20/minute")
 def login(
+    request: Request,
     form_data: OAuth2PasswordRequestForm = Depends(),
     db: Session = Depends(get_db)
 ):
@@ -42,7 +50,9 @@ def login(
 
 
 @router.get("/me")
+@limiter.limit("20/minute")
 def get_current_user_info(
+    request: Request,
     current_user: User = Depends(get_current_user)
 ):
     return success_response(
@@ -52,7 +62,9 @@ def get_current_user_info(
 
 
 @router.post("/change-password")
+@limiter.limit("20/minute")
 def change_password(
+    request: Request,
     old_password: str,
     new_password: str,
     current_user: User = Depends(get_current_user),
@@ -69,7 +81,9 @@ router_users = APIRouter(prefix="/users", tags=["用户管理"])
 
 @router_users.get("")
 @router_users.get("/")
+@limiter.limit("20/minute")
 def get_users(
+    request: Request,
     skip: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
     keyword: Optional[str] = Query(None),
@@ -94,7 +108,9 @@ def get_users(
 
 
 @router_users.get("/{user_id}")
+@limiter.limit("20/minute")
 def get_user(
+    request: Request,
     user_id: int,
     current_user: User = Depends(get_current_active_admin),
     db: Session = Depends(get_db)
@@ -107,7 +123,9 @@ def get_user(
 
 
 @router_users.put("/{user_id}")
+@limiter.limit("20/minute")
 def update_user(
+    request: Request,
     user_id: int,
     user_data: UserUpdate,
     current_user: User = Depends(get_current_active_admin),
@@ -121,7 +139,9 @@ def update_user(
 
 
 @router_users.delete("/{user_id}", status_code=204)
+@limiter.limit("20/minute")
 def delete_user(
+    request: Request,
     user_id: int,
     current_user: User = Depends(get_current_active_admin),
     db: Session = Depends(get_db)
@@ -134,7 +154,9 @@ def delete_user(
 
 
 @router_users.post("/{user_id}/toggle-active")
+@limiter.limit("20/minute")
 def toggle_user_active(
+    request: Request,
     user_id: int,
     current_user: User = Depends(get_current_active_admin),
     db: Session = Depends(get_db)

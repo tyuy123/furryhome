@@ -5,12 +5,17 @@ from fastapi.responses import JSONResponse
 from contextlib import asynccontextmanager
 import os
 
+from slowapi.errors import RateLimitExceeded
+
 from app.config import settings
 from app.database import Base, engine
 from app.routers import auth_router, pets_router, categories_router, products_router, upload_router, users_router, orders_router, stats_router
 from app.api.v1 import api_router as v1_router
 from app.core.exceptions import AppException
 from app.core.response import error_response
+from app.core.logger import logger, log_info
+from app.core.limiter import limiter, rate_limit_exceeded_handler
+from app.middleware.logging_middleware import RequestLoggingMiddleware
 
 
 def create_tables():
@@ -29,7 +34,10 @@ ensure_upload_dir()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     create_tables()
+    log_info(f"{settings.PROJECT_NAME} v{settings.VERSION} 启动成功")
+    log_info(f"API 文档: http://localhost:8000/docs")
     yield
+    log_info(f"{settings.PROJECT_NAME} 关闭")
 
 
 app = FastAPI(
@@ -37,6 +45,11 @@ app = FastAPI(
     version=settings.VERSION,
     lifespan=lifespan
 )
+
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, rate_limit_exceeded_handler)
+
+app.add_middleware(RequestLoggingMiddleware)
 
 app.add_middleware(
     CORSMiddleware,

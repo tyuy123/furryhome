@@ -1,9 +1,14 @@
-from fastapi import APIRouter, Depends
+from typing import Optional, List
+from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import User
-from app.core import success_response, get_current_active_admin
+from app.core import (
+    success_response,
+    get_current_active_admin,
+    limiter
+)
 from app.services import stats_service
 
 
@@ -12,7 +17,9 @@ router = APIRouter(prefix="/stats", tags=["数据统计"])
 
 @router.get("")
 @router.get("/")
+@limiter.limit("20/minute")
 def get_stats(
+    request: Request,
     current_user: User = Depends(get_current_active_admin),
     db: Session = Depends(get_db)
 ):
@@ -25,7 +32,9 @@ def get_stats(
 
 
 @router.get("/summary")
+@limiter.limit("20/minute")
 def get_summary(
+    request: Request,
     current_user: User = Depends(get_current_active_admin),
     db: Session = Depends(get_db)
 ):
