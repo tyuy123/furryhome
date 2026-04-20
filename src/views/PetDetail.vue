@@ -5,100 +5,102 @@
       <p>加载中...</p>
     </div>
     
-    <div v-else class="pet-detail" v-if="pet.id">
-      <button class="btn-back" @click="goBack">← 返回</button>
-      
-      <div class="pet-content">
-        <div class="pet-image-section">
-          <div class="main-image">
-            <img :src="pet.image" :alt="pet.name" class="pet-img" />
-          </div>
-        </div>
+    <template v-else>
+      <div v-if="pet.id" class="pet-detail">
+        <button class="btn-back" @click="goBack">← 返回</button>
         
-        <div class="pet-info-section">
-          <div class="pet-header">
-            <h1 class="pet-name">{{ pet.name }}</h1>
-            <div class="pet-owner">
-              <span class="owner-label">主人：</span>
-              <span class="owner-name">{{ pet.username }}</span>
+        <div class="pet-content">
+          <div class="pet-image-section">
+            <div class="main-image">
+              <img :src="pet.image" :alt="pet.name" class="pet-img" />
             </div>
           </div>
           
-          <div class="pet-stats">
-            <div class="stat-item" @click="handleLike">
-              <span class="stat-icon">{{ isLiked ? '❤️' : '🤍' }}</span>
-              <span class="stat-value">{{ pet.likes }}</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-icon">💬</span>
-              <span class="stat-value">{{ pet.comments }}</span>
-            </div>
-          </div>
-          
-          <div class="pet-description" v-if="pet.description">
-            <h3 class="section-title">描述</h3>
-            <p class="description-text">{{ pet.description }}</p>
-          </div>
-          
-          <div class="pet-actions" v-if="!userStore.isLoggedIn">
-            <p class="login-hint">登录后可以点赞和评论哦~</p>
-            <button class="btn-login" @click="goLogin">去登录</button>
-          </div>
-        </div>
-      </div>
-      
-      <div class="comments-section">
-        <h3 class="section-title">评论 ({{ comments.length }})</h3>
-        
-        <div class="comment-input-section" v-if="userStore.isLoggedIn">
-          <textarea 
-            v-model="newComment" 
-            placeholder="说点什么吧..." 
-            class="comment-input"
-            rows="3"
-            @keyup.enter.prevent="handleAddComment"
-          ></textarea>
-          <div class="comment-actions">
-            <button class="btn-comment" @click="handleAddComment" :disabled="!newComment.trim()">
-              发布评论
-            </button>
-          </div>
-        </div>
-        
-        <div v-if="commentsLoading" class="comments-loading">
-          <p>加载评论中...</p>
-        </div>
-        
-        <div v-else class="comments-list">
-          <div 
-            v-for="comment in comments" 
-            :key="comment.id" 
-            class="comment-item"
-          >
-            <div class="comment-avatar">
-              <span class="avatar-placeholder">🐾</span>
-            </div>
-            <div class="comment-content">
-              <div class="comment-header">
-                <span class="comment-user">{{ comment.user_name || '匿名用户' }}</span>
-                <span class="comment-time">{{ formatDate(comment.created_at) }}</span>
+          <div class="pet-info-section">
+            <div class="pet-header">
+              <h1 class="pet-name">{{ pet.name }}</h1>
+              <div class="pet-owner">
+                <span class="owner-label">主人：</span>
+                <span class="owner-name">{{ pet.username }}</span>
               </div>
-              <p class="comment-text">{{ comment.content }}</p>
+            </div>
+            
+            <div class="pet-stats">
+              <div class="stat-item" @click="handleLike">
+                <span class="stat-icon">{{ isLiked ? '❤️' : '🤍' }}</span>
+                <span class="stat-value">{{ pet.likes }}</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-icon">💬</span>
+                <span class="stat-value">{{ pet.comments }}</span>
+              </div>
+            </div>
+            
+            <div class="pet-description" v-if="pet.description">
+              <h3 class="section-title">描述</h3>
+              <p class="description-text">{{ pet.description }}</p>
+            </div>
+            
+            <div class="pet-actions" v-if="!userStore.isLoggedIn">
+              <p class="login-hint">登录后可以点赞和评论哦~</p>
+              <button class="btn-login" @click="goLogin">去登录</button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="comments-section">
+          <h3 class="section-title">评论 ({{ comments.length }})</h3>
+          
+          <div class="comment-input-section" v-if="userStore.isLoggedIn">
+            <textarea 
+              v-model="newComment" 
+              placeholder="说点什么吧..." 
+              class="comment-input"
+              rows="3"
+              @keyup.enter.prevent="handleAddComment"
+            ></textarea>
+            <div class="comment-actions">
+              <button class="btn-comment" @click="handleAddComment" :disabled="!newComment.trim()">
+                发布评论
+              </button>
             </div>
           </div>
           
-          <div v-if="comments.length === 0" class="no-comments">
-            <p>暂无评论，快来抢沙发吧！</p>
+          <div v-if="commentsLoading" class="comments-loading">
+            <p>加载评论中...</p>
+          </div>
+          
+          <div v-else class="comments-list">
+            <div 
+              v-for="comment in comments" 
+              :key="comment.id" 
+              class="comment-item"
+            >
+              <div class="comment-avatar">
+                <span class="avatar-placeholder">🐾</span>
+              </div>
+              <div class="comment-content">
+                <div class="comment-header">
+                  <span class="comment-user">{{ comment.user_name || '匿名用户' }}</span>
+                  <span class="comment-time">{{ formatDate(comment.created_at) }}</span>
+                </div>
+                <p class="comment-text">{{ comment.content }}</p>
+              </div>
+            </div>
+            
+            <div v-if="comments.length === 0" class="no-comments">
+              <p>暂无评论，快来抢沙发吧！</p>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-    
-    <div v-else class="not-found" v-if="!loading">
-      <div class="not-found-icon">😿</div>
-      <p class="not-found-text">宠物不存在</p>
-      <button class="btn-go-back" @click="goBack">返回首页</button>
-    </div>
+      
+      <div v-else class="not-found">
+        <div class="not-found-icon">😿</div>
+        <p class="not-found-text">宠物不存在</p>
+        <button class="btn-go-back" @click="goBack">返回首页</button>
+      </div>
+    </template>
   </div>
 </template>
 
@@ -132,11 +134,13 @@ const fetchPet = async () => {
       name: data.name,
       username: data.owner?.nickname || data.owner?.username || '匿名用户',
       image: getImageUrl(data.image_url),
+      description: data.description,
       likes: data.likes_count || 0,
       comments: data.comments_count || 0,
-      description: data.description || '',
-      created_at: data.created_at
+      is_liked: data.is_liked || false
     }
+    isLiked.value = data.is_liked || false
+    fetchComments()
   } catch (error) {
     console.error('Failed to fetch pet:', error)
     pet.value = {}
@@ -150,22 +154,17 @@ const fetchComments = async () => {
   
   commentsLoading.value = true
   try {
-    const data = await getPetComments(petId.value)
-    comments.value = data || []
+    const data = await getPetComments(petId.value, { limit: 20 })
+    comments.value = (data || []).map(comment => ({
+      ...comment,
+      user_name: comment.user?.nickname || comment.user?.username || '匿名用户'
+    }))
   } catch (error) {
     console.error('Failed to fetch comments:', error)
     comments.value = []
   } finally {
     commentsLoading.value = false
   }
-}
-
-const goBack = () => {
-  router.back()
-}
-
-const goLogin = () => {
-  router.push('/login')
 }
 
 const handleLike = async () => {
@@ -178,21 +177,19 @@ const handleLike = async () => {
     if (isLiked.value) {
       await unlikePet(petId.value)
       isLiked.value = false
-      pet.value.likes = Math.max(0, pet.value.likes - 1)
+      pet.value.likes--
     } else {
       await likePet(petId.value)
       isLiked.value = true
-      pet.value.likes += 1
+      pet.value.likes++
     }
   } catch (error) {
-    console.error('Like failed:', error)
-    alert('操作失败，请重试')
+    console.error('Failed to like/unlike:', error)
   }
 }
 
 const handleAddComment = async () => {
   if (!newComment.value.trim()) return
-  
   if (!userStore.isLoggedIn) {
     router.push('/login')
     return
@@ -201,25 +198,31 @@ const handleAddComment = async () => {
   try {
     await addComment(petId.value, { content: newComment.value.trim() })
     newComment.value = ''
+    pet.value.comments++
     fetchComments()
-    pet.value.comments += 1
   } catch (error) {
-    console.error('Add comment failed:', error)
-    alert('评论失败，请重试')
+    console.error('Failed to add comment:', error)
   }
+}
+
+const goBack = () => {
+  router.back()
+}
+
+const goLogin = () => {
+  router.push('/login')
 }
 
 onMounted(() => {
   fetchPet()
-  fetchComments()
 })
 </script>
 
 <style scoped>
 .pet-detail-page {
-  max-width: 1000px;
-  margin: 0 auto;
+  min-height: 100vh;
   padding: 20px;
+  background: linear-gradient(135deg, #fffaf0 0%, #ffe4b5 100%);
 }
 
 .loading-state {
@@ -227,14 +230,14 @@ onMounted(() => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 80px 20px;
+  padding: 100px 20px;
   gap: 20px;
 }
 
 .loading-spinner {
-  width: 40px;
-  height: 40px;
-  border: 3px solid rgba(135, 206, 235, 0.3);
+  width: 50px;
+  height: 50px;
+  border: 4px solid #f5deb3;
   border-top-color: #87ceeb;
   border-radius: 50%;
   animation: spin 1s linear infinite;
@@ -244,14 +247,57 @@ onMounted(() => {
   to { transform: rotate(360deg); }
 }
 
+.not-found {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 100px 20px;
+  gap: 20px;
+}
+
+.not-found-icon {
+  font-size: 5rem;
+}
+
+.not-found-text {
+  font-size: 1.5rem;
+  color: #5c3a21;
+  font-weight: bold;
+  margin: 0;
+}
+
+.btn-go-back {
+  padding: 12px 30px;
+  font-size: 1rem;
+  font-weight: bold;
+  color: #5c3a21;
+  background: linear-gradient(135deg, #add8e6 0%, #87ceeb 100%);
+  border: none;
+  border-radius: 25px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-go-back:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(135, 206, 235, 0.4);
+}
+
+.pet-detail {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
 .btn-back {
   display: inline-flex;
   align-items: center;
+  gap: 5px;
   padding: 10px 20px;
   font-size: 0.95rem;
   color: #5c3a21;
-  background: #f5deb3;
-  border: none;
+  background: white;
+  border: 2px solid #f5deb3;
   border-radius: 20px;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -259,7 +305,8 @@ onMounted(() => {
 }
 
 .btn-back:hover {
-  background: #e6d5b8;
+  background: #fffaf0;
+  border-color: #87ceeb;
 }
 
 .pet-content {
@@ -267,6 +314,10 @@ onMounted(() => {
   grid-template-columns: 1fr 1fr;
   gap: 40px;
   margin-bottom: 40px;
+  background: white;
+  border-radius: 20px;
+  padding: 30px;
+  border: 3px solid #f5deb3;
 }
 
 .pet-image-section {
@@ -278,10 +329,10 @@ onMounted(() => {
 .main-image {
   width: 100%;
   aspect-ratio: 1/1;
-  border-radius: 20px;
+  border-radius: 15px;
   overflow: hidden;
   background-color: #f9f5f0;
-  border: 3px solid #f5deb3;
+  border: 2px solid #f5deb3;
 }
 
 .pet-img {
@@ -293,13 +344,14 @@ onMounted(() => {
 .pet-info-section {
   display: flex;
   flex-direction: column;
-  gap: 25px;
+  gap: 20px;
 }
 
 .pet-header {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
 }
 
 .pet-name {
@@ -310,48 +362,56 @@ onMounted(() => {
 }
 
 .pet-owner {
-  font-size: 0.95rem;
-  color: #8b7355;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
 }
 
 .owner-label {
-  margin-right: 5px;
+  font-size: 0.85rem;
+  color: #8b7355;
 }
 
 .owner-name {
+  font-size: 1rem;
+  color: #5c3a21;
   font-weight: 600;
+  padding: 5px 15px;
+  background: #fffaf0;
+  border-radius: 15px;
+  border: 1px solid #f5deb3;
 }
 
 .pet-stats {
   display: flex;
   gap: 30px;
+  padding: 15px 20px;
+  background: #fffaf0;
+  border-radius: 15px;
+  border: 2px solid #ffe4b5;
 }
 
 .stat-item {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 20px;
-  background: #fffaf0;
-  border-radius: 15px;
-  border: 2px solid #f5deb3;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: transform 0.2s ease;
 }
 
 .stat-item:hover {
-  background: #ffe4b5;
-  transform: translateY(-2px);
+  transform: scale(1.05);
 }
 
 .stat-icon {
-  font-size: 1.3rem;
+  font-size: 1.5rem;
 }
 
 .stat-value {
   font-size: 1.1rem;
-  font-weight: bold;
   color: #5c3a21;
+  font-weight: bold;
 }
 
 .pet-description {
@@ -405,14 +465,14 @@ onMounted(() => {
 
 .btn-login:hover {
   transform: translateY(-2px);
-  box-shadow: 0 5px 15px rgba(173, 216, 230, 0.4);
+  box-shadow: 0 5px 15px rgba(135, 206, 235, 0.4);
 }
 
 .comments-section {
-  background: #fffaf0;
+  background: white;
   border-radius: 20px;
-  padding: 25px;
-  border: 2px solid #f5deb3;
+  padding: 30px;
+  border: 3px solid #f5deb3;
 }
 
 .comments-section .section-title {
@@ -431,14 +491,14 @@ onMounted(() => {
   padding: 12px 16px;
   font-size: 1rem;
   border: 2px solid #f5deb3;
-  border-radius: 10px;
+  border-radius: 12px;
   background-color: white;
   color: #5c3a21;
   transition: all 0.3s ease;
   outline: none;
   resize: none;
   font-family: inherit;
-  box-sizing: border-box;
+  margin-bottom: 12px;
 }
 
 .comment-input:focus {
@@ -449,15 +509,14 @@ onMounted(() => {
 .comment-actions {
   display: flex;
   justify-content: flex-end;
-  margin-top: 10px;
 }
 
 .btn-comment {
   padding: 10px 25px;
   font-size: 0.95rem;
-  font-weight: 600;
+  font-weight: bold;
   color: white;
-  background: linear-gradient(135deg, #ff6b6b 0%, #e55555 100%);
+  background: linear-gradient(135deg, #87ceeb 0%, #6bb3d9 100%);
   border: none;
   border-radius: 20px;
   cursor: pointer;
@@ -466,7 +525,7 @@ onMounted(() => {
 
 .btn-comment:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+  box-shadow: 0 5px 15px rgba(135, 206, 235, 0.4);
 }
 
 .btn-comment:disabled {
@@ -488,25 +547,23 @@ onMounted(() => {
 
 .comment-item {
   display: flex;
-  gap: 15px;
+  gap: 12px;
   padding: 15px;
-  background: white;
+  background: #fffaf0;
   border-radius: 12px;
+  border: 1px solid #f5deb3;
 }
 
 .comment-avatar {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: #f5deb3;
+  background: linear-gradient(135deg, #add8e6 0%, #87ceeb 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-}
-
-.avatar-placeholder {
   font-size: 1.2rem;
+  flex-shrink: 0;
 }
 
 .comment-content {
@@ -523,84 +580,41 @@ onMounted(() => {
 
 .comment-user {
   font-size: 0.95rem;
-  font-weight: 600;
   color: #5c3a21;
+  font-weight: 600;
 }
 
 .comment-time {
-  font-size: 0.85rem;
-  color: #a0826d;
+  font-size: 0.8rem;
+  color: #8b7355;
 }
 
 .comment-text {
   font-size: 0.95rem;
-  color: #8b7355;
-  line-height: 1.6;
+  color: #5c3a21;
+  line-height: 1.5;
   margin: 0;
 }
 
 .no-comments {
   text-align: center;
-  padding: 30px;
-  color: #a0826d;
-}
-
-.not-found {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 80px 20px;
-  gap: 20px;
-}
-
-.not-found-icon {
-  font-size: 5rem;
-}
-
-.not-found-text {
-  font-size: 1.3rem;
+  padding: 20px;
   color: #8b7355;
-  margin: 0;
 }
 
-.btn-go-back {
-  padding: 12px 30px;
-  font-size: 1rem;
-  font-weight: bold;
-  color: #5c3a21;
-  background: linear-gradient(135deg, #add8e6 0%, #87ceeb 100%);
-  border: none;
-  border-radius: 25px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.btn-go-back:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 5px 15px rgba(173, 216, 230, 0.4);
-}
-
-@media (max-width: 900px) {
+@media (max-width: 768px) {
   .pet-content {
     grid-template-columns: 1fr;
-    gap: 30px;
-  }
-}
-
-@media (max-width: 600px) {
-  .pet-name {
-    font-size: 1.6rem;
+    gap: 25px;
   }
   
-  .pet-stats {
-    flex-wrap: wrap;
-    gap: 15px;
+  .pet-header {
+    flex-direction: column;
+    align-items: flex-start;
   }
   
-  .stat-item {
-    flex: 1;
-    justify-content: center;
+  .pet-owner {
+    align-items: flex-start;
   }
 }
 </style>
