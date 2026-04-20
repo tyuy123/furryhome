@@ -1,0 +1,96 @@
+import { createRouter, createWebHistory } from 'vue-router'
+import { useUserStore } from '@/stores'
+
+const routes = [
+  {
+    path: '/',
+    name: 'Home',
+    component: () => import('@/views/Home.vue'),
+    meta: { title: '首页', requiresAuth: false }
+  },
+  {
+    path: '/login',
+    name: 'Login',
+    component: () => import('@/views/Login.vue'),
+    meta: { title: '登录', requiresAuth: false }
+  },
+  {
+    path: '/register',
+    name: 'Register',
+    component: () => import('@/views/Register.vue'),
+    meta: { title: '注册', requiresAuth: false }
+  },
+  {
+    path: '/pets/:id',
+    name: 'PetDetail',
+    component: () => import('@/views/PetDetail.vue'),
+    meta: { title: '宠物详情', requiresAuth: false }
+  },
+  {
+    path: '/products',
+    name: 'Products',
+    component: () => import('@/views/Products.vue'),
+    meta: { title: '商品列表', requiresAuth: false }
+  },
+  {
+    path: '/products/:id',
+    name: 'ProductDetail',
+    component: () => import('@/views/ProductDetail.vue'),
+    meta: { title: '商品详情', requiresAuth: false }
+  },
+  {
+    path: '/cart',
+    name: 'Cart',
+    component: () => import('@/views/Cart.vue'),
+    meta: { title: '购物车', requiresAuth: false }
+  },
+  {
+    path: '/order-confirm',
+    name: 'OrderConfirm',
+    component: () => import('@/views/OrderConfirm.vue'),
+    meta: { title: '确认订单', requiresAuth: true }
+  },
+  {
+    path: '/orders',
+    name: 'Orders',
+    component: () => import('@/views/Orders.vue'),
+    meta: { title: '我的订单', requiresAuth: true }
+  }
+]
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes
+})
+
+router.beforeEach(async (to, _from) => {
+  const userStore = useUserStore()
+  
+  document.title = `${to.meta.title || '首页'} - FurryHome`
+  
+  if (to.meta.requiresAuth) {
+    if (!userStore.isLoggedIn) {
+      return {
+        path: '/login',
+        query: { redirect: to.fullPath }
+      }
+    }
+    
+    if (!userStore.userInfo) {
+      try {
+        await userStore.fetchUserInfo()
+      } catch {
+        return {
+          path: '/login',
+          query: { redirect: to.fullPath }
+        }
+      }
+    }
+  }
+  
+  if ((to.path === '/login' || to.path === '/register') && userStore.isLoggedIn) {
+    return { path: '/' }
+  }
+})
+
+export default router
