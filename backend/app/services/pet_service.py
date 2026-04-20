@@ -110,6 +110,81 @@ class PetService:
         db.delete(pet)
         db.commit()
 
+    def like(
+        self,
+        db: Session,
+        pet_id: int,
+        user_id: int
+    ) -> Dict[str, Any]:
+        pet = self.get_by_id(db, pet_id)
+        
+        existing_like = db.query(PetLike).filter(
+            PetLike.pet_id == pet_id,
+            PetLike.user_id == user_id
+        ).first()
+        
+        if existing_like:
+            return {
+                "liked": True,
+                "likes_count": pet.likes_count
+            }
+        
+        new_like = PetLike(pet_id=pet_id, user_id=user_id)
+        db.add(new_like)
+        pet.likes_count += 1
+        
+        db.commit()
+        
+        return {
+            "liked": True,
+            "likes_count": pet.likes_count
+        }
+    
+    def unlike(
+        self,
+        db: Session,
+        pet_id: int,
+        user_id: int
+    ) -> Dict[str, Any]:
+        pet = self.get_by_id(db, pet_id)
+        
+        existing_like = db.query(PetLike).filter(
+            PetLike.pet_id == pet_id,
+            PetLike.user_id == user_id
+        ).first()
+        
+        if not existing_like:
+            return {
+                "liked": False,
+                "likes_count": pet.likes_count
+            }
+        
+        db.delete(existing_like)
+        pet.likes_count = max(0, pet.likes_count - 1)
+        
+        db.commit()
+        
+        return {
+            "liked": False,
+            "likes_count": pet.likes_count
+        }
+    
+    def check_is_liked(
+        self,
+        db: Session,
+        pet_id: int,
+        user_id: Optional[int]
+    ) -> bool:
+        if not user_id:
+            return False
+        
+        existing_like = db.query(PetLike).filter(
+            PetLike.pet_id == pet_id,
+            PetLike.user_id == user_id
+        ).first()
+        
+        return existing_like is not None
+    
     def toggle_like(
         self,
         db: Session,

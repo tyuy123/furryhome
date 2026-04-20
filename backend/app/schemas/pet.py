@@ -29,6 +29,7 @@ class PetResponse(PetBase):
     created_at: datetime
     updated_at: datetime
     owner: Optional[UserPublic] = None
+    is_liked: bool = False
 
     class Config:
         from_attributes = True

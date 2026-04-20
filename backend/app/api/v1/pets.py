@@ -9,6 +9,7 @@ from app.core import (
     pagination_response,
     get_current_user,
     get_current_active_admin,
+    get_optional_current_user,
     limiter
 )
 from app.services import pet_service
@@ -61,11 +62,20 @@ def get_featured_pets(
 def get_pet(
     request: Request,
     pet_id: int,
+    current_user: Optional[User] = Depends(get_optional_current_user),
     db: Session = Depends(get_db)
 ):
     pet = pet_service.get_by_id(db, pet_id)
+    
+    pet_data = PetResponse.model_validate(pet)
+    pet_data.is_liked = pet_service.check_is_liked(
+        db, 
+        pet_id, 
+        current_user.id if current_user else None
+    )
+    
     return success_response(
-        data=PetResponse.model_validate(pet),
+        data=pet_data,
         message="获取宠物详情成功"
     )
 
@@ -120,16 +130,31 @@ def delete_pet(
 
 @router.post("/{pet_id}/like")
 @limiter.limit("20/minute")
-def toggle_like(
+def like_pet(
     request: Request,
     pet_id: int,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    result = pet_service.toggle_like(db, pet_id, current_user.id)
+    result = pet_service.like(db, pet_id, current_user.id)
     return success_response(
         data=result,
-        message="操作成功"
+        message="点赞成功"
+    )
+
+
+@router.delete("/{pet_id}/like")
+@limiter.limit("20/minute")
+def unlike_pet(
+    request: Request,
+    pet_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    result = pet_service.unlike(db, pet_id, current_user.id)
+    return success_response(
+        data=result,
+        message="取消点赞成功"
     )
 
 

@@ -91,6 +91,30 @@ async def get_current_user(
     return user
 
 
+async def get_optional_current_user(
+    db: Session = Depends(get_db),
+    token: Optional[str] = Depends(oauth2_scheme)
+) -> Optional[User]:
+    if not token:
+        return None
+    
+    try:
+        payload = decode_access_token(token)
+        if payload is None:
+            return None
+        user_id: str = payload.get("sub")
+        if user_id is None:
+            return None
+    except JWTError:
+        return None
+    
+    user = db.query(User).filter(User.id == int(user_id)).first()
+    if user is None or not user.is_active:
+        return None
+    
+    return user
+
+
 async def get_current_active_admin(
     current_user: User = Depends(get_current_user)
 ) -> User:

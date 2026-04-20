@@ -137,9 +137,9 @@ const fetchPet = async () => {
       description: data.description,
       likes: data.likes_count || 0,
       comments: data.comments_count || 0,
-      is_liked: data.is_liked || false
+      is_liked: !!data.is_liked
     }
-    isLiked.value = data.is_liked || false
+    isLiked.value = !!data.is_liked
     fetchComments()
   } catch (error) {
     console.error('Failed to fetch pet:', error)
@@ -174,14 +174,17 @@ const handleLike = async () => {
   }
   
   try {
+    let result
     if (isLiked.value) {
-      await unlikePet(petId.value)
-      isLiked.value = false
-      pet.value.likes--
+      result = await unlikePet(petId.value)
     } else {
-      await likePet(petId.value)
-      isLiked.value = true
-      pet.value.likes++
+      result = await likePet(petId.value)
+    }
+    
+    if (result) {
+      isLiked.value = !!result.liked
+      pet.value.likes = result.likes_count || 0
+      pet.value.is_liked = !!result.liked
     }
   } catch (error) {
     console.error('Failed to like/unlike:', error)
