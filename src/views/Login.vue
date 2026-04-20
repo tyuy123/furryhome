@@ -1,101 +1,111 @@
 <template>
-  <div class="auth-card-modal">
-    <button class="close-btn" @click="$emit('close')">✕</button>
-    
-    <div class="auth-header">
-      <div class="logo-small">
-        <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cute%20dog%20and%20cat%20cartoon%20icon%20circle%20logo&image_size=square" alt="Logo" class="logo-img" />
-      </div>
-      <h1 class="auth-title">登录</h1>
-      <p class="auth-subtitle">登录你的毛茸茸的家账户</p>
-    </div>
-    
-    <form @submit.prevent="handleLogin" class="auth-form">
-      <div class="form-group">
-        <label class="form-label">
-          <span class="label-icon">👤</span>
-          用户名
-        </label>
-        <input 
-          v-model="form.username" 
-          type="text" 
-          placeholder="请输入用户名" 
-          class="form-input"
-          :disabled="loading"
-          autocomplete="username"
-        />
-      </div>
-      
-      <div class="form-group">
-        <label class="form-label">
-          <span class="label-icon">🔒</span>
-          密码
-        </label>
-        <div class="password-input-wrapper">
-          <input 
-            v-model="form.password" 
-            :type="showPassword ? 'text' : 'password'" 
-            placeholder="请输入密码" 
-            class="form-input password-input"
-            :disabled="loading"
-            @keyup.enter="handleLogin"
-            autocomplete="current-password"
-          />
+  <div class="login-page">
+    <div class="auth-container">
+      <div class="auth-card">
+        <div class="auth-header">
+          <div class="logo-small">
+            <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cute%20dog%20and%20cat%20paw%20cartoon%20icon%20circle%20logo&image_size=square" alt="Logo" class="logo-img" />
+          </div>
+          <h1 class="auth-title">登录</h1>
+          <p class="auth-subtitle">登录你的毛茸茸的家账户</p>
+        </div>
+        
+        <form @submit.prevent="handleLogin" class="auth-form">
+          <div class="form-group">
+            <label class="form-label">
+              <span class="label-icon">👤</span>
+              用户名
+            </label>
+            <input 
+              v-model="form.username" 
+              type="text" 
+              placeholder="请输入用户名" 
+              class="form-input"
+              :disabled="loading"
+              autocomplete="username"
+            />
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">
+              <span class="label-icon">🔒</span>
+              密码
+            </label>
+            <div class="password-input-wrapper">
+              <input 
+                v-model="form.password" 
+                :type="showPassword ? 'text' : 'password'" 
+                placeholder="请输入密码" 
+                class="form-input password-input"
+                :disabled="loading"
+                @keyup.enter="handleLogin"
+                autocomplete="current-password"
+              />
+              <button 
+                type="button" 
+                class="password-toggle"
+                @click="showPassword = !showPassword"
+                tabindex="-1"
+              >
+                {{ showPassword ? '🙈' : '👁️' }}
+              </button>
+            </div>
+          </div>
+          
+          <div class="form-options">
+            <label class="remember-me">
+              <input type="checkbox" v-model="form.remember" />
+              <span>记住我</span>
+            </label>
+            <router-link to="/forgot-password" class="forgot-password">忘记密码？</router-link>
+          </div>
+          
           <button 
-            type="button" 
-            class="password-toggle"
-            @click="showPassword = !showPassword"
-            tabindex="-1"
+            type="submit" 
+            class="btn-submit"
+            :disabled="loading"
           >
-            {{ showPassword ? '🙈' : '👁️' }}
+            <span v-if="loading" class="loading-spinner"></span>
+            <span v-else>{{ loading ? '登录中...' : '登录' }}</span>
+          </button>
+        </form>
+        
+        <div class="divider">
+          <span class="divider-text">或</span>
+        </div>
+        
+        <div class="social-login">
+          <button class="social-btn" type="button">
+            <span class="social-icon">🐶</span>
+            <span>微信登录</span>
+          </button>
+          <button class="social-btn" type="button">
+            <span class="social-icon">🐱</span>
+            <span>QQ登录</span>
           </button>
         </div>
+        
+        <div class="auth-footer">
+          <span>还没有账户？</span>
+          <router-link to="/register" class="switch-link">立即注册</router-link>
+        </div>
+        
+        <div class="back-home">
+          <router-link to="/" class="back-link">← 返回首页</router-link>
+        </div>
       </div>
-      
-      <div class="form-options">
-        <label class="remember-me">
-          <input type="checkbox" v-model="form.remember" />
-          <span>记住我</span>
-        </label>
-        <a href="#" class="forgot-password">忘记密码？</a>
-      </div>
-      
-      <button 
-        type="submit" 
-        class="btn-submit"
-        :disabled="loading"
-      >
-        <span v-if="loading" class="loading-spinner"></span>
-        <span v-else>{{ loading ? '登录中...' : '登录' }}</span>
-      </button>
-    </form>
-    
-    <div class="divider">
-      <span class="divider-text">或</span>
-    </div>
-    
-    <div class="social-login">
-      <button class="social-btn" type="button">
-        <span class="social-icon">🐶</span>
-        <span>微信登录</span>
-      </button>
-      <button class="social-btn" type="button">
-        <span class="social-icon">🐱</span>
-        <span>QQ登录</span>
-      </button>
-    </div>
-    
-    <div class="auth-footer">
-      <span>还没有账户？</span>
-      <a href="#" class="switch-link" @click.prevent="$emit('switchToRegister')">立即注册</a>
     </div>
   </div>
 </template>
 
 <script setup>
 import { ref, reactive } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
+import { useUserStore } from '@/stores/user'
 
-const emit = defineEmits(['switchToRegister', 'loginSuccess', 'close'])
+const router = useRouter()
+const route = useRoute()
+const userStore = useUserStore()
 
 const form = reactive({
   username: '',
@@ -115,29 +125,16 @@ const handleLogin = async () => {
   loading.value = true
   
   try {
-    const response = await fetch('/api/auth/login', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded'
-      },
-      body: new URLSearchParams({
-        username: form.username,
-        password: form.password
-      })
+    await userStore.loginAction({
+      username: form.username,
+      password: form.password
     })
     
-    if (response.ok) {
-      const data = await response.json()
-      localStorage.setItem('token', data.access_token)
-      localStorage.setItem('username', form.username)
-      emit('loginSuccess', { username: form.username, token: data.access_token })
-    } else {
-      const error = await response.json().catch(() => ({}))
-      alert(error.detail || '登录失败，请检查用户名和密码')
-    }
+    const redirect = route.query.redirect || '/'
+    router.push(redirect)
   } catch (error) {
     console.error('Login error:', error)
-    alert('网络错误，请稍后重试')
+    alert('登录失败，请检查用户名和密码')
   } finally {
     loading.value = false
   }
@@ -145,47 +142,35 @@ const handleLogin = async () => {
 </script>
 
 <style scoped>
-.auth-card-modal {
-  position: relative;
+.login-page {
+  min-height: calc(100vh - 200px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+.auth-container {
+  width: 100%;
+  max-width: 450px;
+}
+
+.auth-card {
   background: #fffaf0;
   border-radius: 25px;
-  padding: 30px 40px;
-  width: 100%;
-  max-width: 420px;
-  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+  padding: 40px;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
   border: 3px solid #ffe4b5;
-  max-height: 90vh;
-  overflow-y: auto;
-}
-
-.close-btn {
-  position: absolute;
-  top: 15px;
-  right: 20px;
-  background: none;
-  border: none;
-  font-size: 1.5rem;
-  color: #8b7355;
-  cursor: pointer;
-  padding: 5px;
-  transition: all 0.3s ease;
-  z-index: 10;
-}
-
-.close-btn:hover {
-  color: #5c3a21;
-  transform: scale(1.1);
 }
 
 .auth-header {
   text-align: center;
-  margin-bottom: 25px;
-  padding-top: 10px;
+  margin-bottom: 30px;
 }
 
 .logo-small {
-  width: 60px;
-  height: 60px;
+  width: 70px;
+  height: 70px;
   border-radius: 50%;
   background-color: #ffe4b5;
   display: flex;
@@ -196,7 +181,7 @@ const handleLogin = async () => {
   border: 2px solid #d2691e;
 }
 
-.logo-small .logo-img {
+.logo-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -359,7 +344,7 @@ const handleLogin = async () => {
 .divider {
   display: flex;
   align-items: center;
-  margin: 22px 0;
+  margin: 25px 0;
 }
 
 .divider::before,
@@ -407,7 +392,7 @@ const handleLogin = async () => {
 
 .auth-footer {
   text-align: center;
-  margin-top: 22px;
+  margin-top: 25px;
   color: #8b7355;
   font-size: 0.9rem;
 }
@@ -424,8 +409,24 @@ const handleLogin = async () => {
   color: #4682b4;
 }
 
+.back-home {
+  text-align: center;
+  margin-top: 15px;
+}
+
+.back-link {
+  color: #8b7355;
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: color 0.3s ease;
+}
+
+.back-link:hover {
+  color: #5c3a21;
+}
+
 @media (max-width: 480px) {
-  .auth-card-modal {
+  .auth-card {
     padding: 25px 20px;
     border-radius: 20px;
   }

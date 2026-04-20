@@ -1,155 +1,165 @@
 <template>
-  <div class="auth-card-modal">
-    <button class="close-btn" @click="$emit('close')">✕</button>
-    
-    <div class="auth-header">
-      <div class="logo-small">
-        <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cute%20dog%20and%20cat%20cartoon%20icon%20circle%20logo&image_size=square" alt="Logo" class="logo-img" />
-      </div>
-      <h1 class="auth-title">注册</h1>
-      <p class="auth-subtitle">创建你的毛茸茸的家账户</p>
-    </div>
-    
-    <form @submit.prevent="handleRegister" class="auth-form">
-      <div class="form-group">
-        <label class="form-label">
-          <span class="label-icon">👤</span>
-          用户名
-        </label>
-        <input 
-          v-model="form.username" 
-          type="text" 
-          placeholder="请输入用户名（2-50字符）" 
-          class="form-input"
-          :disabled="loading"
-          autocomplete="username"
-        />
-      </div>
-      
-      <div class="form-group">
-        <label class="form-label">
-          <span class="label-icon">📧</span>
-          邮箱
-        </label>
-        <input 
-          v-model="form.email" 
-          type="email" 
-          placeholder="请输入邮箱地址" 
-          class="form-input"
-          :disabled="loading"
-          autocomplete="email"
-        />
-      </div>
-      
-      <div class="form-group">
-        <label class="form-label">
-          <span class="label-icon">🏷️</span>
-          昵称（选填）
-        </label>
-        <input 
-          v-model="form.nickname" 
-          type="text" 
-          placeholder="请输入昵称" 
-          class="form-input"
-          :disabled="loading"
-          autocomplete="nickname"
-        />
-      </div>
-      
-      <div class="form-group">
-        <label class="form-label">
-          <span class="label-icon">🔒</span>
-          密码
-        </label>
-        <div class="password-input-wrapper">
-          <input 
-            v-model="form.password" 
-            :type="showPassword ? 'text' : 'password'" 
-            placeholder="请输入密码（至少6位）" 
-            class="form-input password-input"
-            :disabled="loading"
-            autocomplete="new-password"
-          />
+  <div class="register-page">
+    <div class="auth-container">
+      <div class="auth-card">
+        <div class="auth-header">
+          <div class="logo-small">
+            <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cute%20dog%20and%20cat%20paw%20cartoon%20icon%20circle%20logo&image_size=square" alt="Logo" class="logo-img" />
+          </div>
+          <h1 class="auth-title">注册</h1>
+          <p class="auth-subtitle">创建你的毛茸茸的家账户</p>
+        </div>
+        
+        <form @submit.prevent="handleRegister" class="auth-form">
+          <div class="form-group">
+            <label class="form-label">
+              <span class="label-icon">👤</span>
+              用户名
+            </label>
+            <input 
+              v-model="form.username" 
+              type="text" 
+              placeholder="请输入用户名（2-50字符）" 
+              class="form-input"
+              :disabled="loading"
+              autocomplete="username"
+            />
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">
+              <span class="label-icon">📧</span>
+              邮箱
+            </label>
+            <input 
+              v-model="form.email" 
+              type="email" 
+              placeholder="请输入邮箱地址" 
+              class="form-input"
+              :disabled="loading"
+              autocomplete="email"
+            />
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">
+              <span class="label-icon">🏷️</span>
+              昵称（选填）
+            </label>
+            <input 
+              v-model="form.nickname" 
+              type="text" 
+              placeholder="请输入昵称" 
+              class="form-input"
+              :disabled="loading"
+              autocomplete="nickname"
+            />
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">
+              <span class="label-icon">🔒</span>
+              密码
+            </label>
+            <div class="password-input-wrapper">
+              <input 
+                v-model="form.password" 
+                :type="showPassword ? 'text' : 'password'" 
+                placeholder="请输入密码（至少6位）" 
+                class="form-input password-input"
+                :disabled="loading"
+                autocomplete="new-password"
+              />
+              <button 
+                type="button" 
+                class="password-toggle"
+                @click="showPassword = !showPassword"
+                tabindex="-1"
+              >
+                {{ showPassword ? '🙈' : '👁️' }}
+              </button>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">
+              <span class="label-icon">🔒</span>
+              确认密码
+            </label>
+            <div class="password-input-wrapper">
+              <input 
+                v-model="form.confirmPassword" 
+                :type="showConfirmPassword ? 'text' : 'password'" 
+                placeholder="请再次输入密码" 
+                class="form-input password-input"
+                :disabled="loading"
+                @keyup.enter="handleRegister"
+                autocomplete="new-password"
+              />
+              <button 
+                type="button" 
+                class="password-toggle"
+                @click="showConfirmPassword = !showConfirmPassword"
+                tabindex="-1"
+              >
+                {{ showConfirmPassword ? '🙈' : '👁️' }}
+              </button>
+            </div>
+          </div>
+          
+          <div class="form-agreement">
+            <label class="agreement-label">
+              <input type="checkbox" v-model="form.agreed" :disabled="loading" />
+              <span>我已阅读并同意 <a href="#" class="link-text">用户协议</a> 和 <a href="#" class="link-text">隐私政策</a></span>
+            </label>
+          </div>
+          
           <button 
-            type="button" 
-            class="password-toggle"
-            @click="showPassword = !showPassword"
-            tabindex="-1"
+            type="submit" 
+            class="btn-submit"
+            :disabled="loading"
           >
-            {{ showPassword ? '🙈' : '👁️' }}
+            <span v-if="loading" class="loading-spinner"></span>
+            <span v-else>{{ loading ? '注册中...' : '注册' }}</span>
+          </button>
+        </form>
+        
+        <div class="divider">
+          <span class="divider-text">或</span>
+        </div>
+        
+        <div class="social-login">
+          <button class="social-btn" type="button">
+            <span class="social-icon">🐶</span>
+            <span>微信注册</span>
+          </button>
+          <button class="social-btn" type="button">
+            <span class="social-icon">🐱</span>
+            <span>QQ注册</span>
           </button>
         </div>
-      </div>
-      
-      <div class="form-group">
-        <label class="form-label">
-          <span class="label-icon">🔒</span>
-          确认密码
-        </label>
-        <div class="password-input-wrapper">
-          <input 
-            v-model="form.confirmPassword" 
-            :type="showConfirmPassword ? 'text' : 'password'" 
-            placeholder="请再次输入密码" 
-            class="form-input password-input"
-            :disabled="loading"
-            @keyup.enter="handleRegister"
-            autocomplete="new-password"
-          />
-          <button 
-            type="button" 
-            class="password-toggle"
-            @click="showConfirmPassword = !showConfirmPassword"
-            tabindex="-1"
-          >
-            {{ showConfirmPassword ? '🙈' : '👁️' }}
-          </button>
+        
+        <div class="auth-footer">
+          <span>已有账户？</span>
+          <router-link to="/login" class="switch-link">立即登录</router-link>
+        </div>
+        
+        <div class="back-home">
+          <router-link to="/" class="back-link">← 返回首页</router-link>
         </div>
       </div>
-      
-      <div class="form-agreement">
-        <label class="agreement-label">
-          <input type="checkbox" v-model="form.agreed" :disabled="loading" />
-          <span>我已阅读并同意 <a href="#" class="link-text">用户协议</a> 和 <a href="#" class="link-text">隐私政策</a></span>
-        </label>
-      </div>
-      
-      <button 
-        type="submit" 
-        class="btn-submit"
-        :disabled="loading"
-      >
-        <span v-if="loading" class="loading-spinner"></span>
-        <span v-else>{{ loading ? '注册中...' : '注册' }}</span>
-      </button>
-    </form>
-    
-    <div class="divider">
-      <span class="divider-text">或</span>
-    </div>
-    
-    <div class="social-login">
-      <button class="social-btn" type="button">
-        <span class="social-icon">🐶</span>
-        <span>微信注册</span>
-      </button>
-      <button class="social-btn" type="button">
-        <span class="social-icon">🐱</span>
-        <span>QQ注册</span>
-      </button>
-    </div>
-    
-    <div class="auth-footer">
-      <span>已有账户？</span>
-      <a href="#" class="switch-link" @click.prevent="$emit('switchToLogin')">立即登录</a>
     </div>
   </div>
 </template>
 
 <script setup>
 import { ref, reactive } from 'vue'
+import { useRouter } from 'vue-router'
+import { useUserStore } from '@/stores/user'
+import { validateEmail } from '@/utils'
 
-const emit = defineEmits(['switchToLogin', 'registerSuccess', 'close'])
+const router = useRouter()
+const userStore = useUserStore()
 
 const form = reactive({
   username: '',
@@ -175,7 +185,7 @@ const handleRegister = async () => {
     return
   }
   
-  if (!form.email.includes('@')) {
+  if (!validateEmail(form.email)) {
     alert('请输入有效的邮箱地址')
     return
   }
@@ -198,29 +208,18 @@ const handleRegister = async () => {
   loading.value = true
   
   try {
-    const response = await fetch('/api/auth/register', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        username: form.username,
-        email: form.email,
-        password: form.password,
-        nickname: form.nickname || undefined
-      })
+    await userStore.registerAction({
+      username: form.username,
+      email: form.email,
+      password: form.password,
+      nickname: form.nickname || undefined
     })
     
-    if (response.ok) {
-      alert('注册成功！请登录')
-      emit('registerSuccess', { username: form.username })
-    } else {
-      const error = await response.json().catch(() => ({}))
-      alert(error.detail || '注册失败，请检查输入信息')
-    }
+    alert('注册成功！请登录')
+    router.push('/login')
   } catch (error) {
     console.error('Register error:', error)
-    alert('网络错误，请稍后重试')
+    alert('注册失败，请检查输入信息')
   } finally {
     loading.value = false
   }
@@ -228,47 +227,35 @@ const handleRegister = async () => {
 </script>
 
 <style scoped>
-.auth-card-modal {
-  position: relative;
+.register-page {
+  min-height: calc(100vh - 200px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+.auth-container {
+  width: 100%;
+  max-width: 480px;
+}
+
+.auth-card {
   background: #fffaf0;
   border-radius: 25px;
-  padding: 25px 35px;
-  width: 100%;
-  max-width: 420px;
-  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+  padding: 35px;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
   border: 3px solid #ffdab9;
-  max-height: 90vh;
-  overflow-y: auto;
-}
-
-.close-btn {
-  position: absolute;
-  top: 15px;
-  right: 20px;
-  background: none;
-  border: none;
-  font-size: 1.5rem;
-  color: #8b7355;
-  cursor: pointer;
-  padding: 5px;
-  transition: all 0.3s ease;
-  z-index: 10;
-}
-
-.close-btn:hover {
-  color: #5c3a21;
-  transform: scale(1.1);
 }
 
 .auth-header {
   text-align: center;
-  margin-bottom: 20px;
-  padding-top: 10px;
+  margin-bottom: 25px;
 }
 
 .logo-small {
-  width: 55px;
-  height: 55px;
+  width: 65px;
+  height: 65px;
   border-radius: 50%;
   background-color: #ffdab9;
   display: flex;
@@ -279,7 +266,7 @@ const handleRegister = async () => {
   border: 2px solid #d2691e;
 }
 
-.logo-small .logo-img {
+.logo-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -440,7 +427,7 @@ const handleRegister = async () => {
 .divider {
   display: flex;
   align-items: center;
-  margin: 18px 0;
+  margin: 20px 0;
 }
 
 .divider::before,
@@ -488,7 +475,7 @@ const handleRegister = async () => {
 
 .auth-footer {
   text-align: center;
-  margin-top: 18px;
+  margin-top: 20px;
   color: #8b7355;
   font-size: 0.85rem;
 }
@@ -505,9 +492,25 @@ const handleRegister = async () => {
   color: #e55555;
 }
 
+.back-home {
+  text-align: center;
+  margin-top: 15px;
+}
+
+.back-link {
+  color: #8b7355;
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: color 0.3s ease;
+}
+
+.back-link:hover {
+  color: #5c3a21;
+}
+
 @media (max-width: 480px) {
-  .auth-card-modal {
-    padding: 20px 18px;
+  .auth-card {
+    padding: 25px 18px;
     border-radius: 18px;
   }
   

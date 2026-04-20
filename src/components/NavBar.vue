@@ -1,7 +1,7 @@
 <template>
   <nav class="navbar">
     <div class="nav-container">
-      <div class="logo-section">
+      <div class="logo-section" @click="goHome">
         <div class="logo-icon">
           <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cute%20dog%20and%20cat%20cartoon%20icon%20circle%20logo&image_size=square" alt="Logo" class="logo-img" />
         </div>
@@ -9,53 +9,49 @@
       </div>
       
       <div class="nav-menu">
-        <div class="nav-item active">
+        <div 
+          class="nav-item" 
+          :class="{ active: isActive('/') }"
+          @click="goHome"
+        >
           <div class="nav-icon home-icon">🏠</div>
           <span class="nav-text">首页</span>
         </div>
-        <div class="nav-item">
-          <div class="nav-icon paws-icon">🐾</div>
-          <span class="nav-text">社区分享</span>
-        </div>
-        <div class="nav-item">
+        <div 
+          class="nav-item"
+          @click="goProducts"
+        >
           <div class="nav-icon shop-icon">🛍️</div>
           <span class="nav-text">宠物店铺</span>
         </div>
         
-        <div class="nav-item cart-item" @click="$emit('openCart')">
+        <div class="nav-item cart-item" @click="goCart">
           <div class="nav-icon cart-icon">
             🛒
-            <span v-if="cartCount > 0" class="cart-badge">{{ cartCount > 99 ? '99+' : cartCount }}</span>
+            <span v-if="cartStore.cartCount > 0" class="cart-badge">
+              {{ cartStore.cartCount > 99 ? '99+' : cartStore.cartCount }}
+            </span>
           </div>
           <span class="nav-text">购物车</span>
         </div>
         
-        <div 
-          v-if="!isLoggedIn" 
-          class="nav-item" 
-          @click="$emit('openLogin')"
-        >
-          <div class="nav-icon user-icon">👤</div>
-          <span class="nav-text">登录/注册</span>
-        </div>
+        <template v-if="!userStore.isLoggedIn">
+          <div class="nav-item" @click="goLogin">
+            <div class="nav-icon user-icon">👤</div>
+            <span class="nav-text">登录/注册</span>
+          </div>
+        </template>
+        
         <div v-else class="nav-item-dropdown">
           <div class="nav-item dropdown-toggle" @click="toggleDropdown">
             <div class="nav-icon user-icon">👤</div>
             <div class="user-info">
-              <span class="nav-text">{{ username }}</span>
+              <span class="nav-text">{{ userStore.nickname || userStore.username }}</span>
               <span class="dropdown-arrow">{{ isDropdownOpen ? '▲' : '▼' }}</span>
             </div>
           </div>
           <div v-if="isDropdownOpen" class="dropdown-menu">
-            <div class="dropdown-item">
-              <span class="dropdown-icon">👤</span>
-              <span>个人中心</span>
-            </div>
-            <div class="dropdown-item">
-              <span class="dropdown-icon">❤️</span>
-              <span>我的收藏</span>
-            </div>
-            <div class="dropdown-item" @click="handleOpenOrders">
+            <div class="dropdown-item" @click="goOrders">
               <span class="dropdown-icon">📦</span>
               <span>我的订单</span>
             </div>
@@ -71,7 +67,7 @@
       <div class="search-section">
         <div class="search-box">
           <span class="search-icon">🔍</span>
-          <input type="text" placeholder="Search for friends or supplies" class="search-input" />
+          <input type="text" placeholder="Search for friends or supplies" class="search-input" v-model="searchText" @keyup.enter="handleSearch" />
         </div>
       </div>
     </div>
@@ -80,17 +76,42 @@
 
 <script setup>
 import { ref } from 'vue'
-import { useCart } from '../composables/useCart.js'
+import { useRouter, useRoute } from 'vue-router'
+import { useUserStore } from '@/stores/user'
+import { useCartStore } from '@/stores/cart'
 
-defineProps({
-  isLoggedIn: Boolean,
-  username: String
-})
+const router = useRouter()
+const route = useRoute()
+const userStore = useUserStore()
+const cartStore = useCartStore()
 
-const emit = defineEmits(['openLogin', 'logout', 'openCart', 'openOrders'])
-
-const { cartCount } = useCart()
+const searchText = ref('')
 const isDropdownOpen = ref(false)
+
+const isActive = (path) => {
+  return route.path === path
+}
+
+const goHome = () => {
+  router.push('/')
+}
+
+const goProducts = () => {
+  router.push('/products')
+}
+
+const goCart = () => {
+  router.push('/cart')
+}
+
+const goLogin = () => {
+  router.push('/login')
+}
+
+const goOrders = () => {
+  isDropdownOpen.value = false
+  router.push('/orders')
+}
 
 const toggleDropdown = () => {
   isDropdownOpen.value = !isDropdownOpen.value
@@ -98,12 +119,14 @@ const toggleDropdown = () => {
 
 const handleLogout = () => {
   isDropdownOpen.value = false
-  emit('logout')
+  userStore.logoutAction()
+  router.push('/')
 }
 
-const handleOpenOrders = () => {
-  isDropdownOpen.value = false
-  emit('openOrders')
+const handleSearch = () => {
+  if (searchText.value.trim()) {
+    router.push(`/products?search=${encodeURIComponent(searchText.value.trim())}`)
+  }
 }
 </script>
 
@@ -126,6 +149,7 @@ const handleOpenOrders = () => {
   display: flex;
   align-items: center;
   gap: 15px;
+  cursor: pointer;
 }
 
 .logo-icon {
