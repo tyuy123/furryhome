@@ -4,7 +4,7 @@ import router from '@/router'
 import { useUserStore } from '@/stores/user'  // 添加这行
 
 const service: AxiosInstance = axios.create({
-  baseURL: '/api',
+  baseURL: '/api/v1',
   timeout: 30000,
   headers: {
     'Content-Type': 'application/json'
@@ -26,7 +26,21 @@ service.interceptors.request.use(
 
 service.interceptors.response.use(
   (response: AxiosResponse) => {
-    return response.data
+    const { data } = response
+    
+    if (data && data.success !== undefined) {
+      if (data.pagination && Array.isArray(data.data)) {
+        const result = data.data as any[]
+        ;(result as any).total = data.pagination.total
+        ;(result as any).page = data.pagination.page
+        ;(result as any).page_size = data.pagination.page_size
+        ;(result as any).total_pages = data.pagination.total_pages
+        return result
+      }
+      return data.data
+    }
+    
+    return data
   },
   (error) => {
     const { response } = error

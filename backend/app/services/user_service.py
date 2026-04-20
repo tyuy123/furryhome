@@ -48,6 +48,28 @@ class UserService:
         
         return query.order_by(User.created_at.desc()).offset(skip).limit(limit).all()
 
+    def count_users(
+        self,
+        db: Session,
+        keyword: Optional[str] = None,
+        is_active: Optional[bool] = None
+    ) -> int:
+        query = db.query(User)
+        
+        if keyword:
+            query = query.filter(
+                or_(
+                    User.username.contains(keyword),
+                    User.email.contains(keyword),
+                    User.nickname.contains(keyword)
+                )
+            )
+        
+        if is_active is not None:
+            query = query.filter(User.is_active == is_active)
+        
+        return query.count()
+
     def register(self, db: Session, user_data: UserCreate) -> User:
         if self.get_by_username(db, user_data.username):
             raise ConflictException("用户名已存在")

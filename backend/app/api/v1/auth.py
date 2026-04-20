@@ -1,6 +1,7 @@
 from typing import Optional, List
 from datetime import date
 from fastapi import APIRouter, Depends, Query
+from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -30,10 +31,10 @@ def register(user_data: UserCreate, db: Session = Depends(get_db)):
 
 @router.post("/login")
 def login(
-    form_data: dict,
+    form_data: OAuth2PasswordRequestForm = Depends(),
     db: Session = Depends(get_db)
 ):
-    access_token = auth_service.authenticate(db, form_data.get("username"), form_data.get("password"))
+    access_token = auth_service.authenticate(db, form_data.username, form_data.password)
     return success_response(
         data=Token(access_token=access_token, token_type="bearer"),
         message="登录成功"

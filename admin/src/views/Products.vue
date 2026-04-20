@@ -393,7 +393,7 @@ const fetchProductList = async () => {
       is_active: filterActive.value
     })
     productList.value = data || []
-    total.value = data?.length || 0
+    total.value = (data as any)?.total ?? data?.length ?? 0
   } catch (error) {
     console.error('获取商品列表失败:', error)
     productList.value = [

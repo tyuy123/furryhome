@@ -320,7 +320,7 @@ const fetchOrderList = async () => {
     
     const data = await order.getOrderList(params)
     orderList.value = data || []
-    total.value = data?.length || 0
+    total.value = (data as any)?.total ?? data?.length ?? 0
   } catch (error) {
     console.error('获取订单列表失败:', error)
     ElMessage.error('获取订单列表失败')

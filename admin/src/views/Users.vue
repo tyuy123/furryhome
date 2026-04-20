@@ -193,7 +193,7 @@ const fetchUserList = async () => {
       keyword: searchKeyword.value
     })
     userList.value = data || []
-    total.value = data?.length || 0
+    total.value = (data as any)?.total ?? data?.length ?? 0
   } catch (error) {
     console.error('获取用户列表失败:', error)
     userList.value = [
