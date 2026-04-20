@@ -13,50 +13,52 @@
       <p>加载中...</p>
     </div>
     
-    <div v-else class="product-detail" v-if="product.id">
-      <div class="product-gallery">
-        <div class="main-image">
-          <img :src="product.image" :alt="product.name" class="product-img" />
+    <template v-else>
+      <div v-if="product.id" class="product-detail">
+        <div class="product-gallery">
+          <div class="main-image">
+            <img :src="product.image" :alt="product.name" class="product-img" />
+          </div>
+        </div>
+        
+        <div class="product-info">
+          <h1 class="product-name">{{ product.name }}</h1>
+          
+          <div class="product-price-section">
+            <span class="product-price">¥{{ formatPrice(product.price) }}</span>
+          </div>
+          
+          <div class="product-description" v-if="product.description">
+            <h3 class="section-title">商品描述</h3>
+            <p class="description-text">{{ product.description }}</p>
+          </div>
+          
+          <div class="product-actions">
+            <div class="quantity-selector">
+              <span class="quantity-label">数量：</span>
+              <button class="qty-btn" @click="quantity = Math.max(1, quantity - 1)">−</button>
+              <span class="qty-value">{{ quantity }}</span>
+              <button class="qty-btn" @click="quantity++">+</button>
+            </div>
+            
+            <div class="action-buttons">
+              <button class="btn-add-cart" @click="handleAddToCart">
+                🛒 加入购物车
+              </button>
+              <button class="btn-buy-now" @click="handleBuyNow">
+                立即购买
+              </button>
+            </div>
+          </div>
         </div>
       </div>
       
-      <div class="product-info">
-        <h1 class="product-name">{{ product.name }}</h1>
-        
-        <div class="product-price-section">
-          <span class="product-price">¥{{ formatPrice(product.price) }}</span>
-        </div>
-        
-        <div class="product-description" v-if="product.description">
-          <h3 class="section-title">商品描述</h3>
-          <p class="description-text">{{ product.description }}</p>
-        </div>
-        
-        <div class="product-actions">
-          <div class="quantity-selector">
-            <span class="quantity-label">数量：</span>
-            <button class="qty-btn" @click="quantity = Math.max(1, quantity - 1)">−</button>
-            <span class="qty-value">{{ quantity }}</span>
-            <button class="qty-btn" @click="quantity++">+</button>
-          </div>
-          
-          <div class="action-buttons">
-            <button class="btn-add-cart" @click="handleAddToCart">
-              🛒 加入购物车
-            </button>
-            <button class="btn-buy-now" @click="handleBuyNow">
-              立即购买
-            </button>
-          </div>
-        </div>
+      <div v-else class="not-found">
+        <div class="not-found-icon">😿</div>
+        <p class="not-found-text">商品不存在</p>
+        <button class="btn-go-back" @click="goBack">返回商城</button>
       </div>
-    </div>
-    
-    <div v-else class="not-found" v-if="!loading">
-      <div class="not-found-icon">😿</div>
-      <p class="not-found-text">商品不存在</p>
-      <button class="btn-go-back" @click="goBack">返回商城</button>
-    </div>
+    </template>
   </div>
 </template>
 
