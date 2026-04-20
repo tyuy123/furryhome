@@ -1,0 +1,451 @@
+<template>
+  <div class="auth-card-modal">
+    <button class="close-btn" @click="$emit('close')">✕</button>
+    
+    <div class="auth-header">
+      <div class="logo-small">
+        <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cute%20dog%20and%20cat%20cartoon%20icon%20circle%20logo&image_size=square" alt="Logo" class="logo-img" />
+      </div>
+      <h1 class="auth-title">登录</h1>
+      <p class="auth-subtitle">登录你的毛茸茸的家账户</p>
+    </div>
+    
+    <form @submit.prevent="handleLogin" class="auth-form">
+      <div class="form-group">
+        <label class="form-label">
+          <span class="label-icon">👤</span>
+          用户名
+        </label>
+        <input 
+          v-model="form.username" 
+          type="text" 
+          placeholder="请输入用户名" 
+          class="form-input"
+          :disabled="loading"
+          autocomplete="username"
+        />
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">
+          <span class="label-icon">🔒</span>
+          密码
+        </label>
+        <div class="password-input-wrapper">
+          <input 
+            v-model="form.password" 
+            :type="showPassword ? 'text' : 'password'" 
+            placeholder="请输入密码" 
+            class="form-input password-input"
+            :disabled="loading"
+            @keyup.enter="handleLogin"
+            autocomplete="current-password"
+          />
+          <button 
+            type="button" 
+            class="password-toggle"
+            @click="showPassword = !showPassword"
+            tabindex="-1"
+          >
+            {{ showPassword ? '🙈' : '👁️' }}
+          </button>
+        </div>
+      </div>
+      
+      <div class="form-options">
+        <label class="remember-me">
+          <input type="checkbox" v-model="form.remember" />
+          <span>记住我</span>
+        </label>
+        <a href="#" class="forgot-password">忘记密码？</a>
+      </div>
+      
+      <button 
+        type="submit" 
+        class="btn-submit"
+        :disabled="loading"
+      >
+        <span v-if="loading" class="loading-spinner"></span>
+        <span v-else>{{ loading ? '登录中...' : '登录' }}</span>
+      </button>
+    </form>
+    
+    <div class="divider">
+      <span class="divider-text">或</span>
+    </div>
+    
+    <div class="social-login">
+      <button class="social-btn" type="button">
+        <span class="social-icon">🐶</span>
+        <span>微信登录</span>
+      </button>
+      <button class="social-btn" type="button">
+        <span class="social-icon">🐱</span>
+        <span>QQ登录</span>
+      </button>
+    </div>
+    
+    <div class="auth-footer">
+      <span>还没有账户？</span>
+      <a href="#" class="switch-link" @click.prevent="$emit('switchToRegister')">立即注册</a>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, reactive } from 'vue'
+
+const emit = defineEmits(['switchToRegister', 'loginSuccess', 'close'])
+
+const form = reactive({
+  username: '',
+  password: '',
+  remember: false
+})
+
+const showPassword = ref(false)
+const loading = ref(false)
+
+const handleLogin = async () => {
+  if (!form.username || !form.password) {
+    alert('请输入用户名和密码')
+    return
+  }
+  
+  loading.value = true
+  
+  try {
+    const response = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded'
+      },
+      body: new URLSearchParams({
+        username: form.username,
+        password: form.password
+      })
+    })
+    
+    if (response.ok) {
+      const data = await response.json()
+      localStorage.setItem('token', data.access_token)
+      localStorage.setItem('username', form.username)
+      emit('loginSuccess', { username: form.username, token: data.access_token })
+    } else {
+      const error = await response.json().catch(() => ({}))
+      alert(error.detail || '登录失败，请检查用户名和密码')
+    }
+  } catch (error) {
+    console.error('Login error:', error)
+    alert('网络错误，请稍后重试')
+  } finally {
+    loading.value = false
+  }
+}
+</script>
+
+<style scoped>
+.auth-card-modal {
+  position: relative;
+  background: #fffaf0;
+  border-radius: 25px;
+  padding: 30px 40px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+  border: 3px solid #ffe4b5;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.close-btn {
+  position: absolute;
+  top: 15px;
+  right: 20px;
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  color: #8b7355;
+  cursor: pointer;
+  padding: 5px;
+  transition: all 0.3s ease;
+  z-index: 10;
+}
+
+.close-btn:hover {
+  color: #5c3a21;
+  transform: scale(1.1);
+}
+
+.auth-header {
+  text-align: center;
+  margin-bottom: 25px;
+  padding-top: 10px;
+}
+
+.logo-small {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background-color: #ffe4b5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin: 0 auto 15px;
+  border: 2px solid #d2691e;
+}
+
+.logo-small .logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.auth-title {
+  font-size: 1.8rem;
+  color: #5c3a21;
+  margin-bottom: 8px;
+  font-weight: bold;
+}
+
+.auth-subtitle {
+  font-size: 0.95rem;
+  color: #8b7355;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.95rem;
+  color: #5c3a21;
+  font-weight: 600;
+}
+
+.label-icon {
+  font-size: 1.1rem;
+}
+
+.form-input {
+  width: 100%;
+  padding: 14px 18px;
+  font-size: 1rem;
+  border: 2px solid #f5deb3;
+  border-radius: 12px;
+  background-color: #fffaf0;
+  color: #5c3a21;
+  transition: all 0.3s ease;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.form-input::placeholder {
+  color: #a0826d;
+}
+
+.form-input:focus {
+  border-color: #add8e6;
+  background-color: #fff;
+  box-shadow: 0 0 0 3px rgba(173, 216, 230, 0.3);
+}
+
+.password-input-wrapper {
+  position: relative;
+}
+
+.password-input {
+  padding-right: 55px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  font-size: 1.2rem;
+  cursor: pointer;
+  padding: 5px;
+}
+
+.form-options {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.remember-me {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  color: #5c3a21;
+  font-size: 0.9rem;
+}
+
+.remember-me input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #87ceeb;
+}
+
+.forgot-password {
+  color: #87ceeb;
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: color 0.3s ease;
+}
+
+.forgot-password:hover {
+  color: #4682b4;
+}
+
+.btn-submit {
+  width: 100%;
+  padding: 14px;
+  font-size: 1.1rem;
+  font-weight: bold;
+  color: #5c3a21;
+  background: linear-gradient(135deg, #add8e6 0%, #87ceeb 100%);
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-submit:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 18px rgba(135, 206, 235, 0.4);
+}
+
+.btn-submit:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.loading-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(92, 58, 33, 0.3);
+  border-top-color: #5c3a21;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  margin: 22px 0;
+}
+
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background-color: #f5deb3;
+}
+
+.divider-text {
+  padding: 0 15px;
+  color: #a0826d;
+  font-size: 0.85rem;
+}
+
+.social-login {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+.social-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 20px;
+  background-color: #fffaf0;
+  border: 2px solid #f5deb3;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  color: #5c3a21;
+  font-size: 0.9rem;
+}
+
+.social-btn:hover {
+  background-color: #ffe4b5;
+  transform: translateY(-2px);
+}
+
+.social-icon {
+  font-size: 1.2rem;
+}
+
+.auth-footer {
+  text-align: center;
+  margin-top: 22px;
+  color: #8b7355;
+  font-size: 0.9rem;
+}
+
+.switch-link {
+  color: #87ceeb;
+  text-decoration: none;
+  font-weight: 600;
+  margin-left: 4px;
+  transition: color 0.3s ease;
+}
+
+.switch-link:hover {
+  color: #4682b4;
+}
+
+@media (max-width: 480px) {
+  .auth-card-modal {
+    padding: 25px 20px;
+    border-radius: 20px;
+  }
+  
+  .auth-title {
+    font-size: 1.5rem;
+  }
+  
+  .form-options {
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  
+  .social-login {
+    flex-direction: column;
+  }
+  
+  .social-btn {
+    justify-content: center;
+  }
+}
+</style>
