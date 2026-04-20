@@ -11,135 +11,278 @@ from app.core import (
     get_current_user,
     get_current_active_admin
 )
-from app.services import auth_service, user_service
-from app.schemas import UserCreate, UserResponse, UserUpdate
-from app.schemas.user import Token
-
-router = APIRouter(prefix="/auth", tags=["认证"])
+from app.services import product_service, category_service
+from app.schemas.product import ProductCreate, ProductUpdate, ProductPublic, ProductResponse
+from app.schemas.category import CategoryCreate, CategoryUpdate, CategoryResponse
 
 
-@router.post("/register", status_code=201)
-def register(user_data: UserCreate, db: Session = Depends(get_db)):
-    user = auth_service.register(db, user_data)
-    return success_response(
-        data=UserResponse.model_validate(user),
-        message="注册成功",
-        status_code=201
-    )
+router = APIRouter(prefix="/products", tags=["商品"])
 
 
-@router.post("/login")
-def login(
-    form_data: dict,
-    db: Session = Depends(get_db)
-):
-    access_token = auth_service.authenticate(db, form_data.get("username"), form_data.get("password"))
-    return success_response(
-        data=Token(access_token=access_token, token_type="bearer"),
-        message="登录成功"
-    )
-
-
-@router.get("/me")
-def get_current_user_info(
-    current_user: User = Depends(get_current_user)
-):
-    return success_response(
-        data=UserResponse.model_validate(current_user),
-        message="获取用户信息成功"
-    )
-
-
-@router.post("/change-password")
-def change_password(
-    old_password: str,
-    new_password: str,
-    current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
-):
-    user_service.change_password(db, current_user, old_password, new_password)
-    return success_response(
-        message="密码修改成功"
-    )
-
-
-router_users = APIRouter(prefix="/users", tags=["用户管理"])
-
-
-@router_users.get("")
-@router_users.get("/")
-def get_users(
+@router.get("")
+@router.get("/")
+def get_products(
     skip: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
-    keyword: Optional[str] = Query(None),
-    is_active: Optional[bool] = Query(None),
-    current_user: User = Depends(get_current_active_admin),
+    is_featured: Optional[int] = Query(None, ge=0, le=1),
+    category_id: Optional[int] = Query(None, ge=1),
+    is_active: Optional[int] = Query(None, ge=0, le=1),
     db: Session = Depends(get_db)
 ):
-    users = user_service.get_users(
+    products, total = product_service.get_products_with_count(
         db,
         skip=skip,
         limit=limit,
-        keyword=keyword,
+        is_featured=is_featured,
+        category_id=category_id,
         is_active=is_active
     )
-    total = user_service.count_users(db, keyword=keyword, is_active=is_active)
+    
     return pagination_response(
-        data=[UserResponse.model_validate(u) for u in users],
+        data=[ProductPublic(
+            id=p.id,
+            name=p.name,
+            image_url=p.image_url,
+            description=p.description,
+            price=p.price,
+            original_price=p.original_price,
+            stock=p.stock,
+            category_id=p.category_id,
+            category=p.category.name if p.category else None,
+            category_name=p.category.name if p.category else None,
+            is_featured=p.is_featured,
+            is_active=p.is_active,
+            sales_count=p.sales_count,
+            created_at=p.created_at,
+            updated_at=p.updated_at
+        ) for p in products],
         total=total,
         page=skip // limit + 1,
         page_size=limit
     )
 
 
-@router_users.get("/{user_id}")
-def get_user(
-    user_id: int,
-    current_user: User = Depends(get_current_active_admin),
+@router.get("/featured")
+def get_featured_products(
+    limit: int = Query(3, ge=1, le=20),
     db: Session = Depends(get_db)
 ):
-    user = user_service.get_by_id(db, user_id)
+    products = product_service.get_featured_products(db, limit=limit)
+    
     return success_response(
-        data=UserResponse.model_validate(user),
-        message="获取用户信息成功"
+        data=[ProductPublic(
+            id=p.id,
+            name=p.name,
+            image_url=p.image_url,
+            description=p.description,
+            price=p.price,
+            original_price=p.original_price,
+            stock=p.stock,
+            category_id=p.category_id,
+            category=p.category.name if p.category else None,
+            category_name=p.category.name if p.category else None,
+            is_featured=p.is_featured,
+            is_active=p.is_active,
+            sales_count=p.sales_count,
+            created_at=p.created_at,
+            updated_at=p.updated_at
+        ) for p in products],
+        message="获取精选商品成功"
     )
 
 
-@router_users.put("/{user_id}")
-def update_user(
-    user_id: int,
-    user_data: UserUpdate,
-    current_user: User = Depends(get_current_active_admin),
-    db: Session = Depends(get_db)
-):
-    user = user_service.update_user(db, user_id, user_data)
+@router.get("/{product_id}")
+def get_product(product_id: int, db: Session = Depends(get_db)):
+    product = product_service.get_active_by_id(db, product_id)
+    
     return success_response(
-        data=UserResponse.model_validate(user),
-        message="更新用户成功"
+        data=ProductResponse(
+            id=product.id,
+            name=product.name,
+            image_url=product.image_url,
+            description=product.description,
+            price=product.price,
+            original_price=product.original_price,
+            stock=product.stock,
+            category_id=product.category_id,
+            category_name=product.category.name if product.category else None,
+            is_featured=product.is_featured,
+            is_active=product.is_active,
+            sales_count=product.sales_count,
+            created_at=product.created_at,
+            updated_at=product.updated_at
+        ),
+        message="获取商品详情成功"
     )
 
 
-@router_users.delete("/{user_id}", status_code=204)
-def delete_user(
-    user_id: int,
+@router.post("", status_code=201)
+@router.post("/", status_code=201)
+def create_product(
+    product_data: ProductCreate,
     current_user: User = Depends(get_current_active_admin),
     db: Session = Depends(get_db)
 ):
-    user_service.delete_user(db, user_id)
+    product = product_service.create_product(db, product_data)
+    
     return success_response(
-        message="删除用户成功",
+        data=ProductResponse(
+            id=product.id,
+            name=product.name,
+            image_url=product.image_url,
+            description=product.description,
+            price=product.price,
+            original_price=product.original_price,
+            stock=product.stock,
+            category_id=product.category_id,
+            category_name=product.category.name if product.category else None,
+            is_featured=product.is_featured,
+            is_active=product.is_active,
+            sales_count=product.sales_count,
+            created_at=product.created_at,
+            updated_at=product.updated_at
+        ),
+        message="创建商品成功",
+        status_code=201
+    )
+
+
+@router.put("/{product_id}")
+def update_product(
+    product_id: int,
+    product_data: ProductUpdate,
+    current_user: User = Depends(get_current_active_admin),
+    db: Session = Depends(get_db)
+):
+    product = product_service.update_product(db, product_id, product_data)
+    
+    return success_response(
+        data=ProductResponse(
+            id=product.id,
+            name=product.name,
+            image_url=product.image_url,
+            description=product.description,
+            price=product.price,
+            original_price=product.original_price,
+            stock=product.stock,
+            category_id=product.category_id,
+            category_name=product.category.name if product.category else None,
+            is_featured=product.is_featured,
+            is_active=product.is_active,
+            sales_count=product.sales_count,
+            created_at=product.created_at,
+            updated_at=product.updated_at
+        ),
+        message="更新商品成功"
+    )
+
+
+@router.delete("/{product_id}", status_code=204)
+def delete_product(
+    product_id: int,
+    current_user: User = Depends(get_current_active_admin),
+    db: Session = Depends(get_db)
+):
+    product_service.delete_product(db, product_id)
+    
+    return success_response(
+        message="删除商品成功",
         status_code=204
     )
 
 
-@router_users.post("/{user_id}/toggle-active")
-def toggle_user_active(
-    user_id: int,
+@router.post("/{product_id}/feature")
+def toggle_featured(
+    product_id: int,
     current_user: User = Depends(get_current_active_admin),
     db: Session = Depends(get_db)
 ):
-    is_active = user_service.toggle_active(db, user_id, current_user)
+    result = product_service.toggle_featured(db, product_id)
+    
     return success_response(
-        data={"is_active": is_active},
-        message="成功更新用户状态"
+        data=result,
+        message="成功更新精选状态"
+    )
+
+
+@router.post("/{product_id}/toggle")
+def toggle_active(
+    product_id: int,
+    current_user: User = Depends(get_current_active_admin),
+    db: Session = Depends(get_db)
+):
+    result = product_service.toggle_active(db, product_id)
+    
+    return success_response(
+        data=result,
+        message="成功更新上架状态"
+    )
+
+
+router_categories = APIRouter(prefix="/categories", tags=["分类"])
+
+
+@router_categories.get("")
+@router_categories.get("/")
+def get_categories(db: Session = Depends(get_db)):
+    categories = category_service.get_all(db)
+    
+    return success_response(
+        data=[CategoryResponse.model_validate(c) for c in categories],
+        message="获取分类列表成功"
+    )
+
+
+@router_categories.get("/{category_id}")
+def get_category(category_id: int, db: Session = Depends(get_db)):
+    category = category_service.get_by_id(db, category_id)
+    
+    return success_response(
+        data=CategoryResponse.model_validate(category),
+        message="获取分类详情成功"
+    )
+
+
+@router_categories.post("", status_code=201)
+@router_categories.post("/", status_code=201)
+def create_category(
+    category_data: CategoryCreate,
+    current_user: User = Depends(get_current_active_admin),
+    db: Session = Depends(get_db)
+):
+    category = category_service.create_category(db, category_data)
+    
+    return success_response(
+        data=CategoryResponse.model_validate(category),
+        message="创建分类成功",
+        status_code=201
+    )
+
+
+@router_categories.put("/{category_id}")
+def update_category(
+    category_id: int,
+    category_data: CategoryUpdate,
+    current_user: User = Depends(get_current_active_admin),
+    db: Session = Depends(get_db)
+):
+    category = category_service.update_category(db, category_id, category_data)
+    
+    return success_response(
+        data=CategoryResponse.model_validate(category),
+        message="更新分类成功"
+    )
+
+
+@router_categories.delete("/{category_id}", status_code=204)
+def delete_category(
+    category_id: int,
+    current_user: User = Depends(get_current_active_admin),
+    db: Session = Depends(get_db)
+):
+    category_service.delete_category(db, category_id)
+    
+    return success_response(
+        message="删除分类成功",
+        status_code=204
     )

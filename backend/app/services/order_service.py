@@ -1,157 +1,231 @@
-from typing import List, Optional, Dict, Any
+from typing import List, Optional, Tuple, Dict, Any
+from datetime import datetime, date
+import time
 from sqlalchemy.orm import Session
-from sqlalchemy import or_
+from sqlalchemy.orm import joinedload
 
-from app.models import User
-from app.schemas import UserCreate, UserUpdate, UserResponse
-from app.repositories import user_repository
-from app.core.security import get_password_hash, verify_password, create_access_token
+from app.models.order import Order
+from app.models.product import Product
+from app.models.user import User
+from app.repositories import order_repository, product_repository
+from app.schemas.order import OrderCreate, OrderUpdate
 from app.core.exceptions import (
-    BadRequestException,
     NotFoundException,
-    ForbiddenException,
-    ConflictException
+    BadRequestException,
+    ForbiddenException
 )
 
 
-class UserService:
-    def get_by_id(self, db: Session, user_id: int) -> Optional[User]:
-        return user_repository.get(db, id=user_id)
+class OrderService:
+    def get_by_id(self, db: Session, order_id: int) -> Optional[Order]:
+        order = order_repository.get_order_with_user(db, order_id)
+        if not order:
+            raise NotFoundException("订单不存在")
+        return order
 
-    def get_by_username(self, db: Session, username: str) -> Optional[User]:
-        return db.query(User).filter(User.username == username).first()
+    def get_user_order(self, db: Session, order_id: int, user_id: int) -> Optional[Order]:
+        order = order_repository.get_user_order(db, order_id, user_id)
+        if not order:
+            raise NotFoundException("订单不存在")
+        return order
 
-    def get_by_email(self, db: Session, email: str) -> Optional[User]:
-        return db.query(User).filter(User.email == email).first()
-
-    def get_users(
+    def get_orders(
         self,
         db: Session,
         skip: int = 0,
         limit: int = 20,
-        keyword: Optional[str] = None,
-        is_active: Optional[bool] = None
-    ) -> List[User]:
-        query = db.query(User)
-        
-        if keyword:
-            query = query.filter(
-                or_(
-                    User.username.contains(keyword),
-                    User.email.contains(keyword),
-                    User.nickname.contains(keyword)
-                )
-            )
-        
-        if is_active is not None:
-            query = query.filter(User.is_active == is_active)
-        
-        return query.order_by(User.created_at.desc()).offset(skip).limit(limit).all()
-
-    def register(self, db: Session, user_data: UserCreate) -> User:
-        if self.get_by_username(db, user_data.username):
-            raise ConflictException("用户名已存在")
-        
-        if self.get_by_email(db, user_data.email):
-            raise ConflictException("邮箱已存在")
-        
-        hashed_password = get_password_hash(user_data.password)
-        
-        new_user = User(
-            username=user_data.username,
-            email=user_data.email,
-            password_hash=hashed_password,
-            nickname=user_data.nickname or user_data.username,
-            avatar_url=user_data.avatar_url,
-            bio=user_data.bio
+        order_id: Optional[int] = None,
+        order_no: Optional[str] = None,
+        user_name: Optional[str] = None,
+        product_name: Optional[str] = None,
+        min_amount: Optional[float] = None,
+        max_amount: Optional[float] = None,
+        status: Optional[str] = None,
+        start_date: Optional[date] = None,
+        end_date: Optional[date] = None
+    ) -> Tuple[List[Order], int]:
+        return order_repository.get_orders(
+            db,
+            skip=skip,
+            limit=limit,
+            order_id=order_id,
+            order_no=order_no,
+            user_name=user_name,
+            product_name=product_name,
+            min_amount=min_amount,
+            max_amount=max_amount,
+            status=status,
+            start_date=start_date,
+            end_date=end_date
         )
-        
-        db.add(new_user)
-        db.commit()
-        db.refresh(new_user)
-        
-        return new_user
 
-    def authenticate(self, db: Session, username: str, password: str) -> str:
-        user = self.get_by_username(db, username)
-        
-        if not user or not verify_password(password, user.password_hash):
-            raise BadRequestException("用户名或密码错误")
-        
-        if not user.is_active:
-            raise ForbiddenException("用户已被禁用")
-        
-        access_token = create_access_token(subject=user.id)
-        return access_token
-
-    def update_user(
+    def get_user_orders(
         self,
         db: Session,
         user_id: int,
-        user_data: UserUpdate
-    ) -> User:
-        user = self.get_by_id(db, user_id)
-        if not user:
-            raise NotFoundException("用户不存在")
-        
-        update_data = user_data.model_dump(exclude_unset=True)
-        
-        if 'username' in update_data and update_data['username'] != user.username:
-            if self.get_by_username(db, update_data['username']):
-                raise ConflictException("用户名已存在")
-        
-        if 'email' in update_data and update_data['email'] != user.email:
-            if self.get_by_email(db, update_data['email']):
-                raise ConflictException("邮箱已存在")
-        
-        for key, value in update_data.items():
-            if value is not None:
-                setattr(user, key, value)
-        
-        db.commit()
-        db.refresh(user)
-        
-        return user
+        skip: int = 0,
+        limit: int = 20,
+        status: Optional[str] = None
+    ) -> Tuple[List[Order], int]:
+        return order_repository.get_by_user_id(
+            db,
+            user_id=user_id,
+            skip=skip,
+            limit=limit,
+            status=status
+        )
 
-    def change_password(
+    def create_order(
         self,
         db: Session,
-        user: User,
-        old_password: str,
-        new_password: str
-    ) -> None:
-        if not verify_password(old_password, user.password_hash):
-            raise BadRequestException("原密码错误")
+        order_data: OrderCreate,
+        user_id: int
+    ) -> Order:
+        product = product_repository.get(db, id=order_data.product_id)
+        if not product:
+            raise NotFoundException("商品不存在")
         
-        if len(new_password) < 6:
-            raise BadRequestException("新密码长度不能少于6位")
+        if product.stock < order_data.quantity:
+            raise BadRequestException(f"库存不足，当前库存：{product.stock}")
         
-        user.password_hash = get_password_hash(new_password)
+        timestamp = int(time.time())
+        order_no = f"FH{timestamp}{user_id:04d}"
+        
+        total_amount = product.price * order_data.quantity
+        
+        new_order = Order(
+            order_no=order_no,
+            user_id=user_id,
+            product_id=product.id,
+            product_name=product.name,
+            product_image=product.image_url,
+            product_price=product.price,
+            quantity=order_data.quantity,
+            total_amount=total_amount,
+            status="pending",
+            receiver_name=order_data.receiver_name,
+            receiver_phone=order_data.receiver_phone,
+            receiver_address=order_data.receiver_address
+        )
+        
+        product.stock -= order_data.quantity
+        product.sales_count = (product.sales_count or 0) + order_data.quantity
+        
+        db.add(new_order)
         db.commit()
+        db.refresh(new_order)
+        
+        return self.get_by_id(db, new_order.id)
 
-    def toggle_active(self, db: Session, user_id: int, current_user: User) -> bool:
-        user = self.get_by_id(db, user_id)
-        if not user:
-            raise NotFoundException("用户不存在")
+    def update_order(
+        self,
+        db: Session,
+        order_id: int,
+        order_data: OrderUpdate
+    ) -> Order:
+        order = self.get_by_id(db, order_id)
         
-        if user.is_admin and not user.is_active:
-            raise ForbiddenException("不能禁用管理员账户")
+        update_data = order_data.model_dump(exclude_unset=True)
+        for key, value in update_data.items():
+            if value is not None:
+                setattr(order, key, value)
         
-        user.is_active = not user.is_active
         db.commit()
         
-        return user.is_active
+        return self.get_by_id(db, order.id)
 
-    def delete_user(self, db: Session, user_id: int) -> None:
-        user = self.get_by_id(db, user_id)
-        if not user:
-            raise NotFoundException("用户不存在")
+    def ship_order(self, db: Session, order_id: int) -> Dict[str, Any]:
+        order = self.get_by_id(db, order_id)
         
-        if user.is_admin:
-            raise ForbiddenException("不能删除管理员账户")
+        if order.status != "paid":
+            raise BadRequestException("只能对已付款的订单进行发货")
         
-        db.delete(user)
+        order.status = "shipped"
+        order.shipped_at = datetime.utcnow()
+        
         db.commit()
+        
+        return {
+            "status": order.status,
+            "message": "订单已发货"
+        }
+
+    def cancel_order(self, db: Session, order_id: int) -> Dict[str, Any]:
+        order = self.get_by_id(db, order_id)
+        
+        if order.status != "pending":
+            raise BadRequestException("只能取消待付款的订单")
+        
+        order.status = "cancelled"
+        db.commit()
+        
+        return {
+            "status": order.status,
+            "message": "订单已取消"
+        }
+
+    def cancel_user_order(
+        self,
+        db: Session,
+        order_id: int,
+        user_id: int
+    ) -> Dict[str, Any]:
+        order = self.get_user_order(db, order_id, user_id)
+        
+        if order.status != "pending":
+            raise BadRequestException("只能取消待付款的订单")
+        
+        product = product_repository.get(db, id=order.product_id)
+        if product:
+            product.stock += order.quantity
+        
+        order.status = "cancelled"
+        db.commit()
+        
+        return {
+            "status": order.status,
+            "message": "订单已取消"
+        }
+
+    def pay_order(
+        self,
+        db: Session,
+        order_id: int,
+        user_id: int
+    ) -> Dict[str, Any]:
+        order = self.get_user_order(db, order_id, user_id)
+        
+        if order.status != "pending":
+            raise BadRequestException("只能支付待付款的订单")
+        
+        order.status = "paid"
+        order.paid_at = datetime.utcnow()
+        db.commit()
+        
+        return {
+            "status": order.status,
+            "message": "支付成功"
+        }
+
+    def confirm_order(
+        self,
+        db: Session,
+        order_id: int,
+        user_id: int
+    ) -> Dict[str, Any]:
+        order = self.get_user_order(db, order_id, user_id)
+        
+        if order.status != "shipped":
+            raise BadRequestException("只能确认已发货的订单")
+        
+        order.status = "completed"
+        order.completed_at = datetime.utcnow()
+        db.commit()
+        
+        return {
+            "status": order.status,
+            "message": "订单已确认收货"
+        }
 
 
-user_service = UserService()
+order_service = OrderService()

@@ -11,135 +11,326 @@ from app.core import (
     get_current_user,
     get_current_active_admin
 )
-from app.services import auth_service, user_service
-from app.schemas import UserCreate, UserResponse, UserUpdate
-from app.schemas.user import Token
-
-router = APIRouter(prefix="/auth", tags=["认证"])
+from app.services import order_service
+from app.schemas.order import OrderCreate, OrderUpdate, OrderResponse
 
 
-@router.post("/register", status_code=201)
-def register(user_data: UserCreate, db: Session = Depends(get_db)):
-    user = auth_service.register(db, user_data)
-    return success_response(
-        data=UserResponse.model_validate(user),
-        message="注册成功",
-        status_code=201
-    )
+router = APIRouter(prefix="/orders", tags=["订单管理"])
 
 
-@router.post("/login")
-def login(
-    form_data: dict,
-    db: Session = Depends(get_db)
-):
-    access_token = auth_service.authenticate(db, form_data.get("username"), form_data.get("password"))
-    return success_response(
-        data=Token(access_token=access_token, token_type="bearer"),
-        message="登录成功"
-    )
-
-
-@router.get("/me")
-def get_current_user_info(
-    current_user: User = Depends(get_current_user)
-):
-    return success_response(
-        data=UserResponse.model_validate(current_user),
-        message="获取用户信息成功"
-    )
-
-
-@router.post("/change-password")
-def change_password(
-    old_password: str,
-    new_password: str,
-    current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
-):
-    user_service.change_password(db, current_user, old_password, new_password)
-    return success_response(
-        message="密码修改成功"
-    )
-
-
-router_users = APIRouter(prefix="/users", tags=["用户管理"])
-
-
-@router_users.get("")
-@router_users.get("/")
-def get_users(
+@router.get("")
+@router.get("/")
+def get_orders(
     skip: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
-    keyword: Optional[str] = Query(None),
-    is_active: Optional[bool] = Query(None),
+    order_id: Optional[int] = Query(None, ge=1),
+    order_no: Optional[str] = Query(None),
+    user_name: Optional[str] = Query(None),
+    product_name: Optional[str] = Query(None),
+    min_amount: Optional[float] = Query(None, ge=0),
+    max_amount: Optional[float] = Query(None, ge=0),
+    status: Optional[str] = Query(None),
+    start_date: Optional[date] = Query(None),
+    end_date: Optional[date] = Query(None),
     current_user: User = Depends(get_current_active_admin),
     db: Session = Depends(get_db)
 ):
-    users = user_service.get_users(
+    orders, total = order_service.get_orders(
         db,
         skip=skip,
         limit=limit,
-        keyword=keyword,
-        is_active=is_active
+        order_id=order_id,
+        order_no=order_no,
+        user_name=user_name,
+        product_name=product_name,
+        min_amount=min_amount,
+        max_amount=max_amount,
+        status=status,
+        start_date=start_date,
+        end_date=end_date
     )
-    total = user_service.count_users(db, keyword=keyword, is_active=is_active)
+    
     return pagination_response(
-        data=[UserResponse.model_validate(u) for u in users],
+        data=[OrderResponse(
+            id=o.id,
+            order_no=o.order_no,
+            user_id=o.user_id,
+            user_name=o.user.nickname if o.user else o.user.username if o.user else None,
+            user_nickname=o.user.nickname if o.user else None,
+            product_id=o.product_id,
+            product_name=o.product_name,
+            product_image=o.product_image,
+            product_price=o.product_price,
+            quantity=o.quantity,
+            total_amount=o.total_amount,
+            status=o.status,
+            receiver_name=o.receiver_name,
+            receiver_phone=o.receiver_phone,
+            receiver_address=o.receiver_address,
+            paid_at=o.paid_at,
+            shipped_at=o.shipped_at,
+            completed_at=o.completed_at,
+            created_at=o.created_at,
+            updated_at=o.updated_at
+        ) for o in orders],
         total=total,
         page=skip // limit + 1,
         page_size=limit
     )
 
 
-@router_users.get("/{user_id}")
-def get_user(
-    user_id: int,
+@router.get("/{order_id}")
+def get_order(
+    order_id: int,
     current_user: User = Depends(get_current_active_admin),
     db: Session = Depends(get_db)
 ):
-    user = user_service.get_by_id(db, user_id)
+    order = order_service.get_by_id(db, order_id)
+    
     return success_response(
-        data=UserResponse.model_validate(user),
-        message="获取用户信息成功"
+        data=OrderResponse(
+            id=order.id,
+            order_no=order.order_no,
+            user_id=order.user_id,
+            user_name=order.user.nickname if order.user else order.user.username if order.user else None,
+            user_nickname=order.user.nickname if order.user else None,
+            product_id=order.product_id,
+            product_name=order.product_name,
+            product_image=order.product_image,
+            product_price=order.product_price,
+            quantity=order.quantity,
+            total_amount=order.total_amount,
+            status=order.status,
+            receiver_name=order.receiver_name,
+            receiver_phone=order.receiver_phone,
+            receiver_address=order.receiver_address,
+            paid_at=order.paid_at,
+            shipped_at=order.shipped_at,
+            completed_at=order.completed_at,
+            created_at=order.created_at,
+            updated_at=order.updated_at
+        ),
+        message="获取订单详情成功"
     )
 
 
-@router_users.put("/{user_id}")
-def update_user(
-    user_id: int,
-    user_data: UserUpdate,
+@router.put("/{order_id}")
+def update_order(
+    order_id: int,
+    order_data: OrderUpdate,
     current_user: User = Depends(get_current_active_admin),
     db: Session = Depends(get_db)
 ):
-    user = user_service.update_user(db, user_id, user_data)
+    order = order_service.update_order(db, order_id, order_data)
+    
     return success_response(
-        data=UserResponse.model_validate(user),
-        message="更新用户成功"
+        data=OrderResponse(
+            id=order.id,
+            order_no=order.order_no,
+            user_id=order.user_id,
+            user_name=order.user.nickname if order.user else None,
+            user_nickname=order.user.nickname if order.user else None,
+            product_id=order.product_id,
+            product_name=order.product_name,
+            product_image=order.product_image,
+            product_price=order.product_price,
+            quantity=order.quantity,
+            total_amount=order.total_amount,
+            status=order.status,
+            receiver_name=order.receiver_name,
+            receiver_phone=order.receiver_phone,
+            receiver_address=order.receiver_address,
+            paid_at=order.paid_at,
+            shipped_at=order.shipped_at,
+            completed_at=order.completed_at,
+            created_at=order.created_at,
+            updated_at=order.updated_at
+        ),
+        message="更新订单成功"
     )
 
 
-@router_users.delete("/{user_id}", status_code=204)
-def delete_user(
-    user_id: int,
+@router.post("/{order_id}/ship")
+def ship_order(
+    order_id: int,
     current_user: User = Depends(get_current_active_admin),
     db: Session = Depends(get_db)
 ):
-    user_service.delete_user(db, user_id)
+    result = order_service.ship_order(db, order_id)
+    
     return success_response(
-        message="删除用户成功",
-        status_code=204
+        data=result,
+        message="订单已发货"
     )
 
 
-@router_users.post("/{user_id}/toggle-active")
-def toggle_user_active(
-    user_id: int,
+@router.post("/{order_id}/cancel")
+def cancel_order(
+    order_id: int,
     current_user: User = Depends(get_current_active_admin),
     db: Session = Depends(get_db)
 ):
-    is_active = user_service.toggle_active(db, user_id, current_user)
+    result = order_service.cancel_order(db, order_id)
+    
     return success_response(
-        data={"is_active": is_active},
-        message="成功更新用户状态"
+        data=result,
+        message="订单已取消"
+    )
+
+
+@router.post("/create", status_code=201)
+def create_user_order(
+    order_data: OrderCreate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    order = order_service.create_order(db, order_data, current_user.id)
+    
+    return success_response(
+        data=OrderResponse(
+            id=order.id,
+            order_no=order.order_no,
+            user_id=order.user_id,
+            user_name=order.user.nickname if order.user else None,
+            user_nickname=order.user.nickname if order.user else None,
+            product_id=order.product_id,
+            product_name=order.product_name,
+            product_image=order.product_image,
+            product_price=order.product_price,
+            quantity=order.quantity,
+            total_amount=order.total_amount,
+            status=order.status,
+            receiver_name=order.receiver_name,
+            receiver_phone=order.receiver_phone,
+            receiver_address=order.receiver_address,
+            paid_at=order.paid_at,
+            shipped_at=order.shipped_at,
+            completed_at=order.completed_at,
+            created_at=order.created_at,
+            updated_at=order.updated_at
+        ),
+        message="创建订单成功",
+        status_code=201
+    )
+
+
+@router.get("/my/list")
+def get_my_orders(
+    skip: int = Query(0, ge=0),
+    limit: int = Query(20, ge=1, le=100),
+    status: Optional[str] = Query(None),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    orders, total = order_service.get_user_orders(
+        db,
+        user_id=current_user.id,
+        skip=skip,
+        limit=limit,
+        status=status
+    )
+    
+    return pagination_response(
+        data=[OrderResponse(
+            id=o.id,
+            order_no=o.order_no,
+            user_id=o.user_id,
+            user_name=o.user.nickname if o.user else None,
+            user_nickname=o.user.nickname if o.user else None,
+            product_id=o.product_id,
+            product_name=o.product_name,
+            product_image=o.product_image,
+            product_price=o.product_price,
+            quantity=o.quantity,
+            total_amount=o.total_amount,
+            status=o.status,
+            receiver_name=o.receiver_name,
+            receiver_phone=o.receiver_phone,
+            receiver_address=o.receiver_address,
+            paid_at=o.paid_at,
+            shipped_at=o.shipped_at,
+            completed_at=o.completed_at,
+            created_at=o.created_at,
+            updated_at=o.updated_at
+        ) for o in orders],
+        total=total,
+        page=skip // limit + 1,
+        page_size=limit
+    )
+
+
+@router.get("/my/{order_id}")
+def get_my_order(
+    order_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    order = order_service.get_user_order(db, order_id, current_user.id)
+    
+    return success_response(
+        data=OrderResponse(
+            id=order.id,
+            order_no=order.order_no,
+            user_id=order.user_id,
+            user_name=order.user.nickname if order.user else None,
+            user_nickname=order.user.nickname if order.user else None,
+            product_id=order.product_id,
+            product_name=order.product_name,
+            product_image=order.product_image,
+            product_price=order.product_price,
+            quantity=order.quantity,
+            total_amount=order.total_amount,
+            status=order.status,
+            receiver_name=order.receiver_name,
+            receiver_phone=order.receiver_phone,
+            receiver_address=order.receiver_address,
+            paid_at=order.paid_at,
+            shipped_at=order.shipped_at,
+            completed_at=order.completed_at,
+            created_at=order.created_at,
+            updated_at=order.updated_at
+        ),
+        message="获取订单详情成功"
+    )
+
+
+@router.post("/my/{order_id}/cancel")
+def cancel_my_order(
+    order_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    result = order_service.cancel_user_order(db, order_id, current_user.id)
+    
+    return success_response(
+        data=result,
+        message="订单已取消"
+    )
+
+
+@router.post("/my/{order_id}/pay")
+def pay_my_order(
+    order_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    result = order_service.pay_order(db, order_id, current_user.id)
+    
+    return success_response(
+        data=result,
+        message="支付成功"
+    )
+
+
+@router.post("/my/{order_id}/confirm")
+def confirm_my_order(
+    order_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    result = order_service.confirm_order(db, order_id, current_user.id)
+    
+    return success_response(
+        data=result,
+        message="订单已确认收货"
     )
