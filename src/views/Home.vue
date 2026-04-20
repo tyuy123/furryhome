@@ -35,11 +35,16 @@
             <span class="heart">❤️</span>
           </div>
         </div>
-        <div class="pet-cards horizontal" v-loading="loadingPets">
-          <PetCard v-for="pet in topRightPets" :key="pet.id" :pet="pet" @view-detail="handleViewPetDetail" />
-          <div v-if="topRightPets.length === 0 && !loadingPets" class="empty-pets">
-            <span>暂无精选宠物</span>
+        <div class="pet-cards horizontal">
+          <div v-if="loadingPets" class="loading-placeholder">
+            <span>加载中...</span>
           </div>
+          <template v-else>
+            <PetCard v-for="pet in topRightPets" :key="pet.id" :pet="pet" @view-detail="handleViewPetDetail" />
+            <div v-if="topRightPets.length === 0" class="empty-pets">
+              <span>暂无精选宠物</span>
+            </div>
+          </template>
         </div>
       </section>
       
@@ -51,11 +56,16 @@
             <span class="heart">❤️</span>
           </div>
         </div>
-        <div class="pet-cards horizontal" v-loading="loadingPets">
-          <PetCard v-for="pet in bottomLeftPets" :key="pet.id" :pet="pet" @view-detail="handleViewPetDetail" />
-          <div v-if="bottomLeftPets.length === 0 && !loadingPets" class="empty-pets">
-            <span>暂无精选宠物</span>
+        <div class="pet-cards horizontal">
+          <div v-if="loadingPets" class="loading-placeholder">
+            <span>加载中...</span>
           </div>
+          <template v-else>
+            <PetCard v-for="pet in bottomLeftPets" :key="pet.id" :pet="pet" @view-detail="handleViewPetDetail" />
+            <div v-if="bottomLeftPets.length === 0" class="empty-pets">
+              <span>暂无精选宠物</span>
+            </div>
+          </template>
         </div>
       </section>
       
@@ -143,7 +153,8 @@ import { ref, reactive, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { useCartStore } from '@/stores/cart'
-import { getFeaturedPets, getFeaturedProducts, uploadImage, createPet } from '@/api/pet'
+import { getFeaturedPets, uploadImage, createPet } from '@/api/pet'
+import { getFeaturedProducts } from '@/api/product'
 import { getImageUrl, getDefaultProducts } from '@/utils'
 import PetCard from '@/components/PetCard.vue'
 import ProductCard from '@/components/ProductCard.vue'

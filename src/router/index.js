@@ -63,39 +63,34 @@ const router = createRouter({
   routes
 })
 
-router.beforeEach(async (to, _from, next) => {
+router.beforeEach(async (to, _from) => {
   const userStore = useUserStore()
   
   document.title = `${to.meta.title || '首页'} - FurryHome`
   
   if (to.meta.requiresAuth) {
     if (!userStore.isLoggedIn) {
-      next({
+      return {
         path: '/login',
         query: { redirect: to.fullPath }
-      })
-      return
+      }
     }
     
     if (!userStore.userInfo) {
       try {
         await userStore.fetchUserInfo()
       } catch {
-        next({
+        return {
           path: '/login',
           query: { redirect: to.fullPath }
-        })
-        return
+        }
       }
     }
   }
   
   if ((to.path === '/login' || to.path === '/register') && userStore.isLoggedIn) {
-    next({ path: '/' })
-    return
+    return { path: '/' }
   }
-  
-  next()
 })
 
 export default router
