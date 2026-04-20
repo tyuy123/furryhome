@@ -29,7 +29,7 @@ def get_products(
     limit: int = Query(20, ge=1, le=100),
     is_featured: Optional[int] = Query(None, ge=0, le=1),
     category_id: Optional[int] = Query(None, ge=1),
-    is_active: Optional[int] = Query(None, ge=0, le=1),
+    is_active: Optional[int] = Query(1, ge=0, le=1),
     db: Session = Depends(get_db)
 ):
     products, total = product_service.get_products_with_count(
