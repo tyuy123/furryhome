@@ -1,73 +1,150 @@
-from typing import Any, Dict, Generic, List, Optional, Type, TypeVar, Union
+from typing import Optional, List, Tuple
 from sqlalchemy.orm import Session
-from sqlalchemy import desc, or_
-from pydantic import BaseModel
-from app.database import Base
+from sqlalchemy import desc
 
-ModelType = TypeVar("ModelType", bound=Base)
-CreateSchemaType = TypeVar("CreateSchemaType", bound=BaseModel)
-UpdateSchemaType = TypeVar("UpdateSchemaType", bound=BaseModel)
+from app.models.pet import Pet, PetLike, PetComment
+from app.repositories.base import BaseRepository
 
 
-class BaseRepository(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
-    def __init__(self, model: Type[ModelType]):
-        self.model = model
+class PetRepository(BaseRepository[Pet, None, None]):
+    def __init__(self):
+        super().__init__(Pet)
 
-    def get(self, db: Session, id: Any) -> Optional[ModelType]:
-        return db.query(self.model).filter(self.model.id == id).first()
-
-    def get_multi(
+    def get_featured_pets(
         self,
         db: Session,
-        *,
+        limit: int = 8
+    ) -> List[Pet]:
+        return db.query(Pet).filter(
+            Pet.is_featured == 1
+        ).order_by(desc(Pet.created_at)).limit(limit).all()
+
+    def get_pets(
+        self,
+        db: Session,
         skip: int = 0,
-        limit: int = 100,
-        order_by: Any = None
-    ) -> List[ModelType]:
-        query = db.query(self.model)
-        if order_by is not None:
-            query = query.order_by(order_by)
-        else:
-            query = query.order_by(desc(self.model.created_at))
-        return query.offset(skip).limit(limit).all()
+        limit: int = 20,
+        is_featured: Optional[int] = None
+    ) -> Tuple[List[Pet], int]:
+        query = db.query(Pet)
+        
+        if is_featured is not None:
+            query = query.filter(Pet.is_featured == is_featured)
+        
+        total = query.count()
+        pets = query.order_by(desc(Pet.created_at)).offset(skip).limit(limit).all()
+        
+        return pets, total
 
-    def create(self, db: Session, *, obj_in: CreateSchemaType) -> ModelType:
-        obj_in_data = obj_in.model_dump()
-        db_obj = self.model(**obj_in_data)
-        db.add(db_obj)
-        db.commit()
-        db.refresh(db_obj)
-        return db_obj
+    def get_pet_by_id_with_owner(self, db: Session, pet_id: int) -> Optional[Pet]:
+        from sqlalchemy.orm import joinedload
+        return db.query(Pet).options(
+            joinedload(Pet.owner)
+        ).filter(Pet.id == pet_id).first()
 
-    def update(
+    def toggle_like(
         self,
         db: Session,
-        *,
-        db_obj: ModelType,
-        obj_in: Union[UpdateSchemaType, Dict[str, Any]]
-    ) -> ModelType:
-        if isinstance(obj_in, dict):
-            update_data = obj_in
+        pet_id: int,
+        user_id: int
+    ) -> Tuple[bool, int]:
+        pet = db.query(Pet).filter(Pet.id == pet_id).first()
+        if not pet:
+            raise ValueError("宠物不存在")
+        
+        existing_like = db.query(PetLike).filter(
+            PetLike.pet_id == pet_id,
+            PetLike.user_id == user_id
+        ).first()
+        
+        if existing_like:
+            db.delete(existing_like)
+            pet.likes_count = max(0, pet.likes_count - 1)
+            liked = False
         else:
-            update_data = obj_in.model_dump(exclude_unset=True)
-        for key, value in update_data.items():
-            if hasattr(db_obj, key) and value is not None:
-                setattr(db_obj, key, value)
-        db.add(db_obj)
+            new_like = PetLike(pet_id=pet_id, user_id=user_id)
+            db.add(new_like)
+            pet.likes_count += 1
+            liked = True
+        
         db.commit()
-        db.refresh(db_obj)
-        return db_obj
+        return liked, pet.likes_count
 
-    def remove(self, db: Session, *, id: int) -> Optional[ModelType]:
-        obj = db.query(self.model).get(id)
-        if obj:
-            db.delete(obj)
-            db.commit()
-        return obj
+    def get_comments(
+        self,
+        db: Session,
+        pet_id: int,
+        skip: int = 0,
+        limit: int = 20
+    ) -> Tuple[List[PetComment], int]:
+        from sqlalchemy.orm import joinedload
+        
+        query = db.query(PetComment).options(
+            joinedload(PetComment.user)
+        ).filter(PetComment.pet_id == pet_id)
+        
+        total = query.count()
+        comments = query.order_by(desc(PetComment.created_at)).offset(skip).limit(limit).all()
+        
+        return comments, total
 
-    def count(self, db: Session, *, filters: List = None) -> int:
-        query = db.query(self.model)
-        if filters:
-            for f in filters:
-                query = query.filter(f)
-        return query.count()
+    def create_comment(
+        self,
+        db: Session,
+        pet_id: int,
+        user_id: int,
+        content: str
+    ) -> PetComment:
+        pet = db.query(Pet).filter(Pet.id == pet_id).first()
+        if not pet:
+            raise ValueError("宠物不存在")
+        
+        new_comment = PetComment(
+            pet_id=pet_id,
+            user_id=user_id,
+            content=content
+        )
+        
+        db.add(new_comment)
+        pet.comments_count += 1
+        db.commit()
+        db.refresh(new_comment)
+        
+        return new_comment
+
+    def delete_comment(
+        self,
+        db: Session,
+        comment_id: int,
+        user_id: int,
+        is_admin: bool = False
+    ) -> bool:
+        from app.models import User
+        
+        comment = db.query(PetComment).filter(PetComment.id == comment_id).first()
+        if not comment:
+            raise ValueError("评论不存在")
+        
+        if comment.user_id != user_id and not is_admin:
+            raise ValueError("权限不足")
+        
+        pet = db.query(Pet).filter(Pet.id == comment.pet_id).first()
+        if pet:
+            pet.comments_count = max(0, pet.comments_count - 1)
+        
+        db.delete(comment)
+        db.commit()
+        return True
+
+    def toggle_featured(self, db: Session, pet_id: int) -> Tuple[int, str]:
+        pet = db.query(Pet).filter(Pet.id == pet_id).first()
+        if not pet:
+            raise ValueError("宠物不存在")
+        
+        pet.is_featured = 1 if pet.is_featured == 0 else 0
+        db.commit()
+        
+        return pet.is_featured, "成功更新精选状态"
+
+
+pet_repository = PetRepository()

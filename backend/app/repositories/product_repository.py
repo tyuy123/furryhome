@@ -1,73 +1,92 @@
-from typing import Any, Dict, Generic, List, Optional, Type, TypeVar, Union
+from typing import Optional, List, Tuple
 from sqlalchemy.orm import Session
-from sqlalchemy import desc, or_
-from pydantic import BaseModel
-from app.database import Base
+from sqlalchemy import desc
+from sqlalchemy.orm import joinedload
 
-ModelType = TypeVar("ModelType", bound=Base)
-CreateSchemaType = TypeVar("CreateSchemaType", bound=BaseModel)
-UpdateSchemaType = TypeVar("UpdateSchemaType", bound=BaseModel)
+from app.models.product import Product
+from app.models.category import Category
+from app.repositories.base import BaseRepository
 
 
-class BaseRepository(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
-    def __init__(self, model: Type[ModelType]):
-        self.model = model
+class ProductRepository(BaseRepository[Product, None, None]):
+    def __init__(self):
+        super().__init__(Product)
 
-    def get(self, db: Session, id: Any) -> Optional[ModelType]:
-        return db.query(self.model).filter(self.model.id == id).first()
-
-    def get_multi(
+    def get_products(
         self,
         db: Session,
-        *,
         skip: int = 0,
-        limit: int = 100,
-        order_by: Any = None
-    ) -> List[ModelType]:
-        query = db.query(self.model)
-        if order_by is not None:
-            query = query.order_by(order_by)
-        else:
-            query = query.order_by(desc(self.model.created_at))
-        return query.offset(skip).limit(limit).all()
+        limit: int = 20,
+        is_featured: Optional[int] = None,
+        category_id: Optional[int] = None,
+        is_active: Optional[int] = None
+    ) -> Tuple[List[Product], int]:
+        query = db.query(Product).options(joinedload(Product.category))
+        
+        if is_featured is not None:
+            query = query.filter(Product.is_featured == is_featured)
+        
+        if category_id is not None:
+            query = query.filter(Product.category_id == category_id)
+        
+        if is_active is not None:
+            query = query.filter(Product.is_active == is_active)
+        
+        total = query.count()
+        products = query.order_by(desc(Product.created_at)).offset(skip).limit(limit).all()
+        
+        return products, total
 
-    def create(self, db: Session, *, obj_in: CreateSchemaType) -> ModelType:
-        obj_in_data = obj_in.model_dump()
-        db_obj = self.model(**obj_in_data)
-        db.add(db_obj)
-        db.commit()
-        db.refresh(db_obj)
-        return db_obj
-
-    def update(
+    def get_featured_products(
         self,
         db: Session,
-        *,
-        db_obj: ModelType,
-        obj_in: Union[UpdateSchemaType, Dict[str, Any]]
-    ) -> ModelType:
-        if isinstance(obj_in, dict):
-            update_data = obj_in
-        else:
-            update_data = obj_in.model_dump(exclude_unset=True)
-        for key, value in update_data.items():
-            if hasattr(db_obj, key) and value is not None:
-                setattr(db_obj, key, value)
-        db.add(db_obj)
+        limit: int = 3
+    ) -> List[Product]:
+        return db.query(Product).options(
+            joinedload(Product.category)
+        ).filter(
+            Product.is_active == 1
+        ).order_by(
+            desc(Product.is_featured),
+            desc(Product.created_at)
+        ).limit(limit).all()
+
+    def get_product_with_category(
+        self,
+        db: Session,
+        product_id: int
+    ) -> Optional[Product]:
+        return db.query(Product).options(
+            joinedload(Product.category)
+        ).filter(Product.id == product_id).first()
+
+    def toggle_featured(
+        self,
+        db: Session,
+        product_id: int
+    ) -> Tuple[int, str]:
+        product = db.query(Product).filter(Product.id == product_id).first()
+        if not product:
+            raise ValueError("商品不存在")
+        
+        product.is_featured = 1 if product.is_featured == 0 else 0
         db.commit()
-        db.refresh(db_obj)
-        return db_obj
+        
+        return product.is_featured, "成功更新精选状态"
 
-    def remove(self, db: Session, *, id: int) -> Optional[ModelType]:
-        obj = db.query(self.model).get(id)
-        if obj:
-            db.delete(obj)
-            db.commit()
-        return obj
+    def toggle_active(
+        self,
+        db: Session,
+        product_id: int
+    ) -> Tuple[int, str]:
+        product = db.query(Product).filter(Product.id == product_id).first()
+        if not product:
+            raise ValueError("商品不存在")
+        
+        product.is_active = 1 if product.is_active == 0 else 0
+        db.commit()
+        
+        return product.is_active, "成功更新上架状态"
 
-    def count(self, db: Session, *, filters: List = None) -> int:
-        query = db.query(self.model)
-        if filters:
-            for f in filters:
-                query = query.filter(f)
-        return query.count()
+
+product_repository = ProductRepository()
