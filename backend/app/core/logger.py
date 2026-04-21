@@ -5,6 +5,8 @@ from typing import Optional
 from datetime import datetime
 from logging.handlers import RotatingFileHandler
 
+from app.core.setting_manager import is_log_info_enabled, is_log_request_enabled
+
 
 def setup_logger(
     name: str = "furryhome",
@@ -78,6 +80,9 @@ def log_request(
     user_id: Optional[int] = None,
     client_ip: Optional[str] = None
 ):
+    if not is_log_request_enabled():
+        return
+    
     request_logger = logging.getLogger("furryhome.request")
     user_info = f"user={user_id}" if user_id else "user=guest"
     request_logger.info(
@@ -112,6 +117,9 @@ def log_performance(
     duration: float,
     details: Optional[dict] = None
 ):
+    if not is_log_info_enabled():
+        return
+    
     perf_msg = f"PERFORMANCE: {operation} took {duration:.3f}s"
     if details:
         perf_msg += f" | details={details}"
@@ -119,6 +127,8 @@ def log_performance(
 
 
 def log_info(message: str):
+    if not is_log_info_enabled():
+        return
     logger.info(message)
 
 

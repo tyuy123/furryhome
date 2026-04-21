@@ -5,6 +5,7 @@ from app.services.product_service import product_service
 from app.services.order_service import order_service
 from app.services.category_service import category_service
 from app.services.stats_service import stats_service
+from app.services.system_setting_service import system_setting_service
 
 __all__ = [
     "auth_service",
@@ -13,5 +14,6 @@ __all__ = [
     "product_service",
     "order_service",
     "category_service",
-    "stats_service"
+    "stats_service",
+    "system_setting_service"
 ]
