@@ -8,6 +8,20 @@
         <h1 class="logo-text">{{ t('common.home') === 'Home' ? 'Furry Home' : '毛茸茸的家' }}</h1>
       </div>
       
+      <div class="search-section">
+        <div class="search-box">
+          <span class="search-icon" @click="handleSearch">🔍</span>
+          <input 
+            type="text" 
+            :placeholder="t('nav.searchPlaceholder')" 
+            class="search-input" 
+            v-model="searchText" 
+            @keyup.enter="handleSearch"
+            @focus="onSearchFocus"
+          />
+        </div>
+      </div>
+      
       <div class="nav-menu">
         <div 
           class="nav-item" 
@@ -67,20 +81,12 @@
           </div>
         </div>
       </div>
-      
-      <div class="search-section">
-        <div class="search-box">
-          <span class="search-icon">🔍</span>
-          <input 
-            type="text" 
-            :placeholder="t('nav.searchPlaceholder')" 
-            class="search-input" 
-            v-model="searchText" 
-            @keyup.enter="handleSearch" 
-          />
-        </div>
-      </div>
     </div>
+    
+    <SearchModal 
+      v-model:visible="showSearchModal" 
+      :keyword="searchText"
+    />
   </nav>
 </template>
 
@@ -91,6 +97,7 @@ import { useI18n } from 'vue-i18n'
 import { useUserStore } from '@/stores/user'
 import { useCartStore } from '@/stores/cart'
 import LanguageSwitcher from './LanguageSwitcher.vue'
+import SearchModal from './SearchModal.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -100,6 +107,7 @@ const cartStore = useCartStore()
 
 const searchText = ref('')
 const isDropdownOpen = ref(false)
+const showSearchModal = ref(false)
 
 const isActive = (path: string) => {
   return route.path === path
@@ -136,9 +144,15 @@ const handleLogout = () => {
   router.push('/')
 }
 
+const onSearchFocus = () => {
+  if (searchText.value.trim()) {
+    showSearchModal.value = true
+  }
+}
+
 const handleSearch = () => {
   if (searchText.value.trim()) {
-    router.push(`/products?search=${encodeURIComponent(searchText.value.trim())}`)
+    showSearchModal.value = true
   }
 }
 </script>
@@ -352,11 +366,24 @@ const handleSearch = () => {
   padding: 12px 20px;
   border-radius: 25px;
   gap: 10px;
+  transition: all 0.3s ease;
+}
+
+.search-box:focus-within {
+  background-color: #ffe4b5;
+  box-shadow: 0 0 0 3px rgba(255, 218, 185, 0.5);
 }
 
 .search-icon {
   font-size: 1.5rem;
   color: #8b7355;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.search-icon:hover {
+  color: #5c3a21;
+  transform: scale(1.1);
 }
 
 .search-input {
@@ -364,7 +391,7 @@ const handleSearch = () => {
   background: transparent;
   font-size: 1.1rem;
   color: #5c3a21;
-  width: 250px;
+  width: 200px;
   outline: none;
 }
 
@@ -387,6 +414,10 @@ const handleSearch = () => {
   .logo-section,
   .search-section {
     order: 1;
+  }
+  
+  .search-input {
+    width: 150px;
   }
 }
 
@@ -424,7 +455,11 @@ const handleSearch = () => {
   }
   
   .search-input {
-    width: 150px;
+    width: 120px;
+  }
+  
+  .search-box {
+    padding: 10px 15px;
   }
   
   .dropdown-menu {

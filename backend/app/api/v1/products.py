@@ -30,6 +30,7 @@ def get_products(
     is_featured: Optional[int] = Query(None, ge=0, le=1),
     category_id: Optional[int] = Query(None, ge=1),
     is_active: Optional[int] = Query(1, ge=0, le=1),
+    search: Optional[str] = Query(None, min_length=1),
     db: Session = Depends(get_db)
 ):
     products, total = product_service.get_products_with_count(
@@ -38,7 +39,8 @@ def get_products(
         limit=limit,
         is_featured=is_featured,
         category_id=category_id,
-        is_active=is_active
+        is_active=is_active,
+        search=search
     )
     
     return pagination_response(

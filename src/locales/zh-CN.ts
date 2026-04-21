@@ -207,6 +207,13 @@ export const zhCN: LocaleMessages = {
     uploadFailed: '上传失败',
     uploading: '上传中...'
   },
+  search: {
+    results: '搜索结果',
+    pets: '宠物',
+    products: '商品',
+    noResults: '没有找到相关结果',
+    tryOther: '请尝试其他关键词'
+  },
   home: {
     heroTitleLine1: '分享快乐瞬间，',
     heroTitleLine2: '宠爱你的毛孩子！',

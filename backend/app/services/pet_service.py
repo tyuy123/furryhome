@@ -26,13 +26,15 @@ class PetService:
         db: Session,
         skip: int = 0,
         limit: int = 20,
-        is_featured: Optional[int] = None
+        is_featured: Optional[int] = None,
+        search: Optional[str] = None
     ) -> List[Pet]:
         pets, _ = pet_repository.get_pets(
             db,
             skip=skip,
             limit=limit,
-            is_featured=is_featured
+            is_featured=is_featured,
+            search=search
         )
         return pets
 
@@ -41,13 +43,15 @@ class PetService:
         db: Session,
         skip: int = 0,
         limit: int = 20,
-        is_featured: Optional[int] = None
+        is_featured: Optional[int] = None,
+        search: Optional[str] = None
     ) -> Tuple[List[Pet], int]:
         return pet_repository.get_pets(
             db,
             skip=skip,
             limit=limit,
-            is_featured=is_featured
+            is_featured=is_featured,
+            search=search
         )
 
     def get_featured_pets(self, db: Session, limit: int = 8) -> List[Pet]:

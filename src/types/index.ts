@@ -189,3 +189,10 @@ export interface LikeResponse {
   liked: boolean
   likes_count: number
 }
+
+export interface SearchResult {
+  pets: Pet[]
+  products: Product[]
+  total_pets: number
+  total_products: number
+}

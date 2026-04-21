@@ -1,6 +1,6 @@
 from typing import Optional, List, Tuple
 from sqlalchemy.orm import Session
-from sqlalchemy import desc
+from sqlalchemy import desc, or_
 from sqlalchemy.orm import joinedload
 
 from app.models.product import Product
@@ -19,7 +19,8 @@ class ProductRepository(BaseRepository[Product, None, None]):
         limit: int = 20,
         is_featured: Optional[int] = None,
         category_id: Optional[int] = None,
-        is_active: Optional[int] = None
+        is_active: Optional[int] = None,
+        search: Optional[str] = None
     ) -> Tuple[List[Product], int]:
         query = db.query(Product).options(joinedload(Product.category))
         
@@ -31,6 +32,15 @@ class ProductRepository(BaseRepository[Product, None, None]):
         
         if is_active is not None:
             query = query.filter(Product.is_active == is_active)
+        
+        if search:
+            search_term = f"%{search}%"
+            query = query.filter(
+                or_(
+                    Product.name.ilike(search_term),
+                    Product.description.ilike(search_term)
+                )
+            )
         
         query = query.filter(Product.stock > 0)
         

@@ -27,13 +27,15 @@ def get_pets(
     skip: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
     is_featured: Optional[int] = Query(None, ge=0, le=1),
+    search: Optional[str] = Query(None, min_length=1),
     db: Session = Depends(get_db)
 ):
     pets, total = pet_service.get_pets_with_count(
         db,
         skip=skip,
         limit=limit,
-        is_featured=is_featured
+        is_featured=is_featured,
+        search=search
     )
     return pagination_response(
         data=[PetPublic.model_validate(pet) for pet in pets],

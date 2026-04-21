@@ -32,7 +32,8 @@ class ProductService:
         limit: int = 20,
         is_featured: Optional[int] = None,
         category_id: Optional[int] = None,
-        is_active: Optional[int] = None
+        is_active: Optional[int] = None,
+        search: Optional[str] = None
     ) -> List[Product]:
         products, _ = product_repository.get_products(
             db,
@@ -40,7 +41,8 @@ class ProductService:
             limit=limit,
             is_featured=is_featured,
             category_id=category_id,
-            is_active=is_active
+            is_active=is_active,
+            search=search
         )
         return products
 
@@ -51,7 +53,8 @@ class ProductService:
         limit: int = 20,
         is_featured: Optional[int] = None,
         category_id: Optional[int] = None,
-        is_active: Optional[int] = None
+        is_active: Optional[int] = None,
+        search: Optional[str] = None
     ) -> Tuple[List[Product], int]:
         return product_repository.get_products(
             db,
@@ -59,7 +62,8 @@ class ProductService:
             limit=limit,
             is_featured=is_featured,
             category_id=category_id,
-            is_active=is_active
+            is_active=is_active,
+            search=search
         )
 
     def get_featured_products(self, db: Session, limit: int = 3) -> List[Product]:

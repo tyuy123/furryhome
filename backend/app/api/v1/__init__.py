@@ -5,6 +5,7 @@ from app.api.v1.products import router as products_router, router_categories as 
 from app.api.v1.orders import router as orders_router
 from app.api.v1.stats import router as stats_router
 from app.api.v1.upload import router as upload_router
+from app.api.v1.search import router as search_router
 
 api_router = APIRouter()
 
@@ -16,5 +17,6 @@ api_router.include_router(categories_router)
 api_router.include_router(orders_router)
 api_router.include_router(stats_router)
 api_router.include_router(upload_router)
+api_router.include_router(search_router)
 
 __all__ = ["api_router"]

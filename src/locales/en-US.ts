@@ -207,6 +207,13 @@ export const enUS: LocaleMessages = {
     uploadFailed: 'Upload failed',
     uploading: 'Uploading...'
   },
+  search: {
+    results: 'Search Results',
+    pets: 'Pets',
+    products: 'Products',
+    noResults: 'No results found',
+    tryOther: 'Please try other keywords'
+  },
   home: {
     heroTitleLine1: 'Share happy moments,',
     heroTitleLine2: 'pamper your furry friends!',

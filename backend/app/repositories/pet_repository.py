@@ -1,6 +1,6 @@
 from typing import Optional, List, Tuple
 from sqlalchemy.orm import Session
-from sqlalchemy import desc
+from sqlalchemy import desc, or_
 
 from app.models.pet import Pet, PetLike, PetComment
 from app.repositories.base import BaseRepository
@@ -24,12 +24,22 @@ class PetRepository(BaseRepository[Pet, None, None]):
         db: Session,
         skip: int = 0,
         limit: int = 20,
-        is_featured: Optional[int] = None
+        is_featured: Optional[int] = None,
+        search: Optional[str] = None
     ) -> Tuple[List[Pet], int]:
         query = db.query(Pet)
         
         if is_featured is not None:
             query = query.filter(Pet.is_featured == is_featured)
+        
+        if search:
+            search_term = f"%{search}%"
+            query = query.filter(
+                or_(
+                    Pet.name.ilike(search_term),
+                    Pet.description.ilike(search_term)
+                )
+            )
         
         total = query.count()
         pets = query.order_by(desc(Pet.created_at)).offset(skip).limit(limit).all()
