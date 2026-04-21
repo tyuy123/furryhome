@@ -2,12 +2,12 @@
   <div class="pet-detail-page">
     <div v-if="loading" class="loading-state">
       <div class="loading-spinner"></div>
-      <p>加载中...</p>
+      <p>{{ t('common.loading') }}</p>
     </div>
     
     <template v-else>
       <div v-if="pet.id" class="pet-detail">
-        <button class="btn-back" @click="goBack">← 返回</button>
+        <button class="btn-back" @click="goBack">← {{ t('common.back') }}</button>
         
         <div class="pet-content">
           <div class="pet-image-section">
@@ -20,7 +20,7 @@
             <div class="pet-header">
               <h1 class="pet-name">{{ pet.name }}</h1>
               <div class="pet-owner">
-                <span class="owner-label">主人：</span>
+                <span class="owner-label">{{ t('pet.ownerLabel') }}</span>
                 <span class="owner-name">{{ pet.username }}</span>
               </div>
             </div>
@@ -37,37 +37,37 @@
             </div>
             
             <div class="pet-description" v-if="pet.description">
-              <h3 class="section-title">描述</h3>
+              <h3 class="section-title">{{ t('pet.description') }}</h3>
               <p class="description-text">{{ pet.description }}</p>
             </div>
             
             <div class="pet-actions" v-if="!userStore.isLoggedIn">
-              <p class="login-hint">登录后可以点赞和评论哦~</p>
-              <button class="btn-login" @click="goLogin">去登录</button>
+              <p class="login-hint">{{ t('pet.loginHint') }}</p>
+              <button class="btn-login" @click="goLogin">{{ t('pet.goLogin') }}</button>
             </div>
           </div>
         </div>
         
         <div class="comments-section">
-          <h3 class="section-title">评论 ({{ comments.length }})</h3>
+          <h3 class="section-title">{{ t('pet.comments') }} ({{ comments.length }})</h3>
           
           <div class="comment-input-section" v-if="userStore.isLoggedIn">
             <textarea 
               v-model="newComment" 
-              placeholder="说点什么吧..." 
+              :placeholder="t('pet.commentPlaceholder')" 
               class="comment-input"
               rows="3"
               @keyup.enter.prevent="handleAddComment"
             ></textarea>
             <div class="comment-actions">
               <button class="btn-comment" @click="handleAddComment" :disabled="!newComment.trim()">
-                发布评论
+                {{ t('pet.submitComment') }}
               </button>
             </div>
           </div>
           
           <div v-if="commentsLoading" class="comments-loading">
-            <p>加载评论中...</p>
+            <p>{{ t('pet.loadingComments') }}</p>
           </div>
           
           <div v-else class="comments-list">
@@ -81,7 +81,7 @@
               </div>
               <div class="comment-content">
                 <div class="comment-header">
-                  <span class="comment-user">{{ comment.user_name || '匿名用户' }}</span>
+                  <span class="comment-user">{{ comment.user_name || t('pet.unknownUser') }}</span>
                   <span class="comment-time">{{ formatDate(comment.created_at) }}</span>
                 </div>
                 <p class="comment-text">{{ comment.content }}</p>
@@ -89,7 +89,7 @@
             </div>
             
             <div v-if="comments.length === 0" class="no-comments">
-              <p>暂无评论，快来抢沙发吧！</p>
+              <p>{{ t('pet.noComments') }}</p>
             </div>
           </div>
         </div>
@@ -97,27 +97,29 @@
       
       <div v-else class="not-found">
         <div class="not-found-icon">😿</div>
-        <p class="not-found-text">宠物不存在</p>
-        <button class="btn-go-back" @click="goBack">返回首页</button>
+        <p class="not-found-text">{{ t('pet.petNotFound') }}</p>
+        <button class="btn-go-back" @click="goBack">{{ t('pet.backToHome') }}</button>
       </div>
     </template>
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { useUserStore } from '@/stores/user'
 import { getPetById, likePet, unlikePet, getPetComments, addComment } from '@/api/pet'
 import { getImageUrl, formatDate } from '@/utils'
 
 const route = useRoute()
 const router = useRouter()
+const { t } = useI18n()
 const userStore = useUserStore()
 
-const petId = computed(() => parseInt(route.params.id) || 0)
-const pet = ref({})
-const comments = ref([])
+const petId = computed(() => parseInt(route.params.id as string) || 0)
+const pet = ref<any>({})
+const comments = ref<any[]>([])
 const loading = ref(false)
 const commentsLoading = ref(false)
 const isLiked = ref(false)
@@ -132,7 +134,7 @@ const fetchPet = async () => {
     pet.value = {
       id: data.id,
       name: data.name,
-      username: data.owner?.nickname || data.owner?.username || '匿名用户',
+      username: data.owner?.nickname || data.owner?.username || t('pet.unknownUser'),
       image: getImageUrl(data.image_url),
       description: data.description,
       likes: data.likes_count || 0,
@@ -157,7 +159,7 @@ const fetchComments = async () => {
     const data = await getPetComments(petId.value, { limit: 20 })
     comments.value = (data || []).map(comment => ({
       ...comment,
-      user_name: comment.user?.nickname || comment.user?.username || '匿名用户'
+      user_name: comment.user?.nickname || comment.user?.username || t('pet.unknownUser')
     }))
   } catch (error) {
     console.error('Failed to fetch comments:', error)

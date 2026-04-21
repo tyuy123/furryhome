@@ -1,15 +1,15 @@
 <template>
   <div class="cart-page">
     <div class="page-header">
-      <h1 class="page-title">🛒 购物车</h1>
-      <p class="page-subtitle">共 {{ cartStore.cartCount }} 件商品</p>
+      <h1 class="page-title">{{ t('cart.pageTitle') }}</h1>
+      <p class="page-subtitle">{{ t('cart.pageSubtitle', { count: cartStore.cartCount }) }}</p>
     </div>
     
     <div v-if="cartStore.cartCount === 0" class="cart-empty">
       <div class="empty-icon">🐾</div>
-      <p class="empty-text">购物车是空的</p>
-      <p class="empty-hint">快去选购商品吧！</p>
-      <button class="btn-go-shop" @click="goProducts">去逛逛</button>
+      <p class="empty-text">{{ t('cart.empty') }}</p>
+      <p class="empty-hint">{{ t('cart.emptyHint') }}</p>
+      <button class="btn-go-shop" @click="goProducts">{{ t('cart.goShopping') }}</button>
     </div>
     
     <div v-else class="cart-content">
@@ -35,57 +35,59 @@
       
       <div class="cart-summary">
         <div class="summary-row">
-          <span class="summary-label">商品数量：</span>
-          <span class="summary-value">{{ cartStore.cartCount }} 件</span>
+          <span class="summary-label">{{ t('cart.itemCountLabel') }}</span>
+          <span class="summary-value">{{ cartStore.cartCount }} {{ t('cart.itemCountUnit') }}</span>
         </div>
         <div class="summary-row">
-          <span class="summary-label">商品金额：</span>
+          <span class="summary-label">{{ t('cart.itemAmountLabel') }}</span>
           <span class="summary-value">¥{{ formatPrice(cartStore.cartTotal) }}</span>
         </div>
         <div class="summary-row total">
-          <span class="summary-label">合计：</span>
+          <span class="summary-label">{{ t('cart.totalLabel') }}</span>
           <span class="summary-value price">¥{{ formatPrice(cartStore.cartTotal) }}</span>
         </div>
         <div class="summary-actions">
-          <button class="btn-clear" @click="handleClearCart">清空购物车</button>
-          <button class="btn-checkout" @click="handleCheckout">去结算</button>
+          <button class="btn-clear" @click="handleClearCart">{{ t('cart.clearCart') }}</button>
+          <button class="btn-checkout" @click="handleCheckout">{{ t('cart.checkout') }}</button>
         </div>
       </div>
     </div>
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { useCartStore } from '@/stores/cart'
 import { formatPrice } from '@/utils'
 
 const router = useRouter()
+const { t } = useI18n()
 const cartStore = useCartStore()
 
 const goProducts = () => {
   router.push('/products')
 }
 
-const updateQuantity = (productId, quantity) => {
+const updateQuantity = (productId: number, quantity: number) => {
   cartStore.updateQuantity(productId, quantity)
 }
 
-const removeItem = (productId) => {
-  if (confirm('确定要删除这件商品吗？')) {
+const removeItem = (productId: number) => {
+  if (confirm(t('cart.removeConfirm'))) {
     cartStore.removeFromCart(productId)
   }
 }
 
 const handleClearCart = () => {
-  if (confirm('确定要清空购物车吗？')) {
+  if (confirm(t('cart.clearConfirm'))) {
     cartStore.clearCart()
   }
 }
 
 const handleCheckout = () => {
   if (!cartStore.cartCount) {
-    alert('购物车是空的')
+    alert(t('cart.empty'))
     return
   }
   router.push('/order-confirm')

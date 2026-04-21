@@ -1,8 +1,8 @@
 <template>
   <div class="products-page">
     <div class="page-header">
-      <h1 class="page-title">🛍️ 宠物商城</h1>
-      <p class="page-subtitle">为你的毛孩子精选好物</p>
+      <h1 class="page-title">{{ t('product.shopTitle') }}</h1>
+      <p class="page-subtitle">{{ t('product.shopSubtitle') }}</p>
     </div>
     
     <div class="products-grid">
@@ -37,22 +37,24 @@
     
     <div v-if="!loading && products.length === 0" class="empty-state">
       <div class="empty-icon">📦</div>
-      <p class="empty-text">暂无商品</p>
+      <p class="empty-text">{{ t('product.noProduct') }}</p>
     </div>
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { useCartStore } from '@/stores/cart'
 import { getProducts } from '@/api/product'
 import { getImageUrl, formatPrice, getDefaultProducts } from '@/utils'
 
 const router = useRouter()
+const { t } = useI18n()
 const cartStore = useCartStore()
 
-const products = ref([])
+const products = ref<any[]>([])
 const loading = ref(false)
 
 const fetchProducts = async () => {
@@ -77,13 +79,13 @@ const fetchProducts = async () => {
   }
 }
 
-const goDetail = (productId) => {
+const goDetail = (productId: number) => {
   router.push(`/products/${productId}`)
 }
 
-const handleAddToCart = (product) => {
+const handleAddToCart = (product: any) => {
   cartStore.addToCart(product, 1)
-  alert('已添加到购物车')
+  alert(t('product.addSuccess'))
 }
 
 onMounted(() => {

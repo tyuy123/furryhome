@@ -4,22 +4,22 @@
       <div class="auth-card">
         <div class="auth-header">
           <div class="logo-small">
-            <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cute%20dog%20and%20cat%20paw%20cartoon%20icon%20circle%20logo&image_size=square" alt="Logo" class="logo-img" />
+            <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cute%20dog%20and%20cat%20paw%20cartoon%20icon%20circle%20logo&image_size=square" :alt="t('common.home')" class="logo-img" />
           </div>
-          <h1 class="auth-title">注册</h1>
-          <p class="auth-subtitle">创建你的毛茸茸的家账户</p>
+          <h1 class="auth-title">{{ t('auth.register') }}</h1>
+          <p class="auth-subtitle">{{ t('auth.registerSubtitle') }}</p>
         </div>
         
         <form @submit.prevent="handleRegister" class="auth-form">
           <div class="form-group">
             <label class="form-label">
               <span class="label-icon">👤</span>
-              用户名
+              {{ t('auth.username') }}
             </label>
             <input 
               v-model="form.username" 
               type="text" 
-              placeholder="请输入用户名（2-50字符）" 
+              :placeholder="t('auth.usernamePlaceholder')" 
               class="form-input"
               :disabled="loading"
               autocomplete="username"
@@ -29,12 +29,12 @@
           <div class="form-group">
             <label class="form-label">
               <span class="label-icon">📧</span>
-              邮箱
+              {{ t('auth.email') }}
             </label>
             <input 
               v-model="form.email" 
               type="email" 
-              placeholder="请输入邮箱地址" 
+              :placeholder="t('auth.emailPlaceholder')" 
               class="form-input"
               :disabled="loading"
               autocomplete="email"
@@ -44,12 +44,12 @@
           <div class="form-group">
             <label class="form-label">
               <span class="label-icon">🏷️</span>
-              昵称（选填）
+              {{ t('auth.nicknameOptional') }}
             </label>
             <input 
               v-model="form.nickname" 
               type="text" 
-              placeholder="请输入昵称" 
+              :placeholder="t('auth.nicknamePlaceholder')" 
               class="form-input"
               :disabled="loading"
               autocomplete="nickname"
@@ -59,13 +59,13 @@
           <div class="form-group">
             <label class="form-label">
               <span class="label-icon">🔒</span>
-              密码
+              {{ t('auth.password') }}
             </label>
             <div class="password-input-wrapper">
               <input 
                 v-model="form.password" 
                 :type="showPassword ? 'text' : 'password'" 
-                placeholder="请输入密码（至少6位）" 
+                :placeholder="t('auth.passwordPlaceholder')" 
                 class="form-input password-input"
                 :disabled="loading"
                 autocomplete="new-password"
@@ -84,13 +84,13 @@
           <div class="form-group">
             <label class="form-label">
               <span class="label-icon">🔒</span>
-              确认密码
+              {{ t('auth.confirmPassword') }}
             </label>
             <div class="password-input-wrapper">
               <input 
                 v-model="form.confirmPassword" 
                 :type="showConfirmPassword ? 'text' : 'password'" 
-                placeholder="请再次输入密码" 
+                :placeholder="t('auth.confirmPasswordPlaceholder')" 
                 class="form-input password-input"
                 :disabled="loading"
                 @keyup.enter="handleRegister"
@@ -110,7 +110,11 @@
           <div class="form-agreement">
             <label class="agreement-label">
               <input type="checkbox" v-model="form.agreed" :disabled="loading" />
-              <span>我已阅读并同意 <a href="#" class="link-text">用户协议</a> 和 <a href="#" class="link-text">隐私政策</a></span>
+              <span>
+                {{ t('auth.agreeToTerms') }} 
+                <a href="#" class="link-text">{{ t('auth.termsOfService') }}</a> {{ t('common.and') }} 
+                <a href="#" class="link-text">{{ t('auth.privacyPolicy') }}</a>
+              </span>
             </label>
           </div>
           
@@ -120,45 +124,47 @@
             :disabled="loading"
           >
             <span v-if="loading" class="loading-spinner"></span>
-            <span v-else>{{ loading ? '注册中...' : '注册' }}</span>
+            <span v-else>{{ loading ? t('auth.registering') : t('auth.register') }}</span>
           </button>
         </form>
         
         <div class="divider">
-          <span class="divider-text">或</span>
+          <span class="divider-text">{{ t('auth.or') }}</span>
         </div>
         
         <div class="social-login">
           <button class="social-btn" type="button">
             <span class="social-icon">🐶</span>
-            <span>微信注册</span>
+            <span>{{ t('auth.wechatRegister') }}</span>
           </button>
           <button class="social-btn" type="button">
             <span class="social-icon">🐱</span>
-            <span>QQ注册</span>
+            <span>{{ t('auth.qqRegister') }}</span>
           </button>
         </div>
         
         <div class="auth-footer">
-          <span>已有账户？</span>
-          <router-link to="/login" class="switch-link">立即登录</router-link>
+          <span>{{ t('auth.haveAccount') }}</span>
+          <router-link to="/login" class="switch-link">{{ t('auth.loginNow') }}</router-link>
         </div>
         
         <div class="back-home">
-          <router-link to="/" class="back-link">← 返回首页</router-link>
+          <router-link to="/" class="back-link">{{ t('auth.backToHome') }}</router-link>
         </div>
       </div>
     </div>
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { useUserStore } from '@/stores/user'
 import { validateEmail } from '@/utils'
 
 const router = useRouter()
+const { t } = useI18n()
 const userStore = useUserStore()
 
 const form = reactive({
@@ -176,32 +182,32 @@ const loading = ref(false)
 
 const handleRegister = async () => {
   if (!form.username || !form.email || !form.password || !form.confirmPassword) {
-    alert('请填写所有必填字段')
+    alert(t('auth.pleaseFillAllFields'))
     return
   }
   
   if (form.username.length < 2 || form.username.length > 50) {
-    alert('用户名长度应为2-50字符')
+    alert(t('auth.usernameLengthError'))
     return
   }
   
   if (!validateEmail(form.email)) {
-    alert('请输入有效的邮箱地址')
+    alert(t('auth.invalidEmail'))
     return
   }
   
   if (form.password.length < 6) {
-    alert('密码长度至少为6位')
+    alert(t('auth.passwordLengthError'))
     return
   }
   
   if (form.password !== form.confirmPassword) {
-    alert('两次输入的密码不一致')
+    alert(t('auth.passwordsNotMatch'))
     return
   }
   
   if (!form.agreed) {
-    alert('请先阅读并同意用户协议和隐私政策')
+    alert(t('auth.pleaseAgreeTerms'))
     return
   }
   
@@ -215,11 +221,11 @@ const handleRegister = async () => {
       nickname: form.nickname || undefined
     })
     
-    alert('注册成功！请登录')
+    alert(t('auth.registerSuccess'))
     router.push('/login')
   } catch (error) {
     console.error('Register error:', error)
-    alert('注册失败，请检查输入信息')
+    alert(t('auth.registerFailed'))
   } finally {
     loading.value = false
   }
