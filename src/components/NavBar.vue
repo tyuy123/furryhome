@@ -5,7 +5,7 @@
         <div class="logo-icon">
           <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cute%20dog%20and%20cat%20cartoon%20icon%20circle%20logo&image_size=square" alt="Logo" class="logo-img" />
         </div>
-        <h1 class="logo-text">毛茸茸的家</h1>
+        <h1 class="logo-text">{{ t('common.home') === 'Home' ? 'Furry Home' : '毛茸茸的家' }}</h1>
       </div>
       
       <div class="nav-menu">
@@ -15,14 +15,14 @@
           @click="goHome"
         >
           <div class="nav-icon home-icon">🏠</div>
-          <span class="nav-text">首页</span>
+          <span class="nav-text">{{ t('nav.home') }}</span>
         </div>
         <div 
           class="nav-item"
           @click="goProducts"
         >
           <div class="nav-icon shop-icon">🛍️</div>
-          <span class="nav-text">宠物店铺</span>
+          <span class="nav-text">{{ t('nav.shop') }}</span>
         </div>
         
         <div class="nav-item cart-item" @click="goCart">
@@ -32,13 +32,17 @@
               {{ cartStore.cartCount > 99 ? '99+' : cartStore.cartCount }}
             </span>
           </div>
-          <span class="nav-text">购物车</span>
+          <span class="nav-text">{{ t('nav.cart') }}</span>
+        </div>
+        
+        <div class="nav-item language-item">
+          <LanguageSwitcher />
         </div>
         
         <template v-if="!userStore.isLoggedIn">
           <div class="nav-item" @click="goLogin">
             <div class="nav-icon user-icon">👤</div>
-            <span class="nav-text">登录/注册</span>
+            <span class="nav-text">{{ t('nav.login') }}</span>
           </div>
         </template>
         
@@ -53,12 +57,12 @@
           <div v-if="isDropdownOpen" class="dropdown-menu">
             <div class="dropdown-item" @click="goOrders">
               <span class="dropdown-icon">📦</span>
-              <span>我的订单</span>
+              <span>{{ t('nav.orders') }}</span>
             </div>
             <div class="dropdown-divider"></div>
             <div class="dropdown-item logout-item" @click="handleLogout">
               <span class="dropdown-icon">🚪</span>
-              <span>退出登录</span>
+              <span>{{ t('nav.logout') }}</span>
             </div>
           </div>
         </div>
@@ -67,28 +71,37 @@
       <div class="search-section">
         <div class="search-box">
           <span class="search-icon">🔍</span>
-          <input type="text" placeholder="Search for friends or supplies" class="search-input" v-model="searchText" @keyup.enter="handleSearch" />
+          <input 
+            type="text" 
+            :placeholder="t('nav.searchPlaceholder')" 
+            class="search-input" 
+            v-model="searchText" 
+            @keyup.enter="handleSearch" 
+          />
         </div>
       </div>
     </div>
   </nav>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { useUserStore } from '@/stores/user'
 import { useCartStore } from '@/stores/cart'
+import LanguageSwitcher from './LanguageSwitcher.vue'
 
 const router = useRouter()
 const route = useRoute()
+const { t } = useI18n()
 const userStore = useUserStore()
 const cartStore = useCartStore()
 
 const searchText = ref('')
 const isDropdownOpen = ref(false)
 
-const isActive = (path) => {
+const isActive = (path: string) => {
   return route.path === path
 }
 
