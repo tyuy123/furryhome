@@ -14,32 +14,6 @@
           </div>
           
           <div v-else class="search-results">
-            <div v-if="pets.length > 0" class="result-section">
-              <h4 class="section-title">
-                🐾 {{ t('search.pets') }} ({{ pets.length }})
-              </h4>
-              <div class="results-grid pets-grid">
-                <div 
-                  v-for="pet in pets" 
-                  :key="pet.id" 
-                  class="result-card pet-card"
-                  @click="goToPet(pet.id)"
-                >
-                  <div class="result-image">
-                    <img :src="getImageUrl(pet.image_url)" :alt="pet.name" class="result-img" />
-                  </div>
-                  <div class="result-info">
-                    <h5 class="result-name">{{ pet.name }}</h5>
-                    <p class="result-desc" v-if="pet.description">{{ truncateText(pet.description, 50) }}</p>
-                    <div class="result-stats">
-                      <span class="stat">❤️ {{ pet.likes_count }}</span>
-                      <span class="stat">💬 {{ pet.comments_count }}</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            
             <div v-if="products.length > 0" class="result-section">
               <h4 class="section-title">
                 🛍️ {{ t('search.products') }} ({{ products.length }})
@@ -80,7 +54,7 @@
               </div>
             </div>
             
-            <div v-if="pets.length === 0 && products.length === 0" class="no-results">
+            <div v-if="products.length === 0" class="no-results">
               <div class="no-results-icon">🔍</div>
               <p class="no-results-text">{{ t('search.noResults') }}</p>
               <p class="no-results-hint">{{ t('search.tryOther') }}</p>
@@ -99,7 +73,7 @@ import { useI18n } from 'vue-i18n'
 import { useCartStore } from '@/stores/cart'
 import { search } from '@/api/search'
 import { getImageUrl, formatPrice } from '@/utils'
-import type { Pet, Product, SearchResult } from '@/types'
+import type { Product, SearchResult } from '@/types'
 
 const router = useRouter()
 const { t } = useI18n()
@@ -115,7 +89,6 @@ const emit = defineEmits<{
 }>()
 
 const loading = ref(false)
-const pets = ref<Pet[]>([])
 const products = ref<Product[]>([])
 
 const closeModal = () => {
@@ -124,7 +97,6 @@ const closeModal = () => {
 
 const performSearch = async () => {
   if (!props.keyword || !props.keyword.trim()) {
-    pets.value = []
     products.value = []
     return
   }
@@ -132,11 +104,9 @@ const performSearch = async () => {
   loading.value = true
   try {
     const result: SearchResult = await search(props.keyword.trim(), 20)
-    pets.value = result.pets || []
     products.value = result.products || []
   } catch (error) {
     console.error('Search failed:', error)
-    pets.value = []
     products.value = []
   } finally {
     loading.value = false
@@ -147,11 +117,6 @@ const truncateText = (text: string, maxLength: number): string => {
   if (!text) return ''
   if (text.length <= maxLength) return text
   return text.substring(0, maxLength) + '...'
-}
-
-const goToPet = (petId: number) => {
-  closeModal()
-  router.push(`/pets/${petId}`)
 }
 
 const goToProduct = (productId: number) => {
@@ -314,10 +279,6 @@ watch(() => props.visible, (newVal) => {
   gap: 15px;
 }
 
-.pets-grid {
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-}
-
 .products-grid {
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
 }
@@ -394,17 +355,6 @@ watch(() => props.visible, (newVal) => {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-}
-
-.result-stats {
-  display: flex;
-  gap: 15px;
-  margin-top: auto;
-}
-
-.stat {
-  font-size: 0.85rem;
-  color: #8b7355;
 }
 
 .product-footer {

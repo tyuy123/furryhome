@@ -13,11 +13,11 @@
           <span class="search-icon" @click="handleSearch">🔍</span>
           <input 
             type="text" 
-            :placeholder="t('nav.searchPlaceholder')" 
+            :placeholder="searchLoading ? t('common.loading') : t('nav.searchPlaceholder')" 
             class="search-input" 
             v-model="searchText" 
             @keyup.enter="handleSearch"
-            @focus="onSearchFocus"
+            :disabled="searchLoading"
           />
         </div>
       </div>
@@ -98,6 +98,8 @@ import { useUserStore } from '@/stores/user'
 import { useCartStore } from '@/stores/cart'
 import LanguageSwitcher from './LanguageSwitcher.vue'
 import SearchModal from './SearchModal.vue'
+import { search } from '@/api/search'
+import type { SearchResult } from '@/types'
 
 const router = useRouter()
 const route = useRoute()
@@ -108,6 +110,7 @@ const cartStore = useCartStore()
 const searchText = ref('')
 const isDropdownOpen = ref(false)
 const showSearchModal = ref(false)
+const searchLoading = ref(false)
 
 const isActive = (path: string) => {
   return route.path === path
@@ -144,15 +147,28 @@ const handleLogout = () => {
   router.push('/')
 }
 
-const onSearchFocus = () => {
-  if (searchText.value.trim()) {
+const handleSearch = async () => {
+  const query = searchText.value.trim()
+  if (!query) return
+  
+  searchLoading.value = true
+  try {
+    const result: SearchResult = await search(query, 20)
+    const pets = result.pets || []
+    const products = result.products || []
+    
+    if (pets.length > 0) {
+      router.push(`/pets/${pets[0].id}`)
+    } else if (products.length > 0) {
+      showSearchModal.value = true
+    } else {
+      showSearchModal.value = true
+    }
+  } catch (error) {
+    console.error('Search failed:', error)
     showSearchModal.value = true
-  }
-}
-
-const handleSearch = () => {
-  if (searchText.value.trim()) {
-    showSearchModal.value = true
+  } finally {
+    searchLoading.value = false
   }
 }
 </script>
