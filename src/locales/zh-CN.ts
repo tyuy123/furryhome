@@ -72,7 +72,8 @@ export const zhCN: LocaleMessages = {
     uploadSuccess: '上传成功',
     uploadFailed: '上传失败',
     noPet: '暂无宠物',
-    petNotFound: '宠物不存在'
+    petNotFound: '宠物不存在',
+    unknownUser: '匿名用户'
   },
   product: {
     title: '商品',
@@ -155,5 +156,26 @@ export const zhCN: LocaleMessages = {
     uploadSuccess: '上传成功',
     uploadFailed: '上传失败',
     uploading: '上传中...'
+  },
+  home: {
+    heroTitleLine1: '分享快乐瞬间，',
+    heroTitleLine2: '宠爱你的毛孩子！',
+    heroSubtitle: '欢迎来到"毛茸茸的家"——你的宠物社交与购物乐园。',
+    startSharing: '开始分享',
+    uploadPetPhoto: '上传宠物照片',
+    exploreShop: '探索商城',
+    featuredPetsSection: '本周精选宠物瞬间',
+    noFeaturedPets: '暂无精选宠物',
+    featuredProductsSection: '毛孩子精品推荐',
+    viewMore: '查看更多',
+    uploadPetTitle: '上传宠物照片',
+    petPhoto: '宠物照片',
+    petName: '宠物名称',
+    description: '描述',
+    clickToUpload: '点击上传图片',
+    shareStory: '分享一下这张照片的故事吧...',
+    pleaseSelectImage: '请选择图片文件',
+    uploadSuccessMessage: '上传成功！等待管理员审核后将会展示在精选列表中。',
+    pleaseLogin: '请先登录'
   }
 }

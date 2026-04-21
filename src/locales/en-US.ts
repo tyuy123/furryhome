@@ -72,7 +72,8 @@ export const enUS: LocaleMessages = {
     uploadSuccess: 'Upload successful',
     uploadFailed: 'Upload failed',
     noPet: 'No pets yet',
-    petNotFound: 'Pet not found'
+    petNotFound: 'Pet not found',
+    unknownUser: 'Anonymous'
   },
   product: {
     title: 'Products',
@@ -155,5 +156,26 @@ export const enUS: LocaleMessages = {
     uploadSuccess: 'Upload successful',
     uploadFailed: 'Upload failed',
     uploading: 'Uploading...'
+  },
+  home: {
+    heroTitleLine1: 'Share happy moments,',
+    heroTitleLine2: 'pamper your furry friends!',
+    heroSubtitle: 'Welcome to "Furry Home" — your pet social and shopping paradise.',
+    startSharing: 'Start Sharing',
+    uploadPetPhoto: 'Upload Pet Photo',
+    exploreShop: 'Explore Shop',
+    featuredPetsSection: 'Featured Pet Moments This Week',
+    noFeaturedPets: 'No featured pets yet',
+    featuredProductsSection: 'Featured Products for Furry Friends',
+    viewMore: 'View More',
+    uploadPetTitle: 'Upload Pet Photo',
+    petPhoto: 'Pet Photo',
+    petName: 'Pet Name',
+    description: 'Description',
+    clickToUpload: 'Click to upload image',
+    shareStory: 'Share the story behind this photo...',
+    pleaseSelectImage: 'Please select an image file',
+    uploadSuccessMessage: 'Upload successful! It will be displayed in the featured list after admin review.',
+    pleaseLogin: 'Please login first'
   }
 }

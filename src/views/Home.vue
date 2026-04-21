@@ -5,31 +5,31 @@
         <div class="hero-bg">
           <img 
             src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=happy%20golden%20retriever%20dog%20and%20cute%20tabby%20cat%20sitting%20together%20in%20cozy%20living%20room%20with%20sunlight%20warm%20atmosphere&image_size=landscape_16_9" 
-            alt="背景" 
+            :alt="t('common.home')" 
             class="hero-bg-img" 
           />
         </div>
         <div class="hero-content">
           <h2 class="hero-title">
-            分享快乐瞬间，<br />
-            宠爱你的毛孩子！
+            {{ t('home.heroTitleLine1') }}<br />
+            {{ t('home.heroTitleLine2') }}
           </h2>
           <p class="hero-subtitle">
-            欢迎来到"毛茸茸的家"——你的宠物社交与购物乐园。
+            {{ t('home.heroSubtitle') }}
           </p>
           <div class="hero-buttons">
-            <button class="btn btn-primary" @click="goLogin" v-if="!userStore.isLoggedIn">开始分享</button>
+            <button class="btn btn-primary" @click="goLogin" v-if="!userStore.isLoggedIn">{{ t('home.startSharing') }}</button>
             <button class="btn btn-primary" @click="showUploadModal = true" v-else>
-              <span>📸</span> 上传宠物照片
+              <span>📸</span> {{ t('home.uploadPetPhoto') }}
             </button>
-            <button class="btn btn-secondary" @click="goProducts">探索商城</button>
+            <button class="btn btn-secondary" @click="goProducts">{{ t('home.exploreShop') }}</button>
           </div>
         </div>
       </section>
       
       <section class="pets-section top-right">
         <div class="section-header">
-          <h2 class="section-title">本周精选宠物瞬间</h2>
+          <h2 class="section-title">{{ t('home.featuredPetsSection') }}</h2>
           <div class="decoration">
             <span class="arrow">↶</span>
             <span class="heart">❤️</span>
@@ -37,12 +37,12 @@
         </div>
         <div class="pet-cards horizontal">
           <div v-if="loadingPets" class="loading-placeholder">
-            <span>加载中...</span>
+            <span>{{ t('common.loading') }}</span>
           </div>
           <template v-else>
             <PetCard v-for="pet in topRightPets" :key="pet.id" :pet="pet" @view-detail="handleViewPetDetail" />
             <div v-if="topRightPets.length === 0" class="empty-pets">
-              <span>暂无精选宠物</span>
+              <span>{{ t('home.noFeaturedPets') }}</span>
             </div>
           </template>
         </div>
@@ -50,7 +50,7 @@
       
       <section class="pets-section bottom-left">
         <div class="section-header">
-          <h2 class="section-title">本周精选宠物瞬间</h2>
+          <h2 class="section-title">{{ t('home.featuredPetsSection') }}</h2>
           <div class="decoration">
             <span class="heart">❤️</span>
             <span class="heart">❤️</span>
@@ -58,12 +58,12 @@
         </div>
         <div class="pet-cards horizontal">
           <div v-if="loadingPets" class="loading-placeholder">
-            <span>加载中...</span>
+            <span>{{ t('common.loading') }}</span>
           </div>
           <template v-else>
             <PetCard v-for="pet in bottomLeftPets" :key="pet.id" :pet="pet" @view-detail="handleViewPetDetail" />
             <div v-if="bottomLeftPets.length === 0" class="empty-pets">
-              <span>暂无精选宠物</span>
+              <span>{{ t('home.noFeaturedPets') }}</span>
             </div>
           </template>
         </div>
@@ -71,11 +71,11 @@
       
       <section class="products-section">
         <div class="section-header">
-          <h2 class="section-title">毛孩子精品推荐</h2>
+          <h2 class="section-title">{{ t('home.featuredProductsSection') }}</h2>
           <div class="decoration">
             <span class="heart">❤️</span>
           </div>
-          <button class="btn-view-more" @click="goProducts">查看更多 →</button>
+          <button class="btn-view-more" @click="goProducts">{{ t('home.viewMore') }} →</button>
         </div>
         <div class="product-cards">
           <ProductCard 
@@ -91,10 +91,10 @@
     
     <div v-if="showUploadModal" class="auth-modal">
       <div class="upload-modal">
-        <h2 class="upload-title">上传宠物照片</h2>
+        <h2 class="upload-title">{{ t('home.uploadPetTitle') }}</h2>
         <div class="upload-form">
           <div class="upload-field">
-            <label class="upload-label">宠物照片</label>
+            <label class="upload-label">{{ t('home.petPhoto') }}</label>
             <div class="upload-area" @click="triggerFileInput">
               <input 
                 type="file" 
@@ -105,41 +105,41 @@
               />
               <div v-if="!previewImage" class="upload-placeholder">
                 <span class="upload-icon">📷</span>
-                <span class="upload-text">点击上传图片</span>
+                <span class="upload-text">{{ t('home.clickToUpload') }}</span>
               </div>
               <img v-else :src="previewImage" class="preview-img" />
             </div>
           </div>
           
           <div class="upload-field">
-            <label class="upload-label">宠物名称 <span style="color: #f5576c;">*</span></label>
+            <label class="upload-label">{{ t('home.petName') }} <span style="color: #f5576c;">*</span></label>
             <input 
               type="text" 
               v-model="uploadForm.name"
               class="upload-input"
-              placeholder="请输入宠物名称"
+              :placeholder="t('pet.petNamePlaceholder')"
             />
           </div>
           
           <div class="upload-field">
-            <label class="upload-label">描述</label>
+            <label class="upload-label">{{ t('home.description') }}</label>
             <textarea 
               v-model="uploadForm.description"
               class="upload-textarea"
-              placeholder="分享一下这张照片的故事吧..."
+              :placeholder="t('home.shareStory')"
               rows="3"
             />
           </div>
         </div>
         <div class="upload-footer">
-          <button class="btn btn-cancel" @click="showUploadModal = false">取消</button>
+          <button class="btn btn-cancel" @click="showUploadModal = false">{{ t('common.cancel') }}</button>
           <button 
             class="btn btn-primary" 
             :disabled="!canSubmit || uploading"
             @click="handleSubmitPet"
           >
-            <span v-if="uploading">上传中...</span>
-            <span v-else>提交</span>
+            <span v-if="uploading">{{ t('upload.uploading') }}</span>
+            <span v-else>{{ t('common.submit') }}</span>
           </button>
         </div>
       </div>
@@ -148,9 +148,10 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, reactive, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { useUserStore } from '@/stores/user'
 import { useCartStore } from '@/stores/cart'
 import { getFeaturedPets, uploadImage, createPet } from '@/api/pet'
@@ -160,6 +161,7 @@ import PetCard from '@/components/PetCard.vue'
 import ProductCard from '@/components/ProductCard.vue'
 
 const router = useRouter()
+const { t } = useI18n()
 const userStore = useUserStore()
 const cartStore = useCartStore()
 
@@ -224,7 +226,7 @@ const fetchFeaturedPets = async () => {
       allFeaturedPets.value = data.map(pet => ({
         id: pet.id,
         name: pet.name,
-        username: pet.owner?.nickname || pet.owner?.username || '匿名用户',
+        username: pet.owner?.nickname || pet.owner?.username || t('pet.unknownUser'),
         likes: pet.likes_count || 0,
         comments: pet.comments_count || 0,
         image: getImageUrl(pet.image_url),
@@ -245,17 +247,18 @@ const triggerFileInput = () => {
   fileInputRef.value?.click()
 }
 
-const handleFileChange = (event) => {
-  const file = event.target.files[0]
+const handleFileChange = (event: Event) => {
+  const target = event.target as HTMLInputElement
+  const file = target.files?.[0]
   if (file) {
     if (!file.type.startsWith('image/')) {
-      alert('请选择图片文件')
+      alert(t('home.pleaseSelectImage'))
       return
     }
     
     const reader = new FileReader()
     reader.onload = (e) => {
-      previewImage.value = e.target.result
+      previewImage.value = e.target?.result as string
     }
     reader.readAsDataURL(file)
   }
@@ -268,17 +271,17 @@ const handleSubmitPet = async () => {
   
   try {
     if (!userStore.isLoggedIn) {
-      alert('请先登录')
+      alert(t('home.pleaseLogin'))
       showUploadModal.value = false
       router.push('/login')
       return
     }
     
-    const fileInput = fileInputRef.value
+    const fileInput = fileInputRef.value as HTMLInputElement | null
     const file = fileInput?.files?.[0]
     
     if (!file) {
-      alert('请选择图片文件')
+      alert(t('home.pleaseSelectImage'))
       return
     }
     
@@ -291,37 +294,38 @@ const handleSubmitPet = async () => {
       description: uploadForm.description
     })
     
-    alert('上传成功！等待管理员审核后将会展示在精选列表中。')
+    alert(t('home.uploadSuccessMessage'))
     showUploadModal.value = false
     
     uploadForm.name = ''
     uploadForm.description = ''
     previewImage.value = ''
     if (fileInputRef.value) {
-      fileInputRef.value.value = ''
+      (fileInputRef.value as HTMLInputElement).value = ''
     }
     
     fetchFeaturedPets()
     
   } catch (error) {
     console.error('上传失败:', error)
-    alert(error.message || '上传失败，请重试')
+    const err = error as Error
+    alert(err.message || t('upload.uploadFailed'))
   } finally {
     uploading.value = false
   }
 }
 
-const handleBuyProduct = (product) => {
+const handleBuyProduct = (product: { id: number; name: string; price: number; image: string }) => {
   cartStore.addToCart(product, 1)
   router.push('/cart')
 }
 
-const handleAddToCart = (product) => {
+const handleAddToCart = (product: { id: number; name: string; price: number; image: string }) => {
   cartStore.addToCart(product, 1)
-  alert('已添加到购物车')
+  alert(t('product.addSuccess'))
 }
 
-const handleViewPetDetail = (pet) => {
+const handleViewPetDetail = (pet: { id: number }) => {
   router.push(`/pets/${pet.id}`)
 }
 
