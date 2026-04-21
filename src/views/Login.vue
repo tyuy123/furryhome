@@ -4,22 +4,22 @@
       <div class="auth-card">
         <div class="auth-header">
           <div class="logo-small">
-            <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cute%20dog%20and%20cat%20paw%20cartoon%20icon%20circle%20logo&image_size=square" alt="Logo" class="logo-img" />
+            <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cute%20dog%20and%20cat%20paw%20cartoon%20icon%20circle%20logo&image_size=square" :alt="t('common.home')" class="logo-img" />
           </div>
-          <h1 class="auth-title">登录</h1>
-          <p class="auth-subtitle">登录你的毛茸茸的家账户</p>
+          <h1 class="auth-title">{{ t('auth.login') }}</h1>
+          <p class="auth-subtitle">{{ t('auth.loginSubtitle') }}</p>
         </div>
         
         <form @submit.prevent="handleLogin" class="auth-form">
           <div class="form-group">
             <label class="form-label">
               <span class="label-icon">👤</span>
-              用户名
+              {{ t('auth.username') }}
             </label>
             <input 
               v-model="form.username" 
               type="text" 
-              placeholder="请输入用户名" 
+              :placeholder="t('auth.usernameRequired')" 
               class="form-input"
               :disabled="loading"
               autocomplete="username"
@@ -29,13 +29,13 @@
           <div class="form-group">
             <label class="form-label">
               <span class="label-icon">🔒</span>
-              密码
+              {{ t('auth.password') }}
             </label>
             <div class="password-input-wrapper">
               <input 
                 v-model="form.password" 
                 :type="showPassword ? 'text' : 'password'" 
-                placeholder="请输入密码" 
+                :placeholder="t('auth.passwordRequired')" 
                 class="form-input password-input"
                 :disabled="loading"
                 @keyup.enter="handleLogin"
@@ -55,9 +55,9 @@
           <div class="form-options">
             <label class="remember-me">
               <input type="checkbox" v-model="form.remember" />
-              <span>记住我</span>
+              <span>{{ t('auth.rememberMe') }}</span>
             </label>
-            <router-link to="/forgot-password" class="forgot-password">忘记密码？</router-link>
+            <router-link to="/forgot-password" class="forgot-password">{{ t('auth.forgotPassword') }}</router-link>
           </div>
           
           <button 
@@ -66,45 +66,47 @@
             :disabled="loading"
           >
             <span v-if="loading" class="loading-spinner"></span>
-            <span v-else>{{ loading ? '登录中...' : '登录' }}</span>
+            <span v-else>{{ loading ? t('auth.loggingIn') : t('auth.login') }}</span>
           </button>
         </form>
         
         <div class="divider">
-          <span class="divider-text">或</span>
+          <span class="divider-text">{{ t('auth.or') }}</span>
         </div>
         
         <div class="social-login">
           <button class="social-btn" type="button">
             <span class="social-icon">🐶</span>
-            <span>微信登录</span>
+            <span>{{ t('auth.wechatLogin') }}</span>
           </button>
           <button class="social-btn" type="button">
             <span class="social-icon">🐱</span>
-            <span>QQ登录</span>
+            <span>{{ t('auth.qqLogin') }}</span>
           </button>
         </div>
         
         <div class="auth-footer">
-          <span>还没有账户？</span>
-          <router-link to="/register" class="switch-link">立即注册</router-link>
+          <span>{{ t('auth.noAccount') }}</span>
+          <router-link to="/register" class="switch-link">{{ t('auth.registerNow') }}</router-link>
         </div>
         
         <div class="back-home">
-          <router-link to="/" class="back-link">← 返回首页</router-link>
+          <router-link to="/" class="back-link">{{ t('auth.backToHome') }}</router-link>
         </div>
       </div>
     </div>
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, reactive } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { useUserStore } from '@/stores/user'
 
 const router = useRouter()
 const route = useRoute()
+const { t } = useI18n()
 const userStore = useUserStore()
 
 const form = reactive({
@@ -118,7 +120,7 @@ const loading = ref(false)
 
 const handleLogin = async () => {
   if (!form.username || !form.password) {
-    alert('请输入用户名和密码')
+    alert(t('auth.pleaseEnterUsernamePassword'))
     return
   }
   
@@ -131,10 +133,10 @@ const handleLogin = async () => {
     })
     
     const redirect = route.query.redirect || '/'
-    router.push(redirect)
+    router.push(redirect as string)
   } catch (error) {
     console.error('Login error:', error)
-    alert('登录失败，请检查用户名和密码')
+    alert(t('auth.loginFailed'))
   } finally {
     loading.value = false
   }
