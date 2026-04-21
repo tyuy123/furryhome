@@ -24,7 +24,7 @@ def search(
     db: Session = Depends(get_db)
 ):
     pets = pet_service.get_pets(db, skip=0, limit=limit, search=q)
-    products = product_service.get_products(db, skip=0, limit=limit, search=q)
+    products = product_service.get_products(db, skip=0, limit=limit, search=q, is_active=1)
     
     result: Dict[str, Any] = {
         "pets": [PetPublic.model_validate(pet) for pet in pets],
