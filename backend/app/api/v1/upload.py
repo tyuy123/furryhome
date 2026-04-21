@@ -6,13 +6,13 @@ from fastapi import APIRouter, Depends, File, UploadFile, HTTPException, status,
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
+from app.database import get_db
+from app.models import User
 from app.core import (
     success_response,
     get_current_user,
-    get_db,
     limiter
 )
-from app.models import User
 
 router = APIRouter(prefix="/upload", tags=["上传"])
 
