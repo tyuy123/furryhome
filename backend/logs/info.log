@@ -485,3 +485,21 @@
 2026-04-21 10:34:02 | INFO | furryhome | FurryHome Pet Community v1.0.0 启动成功
 2026-04-21 10:34:02 | INFO | furryhome | API 文档: http://localhost:8000/docs
 2026-04-21 10:34:03 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/9 | status=200 | duration=0.046s | user=guest
+2026-04-21 10:45:32 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/9 | status=200 | duration=0.010s | user=guest
+2026-04-21 10:45:35 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/orders/create | status=400 | duration=0.030s | user=guest
+2026-04-21 10:45:38 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products | status=200 | duration=0.033s | user=guest
+2026-04-21 10:45:41 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/2 | status=200 | duration=0.014s | user=guest
+2026-04-21 10:45:44 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/orders/create | status=201 | duration=0.056s | user=guest
+2026-04-21 10:45:46 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=200 | duration=0.021s | user=guest
+2026-04-21 10:45:46 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/orders/my/list | status=200 | duration=0.087s | user=guest
+2026-04-21 10:46:49 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products | status=200 | duration=0.018s | user=guest
+2026-04-21 10:46:50 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/featured | status=200 | duration=0.025s | user=guest
+2026-04-21 10:46:50 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets/featured | status=200 | duration=0.029s | user=guest
+2026-04-21 10:47:01 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/upload/image | status=404 | duration=0.003s | user=guest
+2026-04-21 10:47:35 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/upload/image | status=404 | duration=0.001s | user=guest
+2026-04-21 10:50:19 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/upload/image | status=404 | duration=0.002s | user=guest
+2026-04-21 10:51:04 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/upload/image | status=404 | duration=0.002s | user=guest
+2026-04-21 10:56:13 | INFO | furryhome | FurryHome Pet Community 关闭
+2026-04-21 10:56:16 | INFO | furryhome | FurryHome Pet Community v1.0.0 启动成功
+2026-04-21 10:56:16 | INFO | furryhome | API 文档: http://localhost:8000/docs
+2026-04-21 10:56:27 | INFO | furryhome | FurryHome Pet Community 关闭
