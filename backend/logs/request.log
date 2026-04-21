@@ -430,3 +430,5 @@
 2026-04-21 09:27:21 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets/featured | status=200 | duration=0.016s | user=guest
 2026-04-21 09:30:15 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/featured | status=200 | duration=0.024s | user=guest
 2026-04-21 09:30:15 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets/featured | status=200 | duration=0.025s | user=guest
+2026-04-21 10:17:43 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/featured | status=200 | duration=0.016s | user=guest
+2026-04-21 10:17:43 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets/featured | status=200 | duration=0.017s | user=guest
