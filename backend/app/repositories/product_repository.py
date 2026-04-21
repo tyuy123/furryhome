@@ -32,6 +32,8 @@ class ProductRepository(BaseRepository[Product, None, None]):
         if is_active is not None:
             query = query.filter(Product.is_active == is_active)
         
+        query = query.filter(Product.stock > 0)
+        
         total = query.count()
         products = query.order_by(desc(Product.created_at)).offset(skip).limit(limit).all()
         
@@ -45,7 +47,8 @@ class ProductRepository(BaseRepository[Product, None, None]):
         return db.query(Product).options(
             joinedload(Product.category)
         ).filter(
-            Product.is_active == 1
+            Product.is_active == 1,
+            Product.stock > 0
         ).order_by(
             desc(Product.is_featured),
             desc(Product.created_at)

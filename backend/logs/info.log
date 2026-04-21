@@ -451,3 +451,37 @@
 2026-04-21 09:30:15 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets/featured | status=200 | duration=0.025s | user=guest
 2026-04-21 10:17:43 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/featured | status=200 | duration=0.016s | user=guest
 2026-04-21 10:17:43 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets/featured | status=200 | duration=0.017s | user=guest
+2026-04-21 10:26:24 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/featured | status=200 | duration=0.020s | user=guest
+2026-04-21 10:26:24 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets/featured | status=200 | duration=0.041s | user=guest
+2026-04-21 10:26:41 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets/11 | status=200 | duration=0.019s | user=guest
+2026-04-21 10:26:41 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets/11/comments | status=200 | duration=0.020s | user=guest
+2026-04-21 10:26:43 | INFO | furryhome.request | 127.0.0.1 | DELETE /api/v1/pets/11/like | status=200 | duration=0.044s | user=guest
+2026-04-21 10:26:44 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/pets/11/like | status=200 | duration=0.033s | user=guest
+2026-04-21 10:26:49 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/pets/11/comments | status=201 | duration=0.040s | user=guest
+2026-04-21 10:26:49 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets/11/comments | status=200 | duration=0.014s | user=guest
+2026-04-21 10:26:56 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products | status=200 | duration=0.028s | user=guest
+2026-04-21 10:26:58 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/9 | status=200 | duration=0.011s | user=guest
+2026-04-21 10:27:01 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/orders/create | status=400 | duration=0.019s | user=guest
+2026-04-21 10:27:11 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/orders/create | status=400 | duration=0.015s | user=guest
+2026-04-21 10:27:16 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/9 | status=200 | duration=0.013s | user=guest
+2026-04-21 10:27:18 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products | status=200 | duration=0.013s | user=guest
+2026-04-21 10:27:19 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/9 | status=200 | duration=0.012s | user=guest
+2026-04-21 10:28:00 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/orders/create | status=400 | duration=0.017s | user=guest
+2026-04-21 10:28:07 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products | status=200 | duration=0.019s | user=guest
+2026-04-21 10:28:11 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/8 | status=200 | duration=0.012s | user=guest
+2026-04-21 10:28:13 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/orders/create | status=201 | duration=0.045s | user=guest
+2026-04-21 10:28:14 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=200 | duration=0.012s | user=guest
+2026-04-21 10:28:14 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/orders/my/list | status=200 | duration=0.032s | user=guest
+2026-04-21 10:28:20 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products | status=200 | duration=0.019s | user=guest
+2026-04-21 10:28:22 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/9 | status=200 | duration=0.012s | user=guest
+2026-04-21 10:28:25 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/orders/create | status=400 | duration=0.016s | user=guest
+2026-04-21 10:29:49 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/orders/create | status=400 | duration=0.018s | user=guest
+2026-04-21 10:30:20 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/orders/create | status=400 | duration=0.017s | user=guest
+2026-04-21 10:33:49 | INFO | furryhome | FurryHome Pet Community 关闭
+2026-04-21 10:33:52 | INFO | furryhome | FurryHome Pet Community v1.0.0 启动成功
+2026-04-21 10:33:52 | INFO | furryhome | API 文档: http://localhost:8000/docs
+2026-04-21 10:33:52 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/9 | status=200 | duration=0.044s | user=guest
+2026-04-21 10:34:00 | INFO | furryhome | FurryHome Pet Community 关闭
+2026-04-21 10:34:02 | INFO | furryhome | FurryHome Pet Community v1.0.0 启动成功
+2026-04-21 10:34:02 | INFO | furryhome | API 文档: http://localhost:8000/docs
+2026-04-21 10:34:03 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/9 | status=200 | duration=0.046s | user=guest
