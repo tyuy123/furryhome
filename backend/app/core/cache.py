@@ -1,7 +1,6 @@
 import json
-from typing import Optional, Any, List
-from datetime import timedelta
-from contextlib import contextmanager
+from typing import Optional, Any
+import threading
 
 import redis
 from redis import Redis, ConnectionPool
@@ -20,68 +19,79 @@ CACHE_KEY_PETS_LIST = CACHE_KEY_PREFIX + "pets:list"
 
 
 class CacheManager:
-    _instance: Optional['CacheManager'] = None
+    _instance = None
+    _lock = threading.Lock()
     _pool: Optional[ConnectionPool] = None
     _client: Optional[Redis] = None
     _enabled: bool = True
+    _initialized: bool = False
 
-    def __new__(cls) -> 'CacheManager':
+    def __new__(cls):
         if cls._instance is None:
-            cls._instance = super().__new__(cls)
-            cls._instance._init_pool()
+            with cls._lock:
+                if cls._instance is None:
+                    cls._instance = super().__new__(cls)
         return cls._instance
 
-    def _init_pool(self) -> None:
-        self._enabled = settings.REDIS_ENABLED
-        
-        if not self._enabled:
-            log_warning("Redis cache is disabled")
+    def _ensure_initialized(self) -> None:
+        if self._initialized:
             return
         
-        try:
-            redis_kwargs = {
-                "host": settings.REDIS_HOST,
-                "port": settings.REDIS_PORT,
-                "db": settings.REDIS_DB,
-                "decode_responses": True,
-                "socket_timeout": 5,
-                "socket_connect_timeout": 5,
-            }
+        with self._lock:
+            if self._initialized:
+                return
             
-            if settings.REDIS_PASSWORD:
-                redis_kwargs["password"] = settings.REDIS_PASSWORD
+            self._enabled = settings.REDIS_ENABLED
             
-            self._pool = ConnectionPool(**redis_kwargs)
-            self._client = Redis(connection_pool=self._pool)
+            if not self._enabled:
+                log_warning("Redis cache is disabled")
+                self._initialized = True
+                return
             
-            self._client.ping()
-            log_info(f"Redis cache connected: {settings.REDIS_HOST}:{settings.REDIS_PORT}, db={settings.REDIS_DB}")
-        except Exception as e:
-            log_warning(f"Redis connection failed, cache disabled: {e}")
-            self._enabled = False
-            self._client = None
-
-    @property
-    def client(self) -> Optional[Redis]:
-        return self._client
+            try:
+                redis_kwargs = {
+                    "host": settings.REDIS_HOST,
+                    "port": settings.REDIS_PORT,
+                    "db": settings.REDIS_DB,
+                    "decode_responses": False,
+                    "socket_timeout": 3,
+                    "socket_connect_timeout": 3,
+                    "socket_keepalive": True,
+                }
+                
+                if settings.REDIS_PASSWORD:
+                    redis_kwargs["password"] = settings.REDIS_PASSWORD
+                
+                self._pool = ConnectionPool(**redis_kwargs)
+                self._client = Redis(connection_pool=self._pool)
+                
+                self._client.ping()
+                log_info(f"Redis cache connected: {settings.REDIS_HOST}:{settings.REDIS_PORT}, db={settings.REDIS_DB}")
+                self._initialized = True
+            except Exception as e:
+                log_warning(f"Redis connection failed, cache disabled: {e}")
+                self._enabled = False
+                self._client = None
+                self._initialized = True
 
     @property
     def is_enabled(self) -> bool:
+        self._ensure_initialized()
         return self._enabled and self._client is not None
 
-    def _serialize(self, data: Any) -> str:
+    def _serialize(self, data: Any) -> bytes:
         if isinstance(data, (list, dict)):
-            return json.dumps(data, ensure_ascii=False, default=str)
+            return json.dumps(data, ensure_ascii=False, default=str).encode('utf-8')
         if hasattr(data, "model_dump"):
-            return json.dumps(data.model_dump(), ensure_ascii=False, default=str)
+            return json.dumps(data.model_dump(), ensure_ascii=False, default=str).encode('utf-8')
         if hasattr(data, "dict"):
-            return json.dumps(data.dict(), ensure_ascii=False, default=str)
-        return str(data)
+            return json.dumps(data.dict(), ensure_ascii=False, default=str).encode('utf-8')
+        return str(data).encode('utf-8')
 
-    def _deserialize(self, data: str) -> Any:
+    def _deserialize(self, data: bytes) -> Any:
         try:
-            return json.loads(data)
-        except (json.JSONDecodeError, TypeError):
+            return json.loads(data.decode('utf-8'))
+        except (json.JSONDecodeError, TypeError, UnicodeDecodeError):
             return data
 
     def get(self, key: str) -> Optional[Any]:
@@ -172,22 +182,3 @@ cache_manager = CacheManager()
 
 def get_cache() -> CacheManager:
     return cache_manager
-
-
-def cacheable(key: str, ttl: int = DEFAULT_CACHE_TTL):
-    def decorator(func):
-        def wrapper(*args, **kwargs):
-            cache = get_cache()
-            if not cache.is_enabled:
-                return func(*args, **kwargs)
-            
-            result = cache.get(key)
-            if result is not None:
-                return result
-            
-            result = func(*args, **kwargs)
-            cache.set(key, result, ttl)
-            return result
-        
-        return wrapper
-    return decorator
