@@ -1,0 +1,166 @@
+from typing import Optional, List, Tuple
+from datetime import datetime
+from sqlalchemy.orm import Session
+from sqlalchemy import desc, or_
+
+from app.models.video import PetVideo, VideoLike, VideoStatus
+from app.repositories.base import BaseRepository
+
+
+class VideoRepository(BaseRepository[PetVideo, None, None]):
+    def __init__(self):
+        super().__init__(PetVideo)
+
+    def get_approved_videos(
+        self,
+        db: Session,
+        skip: int = 0,
+        limit: int = 20,
+        search: Optional[str] = None
+    ) -> Tuple[List[PetVideo], int]:
+        from sqlalchemy.orm import joinedload
+        
+        query = db.query(PetVideo).options(
+            joinedload(PetVideo.user)
+        ).filter(PetVideo.status == VideoStatus.APPROVED.value)
+        
+        if search:
+            search_term = f"%{search}%"
+            query = query.filter(
+                or_(
+                    PetVideo.title.ilike(search_term),
+                    PetVideo.description.ilike(search_term)
+                )
+            )
+        
+        total = query.count()
+        videos = query.order_by(desc(PetVideo.created_at)).offset(skip).limit(limit).all()
+        
+        return videos, total
+
+    def get_user_videos(
+        self,
+        db: Session,
+        user_id: int,
+        skip: int = 0,
+        limit: int = 20,
+        status: Optional[str] = None
+    ) -> Tuple[List[PetVideo], int]:
+        from sqlalchemy.orm import joinedload
+        
+        query = db.query(PetVideo).options(
+            joinedload(PetVideo.user)
+        ).filter(PetVideo.user_id == user_id)
+        
+        if status:
+            query = query.filter(PetVideo.status == status)
+        
+        total = query.count()
+        videos = query.order_by(desc(PetVideo.created_at)).offset(skip).limit(limit).all()
+        
+        return videos, total
+
+    def get_videos_for_review(
+        self,
+        db: Session,
+        skip: int = 0,
+        limit: int = 20,
+        status: Optional[str] = None
+    ) -> Tuple[List[PetVideo], int]:
+        from sqlalchemy.orm import joinedload
+        
+        query = db.query(PetVideo).options(
+            joinedload(PetVideo.user)
+        )
+        
+        if status:
+            query = query.filter(PetVideo.status == status)
+        
+        total = query.count()
+        videos = query.order_by(desc(PetVideo.created_at)).offset(skip).limit(limit).all()
+        
+        return videos, total
+
+    def get_video_with_user(self, db: Session, video_id: int) -> Optional[PetVideo]:
+        from sqlalchemy.orm import joinedload
+        return db.query(PetVideo).options(
+            joinedload(PetVideo.user)
+        ).filter(PetVideo.id == video_id).first()
+
+    def update_status(
+        self,
+        db: Session,
+        video_id: int,
+        status: str,
+        review_by: int,
+        review_comment: Optional[str] = None
+    ) -> Optional[PetVideo]:
+        video = db.query(PetVideo).filter(PetVideo.id == video_id).first()
+        if not video:
+            return None
+        
+        video.status = status
+        video.review_by = review_by
+        video.reviewed_at = datetime.utcnow()
+        if review_comment:
+            video.review_comment = review_comment
+        
+        db.commit()
+        db.refresh(video)
+        return video
+
+    def increment_views(self, db: Session, video_id: int) -> int:
+        video = db.query(PetVideo).filter(PetVideo.id == video_id).first()
+        if not video:
+            return 0
+        
+        video.views_count += 1
+        db.commit()
+        return video.views_count
+
+    def toggle_like(
+        self,
+        db: Session,
+        video_id: int,
+        user_id: int
+    ) -> Tuple[bool, int]:
+        video = db.query(PetVideo).filter(PetVideo.id == video_id).first()
+        if not video:
+            raise ValueError("视频不存在")
+        
+        existing_like = db.query(VideoLike).filter(
+            VideoLike.video_id == video_id,
+            VideoLike.user_id == user_id
+        ).first()
+        
+        if existing_like:
+            db.delete(existing_like)
+            video.likes_count = max(0, video.likes_count - 1)
+            liked = False
+        else:
+            new_like = VideoLike(video_id=video_id, user_id=user_id)
+            db.add(new_like)
+            video.likes_count += 1
+            liked = True
+        
+        db.commit()
+        return liked, video.likes_count
+
+    def check_is_liked(
+        self,
+        db: Session,
+        video_id: int,
+        user_id: Optional[int]
+    ) -> bool:
+        if not user_id:
+            return False
+        
+        existing_like = db.query(VideoLike).filter(
+            VideoLike.video_id == video_id,
+            VideoLike.user_id == user_id
+        ).first()
+        
+        return existing_like is not None
+
+
+video_repository = VideoRepository()
