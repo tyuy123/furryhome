@@ -478,10 +478,16 @@ onMounted(() => {
   background-color: #e0e0e0;
 }
 
-.pets-section,
+.pets-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
 .videos-section {
   display: flex;
   flex-direction: column;
+  justify-content: flex-end;
   gap: 20px;
 }
 
