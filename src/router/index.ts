@@ -22,6 +22,12 @@ const routes: RouteRecordRaw[] = [
     meta: { title: '注册', requiresAuth: false }
   },
   {
+    path: '/pets',
+    name: 'Pets',
+    component: () => import('@/views/Pets.vue'),
+    meta: { title: '宠物瞬间', requiresAuth: false }
+  },
+  {
     path: '/pets/:id',
     name: 'PetDetail',
     component: () => import('@/views/PetDetail.vue'),

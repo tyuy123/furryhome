@@ -34,6 +34,7 @@
             <span class="arrow">↶</span>
             <span class="heart">❤️</span>
           </div>
+          <button class="btn-view-more" @click="goVideos">{{ t('home.viewMore') }} →</button>
         </div>
         <div class="video-cards horizontal">
           <div v-if="loadingVideos" class="loading-placeholder">
@@ -55,6 +56,7 @@
             <span class="heart">❤️</span>
             <span class="heart">❤️</span>
           </div>
+          <button class="btn-view-more" @click="goPets">{{ t('home.viewMore') }} →</button>
         </div>
         <div class="pet-cards horizontal">
           <div v-if="loadingPets" class="loading-placeholder">
@@ -198,6 +200,14 @@ const goLogin = () => {
 
 const goProducts = () => {
   router.push('/products')
+}
+
+const goVideos = () => {
+  router.push('/videos')
+}
+
+const goPets = () => {
+  router.push('/pets')
 }
 
 const fetchProducts = async () => {
