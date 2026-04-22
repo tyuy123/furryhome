@@ -936,3 +936,9 @@
 2026-04-22 10:31:42 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/20260421114248_fb5e3bf6.png | status=304 | duration=0.089s | user=guest
 2026-04-22 10:31:43 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/auth/login | status=200 | duration=0.379s | user=guest
 2026-04-22 10:31:43 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=200 | duration=0.016s | user=guest
+2026-04-22 10:44:59 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/featured | status=200 | duration=2.099s | user=guest
+2026-04-22 10:44:59 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/featured | status=200 | duration=2.113s | user=guest
+2026-04-22 10:44:59 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets/featured | status=200 | duration=2.116s | user=guest
+2026-04-22 10:44:59 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets/featured | status=200 | duration=2.120s | user=guest
+2026-04-22 10:45:05 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/featured | status=200 | duration=2.089s | user=guest
+2026-04-22 10:45:05 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets/featured | status=200 | duration=2.093s | user=guest

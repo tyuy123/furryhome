@@ -1063,3 +1063,36 @@
 2026-04-22 10:33:06 | WARNING | furryhome | Redis get error: Timeout reading from socket
 2026-04-22 10:33:11 | WARNING | furryhome | Redis set error: Timeout reading from socket
 2026-04-22 10:33:11 | WARNING | furryhome | Redis set error: Timeout reading from socket
+2026-04-22 10:36:01 | WARNING | furryhome | Redis delete_pattern error: Timeout reading from socket
+2026-04-22 10:36:06 | WARNING | furryhome | Redis get error: Timeout reading from socket
+2026-04-22 10:36:06 | WARNING | furryhome | Redis get error: Timeout reading from socket
+2026-04-22 10:36:11 | WARNING | furryhome | Redis set error: Timeout reading from socket
+2026-04-22 10:36:11 | WARNING | furryhome | Redis set error: Timeout reading from socket
+2026-04-22 10:36:33 | WARNING | furryhome | Redis get error: Timeout reading from socket
+2026-04-22 10:36:33 | WARNING | furryhome | Redis get error: Timeout reading from socket
+2026-04-22 10:36:38 | WARNING | furryhome | Redis set error: Timeout reading from socket
+2026-04-22 10:36:38 | WARNING | furryhome | Redis set error: Timeout reading from socket
+2026-04-22 10:41:43 | WARNING | furryhome | Redis get error: Timeout reading from socket
+2026-04-22 10:41:43 | WARNING | furryhome | Redis get error: Timeout reading from socket
+2026-04-22 10:41:48 | WARNING | furryhome | Redis set error: Timeout reading from socket
+2026-04-22 10:41:48 | WARNING | furryhome | Redis set error: Timeout reading from socket
+2026-04-22 10:42:05 | WARNING | furryhome | Redis get error: Timeout reading from socket
+2026-04-22 10:42:05 | WARNING | furryhome | Redis get error: Timeout reading from socket
+2026-04-22 10:42:10 | WARNING | furryhome | Redis set error: Timeout reading from socket
+2026-04-22 10:42:10 | WARNING | furryhome | Redis set error: Timeout reading from socket
+2026-04-22 10:44:57 | INFO | furryhome | FurryHome Pet Community v1.0.0 启动成功
+2026-04-22 10:44:57 | INFO | furryhome | API 文档: http://localhost:8000/docs
+2026-04-22 10:44:59 | WARNING | furryhome | Redis connection failed, cache disabled: Timeout reading from socket
+2026-04-22 10:44:59 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/featured | status=200 | duration=2.099s | user=guest
+2026-04-22 10:44:59 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/featured | status=200 | duration=2.113s | user=guest
+2026-04-22 10:44:59 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets/featured | status=200 | duration=2.116s | user=guest
+2026-04-22 10:44:59 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets/featured | status=200 | duration=2.120s | user=guest
+2026-04-22 10:45:00 | INFO | furryhome | FurryHome Pet Community 关闭
+2026-04-22 10:45:03 | INFO | furryhome | FurryHome Pet Community v1.0.0 启动成功
+2026-04-22 10:45:03 | INFO | furryhome | API 文档: http://localhost:8000/docs
+2026-04-22 10:45:05 | WARNING | furryhome | Redis connection failed, cache disabled: Timeout reading from socket
+2026-04-22 10:45:05 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/featured | status=200 | duration=2.089s | user=guest
+2026-04-22 10:45:05 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets/featured | status=200 | duration=2.093s | user=guest
+2026-04-22 11:29:24 | INFO | furryhome | FurryHome Pet Community 关闭
+2026-04-22 11:30:15 | INFO | furryhome | FurryHome Pet Community v1.0.0 启动成功
+2026-04-22 11:30:15 | INFO | furryhome | API 文档: http://localhost:8000/docs

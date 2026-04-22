@@ -40,7 +40,6 @@ from app.core.limiter import (
 )
 from app.core.cache import (
     cache_manager,
-    get_cache,
     CACHE_KEY_PREFIX,
     CACHE_KEY_FEATURED_PETS,
     CACHE_KEY_FEATURED_PRODUCTS,
@@ -81,7 +80,6 @@ __all__ = [
     "get_limiter",
     "rate_limit_exceeded_handler",
     "cache_manager",
-    "get_cache",
     "CACHE_KEY_PREFIX",
     "CACHE_KEY_FEATURED_PETS",
     "CACHE_KEY_FEATURED_PRODUCTS",

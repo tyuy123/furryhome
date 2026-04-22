@@ -33,7 +33,7 @@ class CacheManager:
                     cls._instance = super().__new__(cls)
         return cls._instance
 
-    def _ensure_initialized(self) -> None:
+    def _init_once(self) -> None:
         if self._initialized:
             return
         
@@ -44,7 +44,7 @@ class CacheManager:
             self._enabled = settings.REDIS_ENABLED
             
             if not self._enabled:
-                log_warning("Redis cache is disabled")
+                log_warning("Redis cache is disabled by config")
                 self._initialized = True
                 return
             
@@ -54,9 +54,10 @@ class CacheManager:
                     "port": settings.REDIS_PORT,
                     "db": settings.REDIS_DB,
                     "decode_responses": False,
-                    "socket_timeout": 3,
-                    "socket_connect_timeout": 3,
+                    "socket_timeout": 1,
+                    "socket_connect_timeout": 1,
                     "socket_keepalive": True,
+                    "max_connections": 20,
                 }
                 
                 if settings.REDIS_PASSWORD:
@@ -76,23 +77,28 @@ class CacheManager:
 
     @property
     def is_enabled(self) -> bool:
-        self._ensure_initialized()
+        self._init_once()
         return self._enabled and self._client is not None
 
     def _serialize(self, data: Any) -> bytes:
-        if isinstance(data, (list, dict)):
-            return json.dumps(data, ensure_ascii=False, default=str).encode('utf-8')
-        if hasattr(data, "model_dump"):
-            return json.dumps(data.model_dump(), ensure_ascii=False, default=str).encode('utf-8')
-        if hasattr(data, "dict"):
-            return json.dumps(data.dict(), ensure_ascii=False, default=str).encode('utf-8')
-        return str(data).encode('utf-8')
+        try:
+            if isinstance(data, (list, dict)):
+                return json.dumps(data, ensure_ascii=False, default=str).encode('utf-8')
+            if hasattr(data, "model_dump"):
+                return json.dumps(data.model_dump(), ensure_ascii=False, default=str).encode('utf-8')
+            if hasattr(data, "dict"):
+                return json.dumps(data.dict(), ensure_ascii=False, default=str).encode('utf-8')
+            return str(data).encode('utf-8')
+        except Exception as e:
+            log_warning(f"Cache serialize error: {e}")
+            return b''
 
     def _deserialize(self, data: bytes) -> Any:
         try:
             return json.loads(data.decode('utf-8'))
-        except (json.JSONDecodeError, TypeError, UnicodeDecodeError):
-            return data
+        except Exception as e:
+            log_warning(f"Cache deserialize error: {e}")
+            return None
 
     def get(self, key: str) -> Optional[Any]:
         if not self.is_enabled:
@@ -113,6 +119,8 @@ class CacheManager:
         
         try:
             serialized = self._serialize(value)
+            if not serialized:
+                return False
             if ttl > 0:
                 self._client.setex(key, ttl, serialized)
             else:
@@ -140,33 +148,23 @@ class CacheManager:
         try:
             keys = self._client.keys(pattern)
             if keys:
-                return self._client.delete(*keys)
+                count = self._client.delete(*keys)
+                return count
             return 0
         except Exception as e:
             log_warning(f"Redis delete_pattern error: {e}")
             return 0
 
-    def clear_all(self) -> bool:
-        if not self.is_enabled:
-            return False
-        
-        try:
-            self._client.flushdb()
-            return True
-        except Exception as e:
-            log_warning(f"Redis flushdb error: {e}")
-            return False
-
     def delete_pets_cache(self) -> int:
-        count = 0
-        count += self.delete_pattern(CACHE_KEY_PREFIX + "pets:*")
-        log_info(f"Cleared pets cache keys: {count}")
+        count = self.delete_pattern(CACHE_KEY_PREFIX + "pets:*")
+        if count > 0:
+            log_info(f"Cleared pets cache keys: {count}")
         return count
 
     def delete_products_cache(self) -> int:
-        count = 0
-        count += self.delete_pattern(CACHE_KEY_PREFIX + "products:*")
-        log_info(f"Cleared products cache keys: {count}")
+        count = self.delete_pattern(CACHE_KEY_PREFIX + "products:*")
+        if count > 0:
+            log_info(f"Cleared products cache keys: {count}")
         return count
 
     def build_list_key(self, base_key: str, **kwargs) -> str:
@@ -178,7 +176,3 @@ class CacheManager:
 
 
 cache_manager = CacheManager()
-
-
-def get_cache() -> CacheManager:
-    return cache_manager
