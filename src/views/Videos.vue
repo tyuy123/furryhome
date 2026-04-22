@@ -1,0 +1,429 @@
+<template>
+  <div class="videos-page">
+    <div class="page-header">
+      <h1 class="page-title">{{ t('video.pageTitle') }}</h1>
+      <button 
+        v-if="userStore.isLoggedIn" 
+        class="btn btn-primary upload-btn" 
+        @click="goUpload"
+      >
+        <span>📤</span> {{ t('video.uploadNew') }}
+      </button>
+    </div>
+    
+    <div class="videos-content">
+      <div v-if="loading" class="loading-container">
+        <div class="loading-spinner"></div>
+        <span>{{ t('common.loading') }}</span>
+      </div>
+      
+      <div v-else-if="videos.length === 0" class="empty-container">
+        <div class="empty-icon">🎬</div>
+        <p class="empty-text">{{ t('video.noVideo') }}</p>
+      </div>
+      
+      <div v-else class="videos-grid">
+        <div 
+          v-for="video in videos" 
+          :key="video.id" 
+          class="video-card"
+          @click="goDetail(video.id)"
+        >
+          <div class="video-thumbnail">
+            <img 
+              :src="getThumbnail(video)" 
+              :alt="video.title" 
+              class="thumbnail-img"
+            />
+            <div class="video-overlay">
+              <span class="play-icon">▶</span>
+            </div>
+            <div class="video-status" :class="video.status">
+              {{ getStatusText(video.status) }}
+            </div>
+          </div>
+          
+          <div class="video-info">
+            <h3 class="video-title">{{ video.title }}</h3>
+            <p v-if="video.description" class="video-desc">{{ truncateText(video.description, 50) }}</p>
+            
+            <div class="video-meta">
+              <div class="meta-item">
+                <span class="meta-icon">👤</span>
+                <span class="meta-text">{{ video.user?.nickname || video.user?.username || 'Unknown' }}</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-icon">👁️</span>
+                <span class="meta-text">{{ video.views_count }}</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-icon">❤️</span>
+                <span class="meta-text">{{ video.likes_count }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div v-if="hasMore" class="load-more">
+        <button 
+          class="btn btn-secondary" 
+          @click="loadMore"
+          :disabled="loadingMore"
+        >
+          <span v-if="loadingMore">{{ t('common.loading') }}</span>
+          <span v-else>{{ t('common.loading') }}...</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, onMounted, computed } from 'vue'
+import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
+import { useUserStore } from '@/stores/user'
+import { getVideos } from '@/api/video'
+import type { Video } from '@/types'
+import { getImageUrl } from '@/utils'
+
+const router = useRouter()
+const { t } = useI18n()
+const userStore = useUserStore()
+
+const videos = ref<Video[]>([])
+const loading = ref(true)
+const loadingMore = ref(false)
+const skip = ref(0)
+const limit = ref(12)
+const total = ref(0)
+
+const hasMore = computed(() => skip.value < total.value)
+
+const getThumbnail = (video: Video) => {
+  if (video.thumbnail_url) {
+    return getImageUrl(video.thumbnail_url)
+  }
+  const seed = video.id % 10
+  const cachedImages = [
+    'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=a%20cute%20sleeping%20cat%20close%20up%20photo&image_size=square',
+    'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=a%20happy%20golden%20retriever%20dog%20running%20in%20grass&image_size=square',
+    'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=a%20cute%20hamster%20holding%20food%20close%20up&image_size=square',
+    'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=a%20cute%20rabbit%20sitting%20in%20grass&image_size=square',
+    'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=a%20cozy%20soft%20cat%20bed%20round%20shape&image_size=square',
+    'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=premium%20dog%20food%20bag%20with%20dog%20image&image_size=square',
+    'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=colorful%20pet%20toys%20balls%20and%20chew%20toys&image_size=square',
+    'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=a%20cute%20puppy%20labrador%20close%20up&image_size=square',
+    'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=a%20fluffy%20white%20kitten%20playing&image_size=square',
+    'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=a%20cute%20parrot%20colorful%20bird&image_size=square'
+  ]
+  return cachedImages[seed]
+}
+
+const getStatusText = (status: string) => {
+  const statusMap: Record<string, string> = {
+    'pending': t('video.reviewPending'),
+    'approved': t('video.reviewApproved'),
+    'rejected': t('video.reviewRejected')
+  }
+  return statusMap[status] || status
+}
+
+const truncateText = (text: string, maxLength: number) => {
+  if (text.length <= maxLength) return text
+  return text.substring(0, maxLength) + '...'
+}
+
+const fetchVideos = async (isLoadMore = false) => {
+  if (isLoadMore) {
+    loadingMore.value = true
+  } else {
+    loading.value = true
+  }
+  
+  try {
+    const data = await getVideos({
+      skip: isLoadMore ? skip.value : 0,
+      limit: limit.value
+    })
+    
+    const videoList = (data as unknown as Video[]) || []
+    
+    if (isLoadMore) {
+      videos.value = [...videos.value, ...videoList]
+    } else {
+      videos.value = videoList
+    }
+    
+    skip.value += videoList.length
+    
+  } catch (error) {
+    console.error('Failed to fetch videos:', error)
+    videos.value = []
+  } finally {
+    loading.value = false
+    loadingMore.value = false
+  }
+}
+
+const loadMore = () => {
+  fetchVideos(true)
+}
+
+const goDetail = (videoId: number) => {
+  router.push(`/videos/${videoId}`)
+}
+
+const goUpload = () => {
+  router.push('/video-upload')
+}
+
+onMounted(() => {
+  fetchVideos()
+})
+</script>
+
+<style scoped>
+.videos-page {
+  padding: 40px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 40px;
+}
+
+.page-title {
+  font-size: 2.5rem;
+  font-weight: bold;
+  color: #5c3a21;
+  margin: 0;
+}
+
+.btn {
+  padding: 12px 30px;
+  font-size: 1.1rem;
+  font-weight: bold;
+  border: none;
+  border-radius: 25px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-primary {
+  background-color: #add8e6;
+  color: #5c3a21;
+}
+
+.btn-primary:hover {
+  background-color: #87ceeb;
+  transform: translateY(-2px);
+}
+
+.btn-secondary {
+  background-color: #ffdab9;
+  color: #5c3a21;
+}
+
+.btn-secondary:hover {
+  background-color: #ffcba4;
+}
+
+.upload-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.loading-container,
+.empty-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px;
+  color: #999;
+}
+
+.loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #f0f0f0;
+  border-top-color: #add8e6;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 20px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.empty-icon {
+  font-size: 5rem;
+  margin-bottom: 20px;
+}
+
+.empty-text {
+  font-size: 1.2rem;
+}
+
+.videos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 30px;
+}
+
+.video-card {
+  background-color: white;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.video-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+}
+
+.video-thumbnail {
+  position: relative;
+  width: 100%;
+  padding-top: 56.25%;
+  background-color: #f5f5f5;
+}
+
+.thumbnail-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.video-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.video-card:hover .video-overlay {
+  opacity: 1;
+}
+
+.play-icon {
+  font-size: 3rem;
+  color: white;
+}
+
+.video-status {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 5px 12px;
+  border-radius: 15px;
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: white;
+}
+
+.video-status.pending {
+  background-color: #ff9800;
+}
+
+.video-status.approved {
+  background-color: #4caf50;
+}
+
+.video-status.rejected {
+  background-color: #f44336;
+}
+
+.video-info {
+  padding: 20px;
+}
+
+.video-title {
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: #5c3a21;
+  margin: 0 0 10px 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.video-desc {
+  font-size: 0.9rem;
+  color: #8b7355;
+  margin: 0 0 15px 0;
+}
+
+.video-meta {
+  display: flex;
+  gap: 15px;
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #999;
+  font-size: 0.9rem;
+}
+
+.meta-icon {
+  font-size: 1rem;
+}
+
+.load-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 40px;
+}
+
+@media (max-width: 1200px) {
+  .videos-grid {
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .videos-page {
+    padding: 20px;
+  }
+  
+  .page-header {
+    flex-direction: column;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  
+  .page-title {
+    font-size: 2rem;
+  }
+  
+  .videos-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+</style>
