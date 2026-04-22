@@ -26,16 +26,21 @@ export const getVideoById = (id: number | string): Promise<Video> => {
 
 export const uploadVideo = (
   file: File,
+  thumbnailFile: File | null,
   params: VideoUploadParams
 ): Promise<{
   id: number
   title: string
   video_url: string
+  thumbnail_url: string | null
   status: string
   message: string
 }> => {
   const formData = new FormData()
   formData.append('file', file)
+  if (thumbnailFile) {
+    formData.append('thumbnail', thumbnailFile)
+  }
   formData.append('title', params.title)
   if (params.description) {
     formData.append('description', params.description)

@@ -266,7 +266,9 @@ export const zhCN: LocaleMessages = {
     uploadNew: '上传新视频',
     deleteConfirm: '确定要删除这个视频吗？',
     playVideo: '播放视频',
-    videoList: '视频列表'
+    videoList: '视频列表',
+    generatingThumbnail: '正在生成视频缩略图...',
+    autoThumbnail: '自动截取的第一帧预览'
   },
   admin: {
     videoReview: '视频审核',

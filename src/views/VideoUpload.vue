@@ -30,11 +30,27 @@
               <span class="upload-hint">{{ t('video.videoSize') }}</span>
             </div>
             
-            <video v-else class="preview-video" :src="previewVideo" controls>
-              您的浏览器不支持视频播放。
-            </video>
+            <div v-else class="video-preview-container">
+              <video 
+                class="preview-video" 
+                :src="previewVideo" 
+                controls
+                @loadedmetadata="onVideoLoaded"
+              >
+                您的浏览器不支持视频播放。
+              </video>
+              
+              <div v-if="thumbnailGenerated" class="thumbnail-preview">
+                <div class="thumbnail-label">{{ t('video.autoThumbnail') }}</div>
+                <img :src="thumbnailDataUrl" class="thumbnail-img" alt="缩略图" />
+              </div>
+            </div>
           </div>
           <p v-if="fileError" class="error-text">{{ fileError }}</p>
+          <p v-if="extractingThumbnail" class="extracting-text">
+            <span class="spinner"></span>
+            {{ t('video.generatingThumbnail') }}
+          </p>
         </div>
         
         <div class="upload-field">
@@ -82,6 +98,8 @@
         </div>
       </div>
     </div>
+    
+    <canvas ref="canvasRef" style="display: none;"></canvas>
   </div>
 </template>
 
@@ -99,8 +117,13 @@ const { t } = useI18n()
 const userStore = useUserStore()
 
 const fileInputRef = ref<HTMLInputElement | null>(null)
+const canvasRef = ref<HTMLCanvasElement | null>(null)
 const selectedFile = ref<File | null>(null)
 const previewVideo = ref<string | null>(null)
+const thumbnailDataUrl = ref<string>('')
+const thumbnailFile = ref<File | null>(null)
+const thumbnailGenerated = ref(false)
+const extractingThumbnail = ref(false)
 const fileError = ref<string>('')
 const uploading = ref(false)
 const userPets = ref<Pet[]>([])
@@ -128,6 +151,9 @@ const handleFileChange = (event: Event) => {
   const file = target.files?.[0]
   
   fileError.value = ''
+  thumbnailGenerated.value = false
+  thumbnailDataUrl.value = ''
+  thumbnailFile.value = null
   
   if (file) {
     const allowedTypes = ['video/mp4', 'video/webm', 'video/quicktime', 'video/mov', 'video/x-matroska']
@@ -150,6 +176,56 @@ const handleFileChange = (event: Event) => {
     }
     reader.readAsDataURL(file)
   }
+}
+
+const onVideoLoaded = (event: Event) => {
+  const video = event.target as HTMLVideoElement
+  generateThumbnail(video)
+}
+
+const generateThumbnail = (video: HTMLVideoElement) => {
+  if (!canvasRef.value) return
+  
+  extractingThumbnail.value = true
+  
+  const canvas = canvasRef.value
+  const ctx = canvas.getContext('2d')
+  
+  if (!ctx) {
+    extractingThumbnail.value = false
+    return
+  }
+  
+  const width = 640
+  const height = Math.round(width * video.videoHeight / video.videoWidth)
+  
+  canvas.width = width
+  canvas.height = height
+  
+  const seekTime = 0.5
+  video.currentTime = seekTime
+  
+  const onSeeked = () => {
+    ctx.drawImage(video, 0, 0, width, height)
+    
+    thumbnailDataUrl.value = canvas.toDataURL('image/jpeg', 0.85)
+    
+    canvas.toBlob((blob) => {
+      if (blob && selectedFile.value) {
+        const ext = selectedFile.value.name
+          ? selectedFile.value.name.substring(selectedFile.value.name.lastIndexOf('.')) || '.mp4'
+          : '.mp4'
+        const filename = `thumb_${Date.now()}_${ext.replace('.', '')}.jpg`
+        thumbnailFile.value = new File([blob], filename, { type: 'image/jpeg' })
+        thumbnailGenerated.value = true
+      }
+      extractingThumbnail.value = false
+    }, 'image/jpeg', 0.85)
+    
+    video.removeEventListener('seeked', onSeeked)
+  }
+  
+  video.addEventListener('seeked', onSeeked)
 }
 
 const fetchUserPets = async () => {
@@ -179,11 +255,15 @@ const handleSubmit = async () => {
   try {
     if (!selectedFile.value) return
     
-    const result = await uploadVideo(selectedFile.value, {
-      title: form.title,
-      description: form.description || undefined,
-      pet_id: form.pet_id || undefined
-    })
+    const result = await uploadVideo(
+      selectedFile.value, 
+      thumbnailFile.value,
+      {
+        title: form.title,
+        description: form.description || undefined,
+        pet_id: form.pet_id || undefined
+      }
+    )
     
     alert(t('video.uploadSuccess') + '. ' + t('video.waitForReview'))
     
@@ -330,10 +410,41 @@ onMounted(() => {
   color: #999;
 }
 
+.video-preview-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-items: center;
+}
+
 .preview-video {
   width: 100%;
   max-height: 400px;
   border-radius: 10px;
+}
+
+.thumbnail-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 15px;
+  background-color: #f5f5f5;
+  border-radius: 10px;
+  width: 100%;
+}
+
+.thumbnail-label {
+  font-size: 0.9rem;
+  color: #666;
+  font-weight: 500;
+}
+
+.thumbnail-img {
+  width: 200px;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
 .upload-input,
@@ -370,6 +481,29 @@ onMounted(() => {
   margin: 0;
 }
 
+.extracting-text {
+  color: #666;
+  font-size: 0.9rem;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #f0f0f0;
+  border-top-color: #add8e6;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
 .upload-footer {
   display: flex;
   justify-content: flex-end;
@@ -396,6 +530,10 @@ onMounted(() => {
   
   .upload-area {
     padding: 20px;
+  }
+  
+  .thumbnail-img {
+    width: 150px;
   }
   
   .submit-btn {

@@ -119,6 +119,7 @@ async def upload_video(
     title: str = Form(...),
     description: Optional[str] = Form(None),
     pet_id: Optional[int] = Form(None),
+    thumbnail: Optional[UploadFile] = File(None),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
@@ -149,11 +150,29 @@ async def upload_video(
     
     video_url = f"/uploads/{filename}"
     
+    thumbnail_url: Optional[str] = None
+    
+    if thumbnail:
+        thumb_content_type = thumbnail.content_type or "image/jpeg"
+        if thumb_content_type in ALLOWED_IMAGE_TYPES:
+            thumb_filename = generate_filename(
+                thumbnail.filename or f"thumb_{filename}", 
+                thumb_content_type
+            )
+            thumb_filename = f"thumb_{thumb_filename}"
+            thumb_file_path = os.path.join(UPLOAD_DIR, thumb_filename)
+            
+            with open(thumb_file_path, "wb") as buffer:
+                thumb_content = await thumbnail.read()
+                buffer.write(thumb_content)
+            
+            thumbnail_url = f"/uploads/{thumb_filename}"
+    
     video_create = VideoCreate(
         title=title,
         description=description,
         video_url=video_url,
-        thumbnail_url=None,
+        thumbnail_url=thumbnail_url,
         pet_id=pet_id,
         duration=0,
         file_size=file_size
@@ -166,6 +185,7 @@ async def upload_video(
             "id": video.id,
             "title": video.title,
             "video_url": video.video_url,
+            "thumbnail_url": video.thumbnail_url,
             "status": video.status,
             "message": "视频上传成功，等待审核"
         },

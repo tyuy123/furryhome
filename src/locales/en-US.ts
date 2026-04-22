@@ -266,7 +266,9 @@ export const enUS: LocaleMessages = {
     uploadNew: 'Upload New Video',
     deleteConfirm: 'Are you sure you want to delete this video?',
     playVideo: 'Play Video',
-    videoList: 'Video List'
+    videoList: 'Video List',
+    generatingThumbnail: 'Generating video thumbnail...',
+    autoThumbnail: 'Auto-captured first frame preview'
   },
   admin: {
     videoReview: 'Video Review',
