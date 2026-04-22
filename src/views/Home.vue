@@ -338,8 +338,8 @@ const handleAddToCart = (product: { id: number; name: string; price: number; ima
   alert(t('product.addSuccess'))
 }
 
-const handleViewPetDetail = (pet: { id: number }) => {
-  router.push(`/pets/${pet.id}`)
+const handleViewPetDetail = (petId: number) => {
+  router.push(`/pets/${petId}`)
 }
 
 const handleViewVideoDetail = (videoId: number) => {
