@@ -167,6 +167,22 @@ class PetRepository(BaseRepository[Pet, None, None]):
         db.commit()
         return liked, pet.likes_count, pet.heat_score
 
+    def check_is_liked(
+        self,
+        db: Session,
+        pet_id: int,
+        user_id: Optional[int]
+    ) -> bool:
+        if not user_id:
+            return False
+        
+        existing_like = db.query(PetLike).filter(
+            PetLike.pet_id == pet_id,
+            PetLike.user_id == user_id
+        ).first()
+        
+        return existing_like is not None
+
     def get_comments(
         self,
         db: Session,

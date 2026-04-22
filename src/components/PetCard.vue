@@ -10,7 +10,10 @@
     <div class="pet-info">
       <div class="pet-header">
         <div class="pet-avatar">
-          <img :src="getImage()" :alt="pet.name || petData?.name" class="avatar-img" />
+          <img :src="getAvatar()" :alt="getUsername()" class="avatar-img" v-if="getAvatar()" />
+          <div class="avatar-placeholder" v-else>
+            <span class="avatar-text">{{ getInitial() }}</span>
+          </div>
         </div>
         <div class="pet-details">
           <h3 class="pet-name">{{ pet.name || petData?.name }}</h3>
@@ -120,6 +123,18 @@ const getCommentsCount = (): number => {
   return 0
 }
 
+const getAvatar = (): string => {
+  if (props.pet?.owner?.avatar_url) {
+    return getImageUrl(props.pet.owner.avatar_url)
+  }
+  return ''
+}
+
+const getInitial = (): string => {
+  const username = getUsername()
+  return username ? username.charAt(0).toUpperCase() : 'U'
+}
+
 const getUsername = (): string => {
   if (props.pet?.owner?.nickname) {
     return props.pet.owner.nickname
@@ -212,12 +227,30 @@ const handleClick = () => {
   overflow: hidden;
   border: 2px solid #ffdab9;
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .avatar-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.avatar-placeholder {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #add8e6, #87ceeb);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatar-text {
+  color: #5c3a21;
+  font-weight: bold;
+  font-size: 1rem;
 }
 
 .pet-details {
