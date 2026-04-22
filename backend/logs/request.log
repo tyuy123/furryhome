@@ -928,3 +928,4 @@
 2026-04-22 07:18:12 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/8 | status=200 | duration=0.012s | user=guest
 2026-04-22 07:23:43 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/settings/batch | status=200 | duration=0.037s | user=guest
 2026-04-22 07:23:43 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/settings/batch | status=200 | duration=0.035s | user=guest
+2026-04-22 07:32:49 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/8 | status=200 | duration=0.114s | user=guest

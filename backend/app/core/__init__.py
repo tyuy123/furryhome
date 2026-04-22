@@ -38,6 +38,17 @@ from app.core.limiter import (
     get_limiter,
     rate_limit_exceeded_handler
 )
+from app.core.cache import (
+    cache_manager,
+    get_cache,
+    cacheable,
+    CACHE_KEY_PREFIX,
+    CACHE_KEY_FEATURED_PETS,
+    CACHE_KEY_FEATURED_PRODUCTS,
+    CACHE_KEY_PRODUCTS_LIST,
+    CACHE_KEY_PETS_LIST,
+    DEFAULT_CACHE_TTL
+)
 
 __all__ = [
     "ApiResponse",
@@ -69,5 +80,14 @@ __all__ = [
     "log_warning",
     "limiter",
     "get_limiter",
-    "rate_limit_exceeded_handler"
+    "rate_limit_exceeded_handler",
+    "cache_manager",
+    "get_cache",
+    "cacheable",
+    "CACHE_KEY_PREFIX",
+    "CACHE_KEY_FEATURED_PETS",
+    "CACHE_KEY_FEATURED_PRODUCTS",
+    "CACHE_KEY_PRODUCTS_LIST",
+    "CACHE_KEY_PETS_LIST",
+    "DEFAULT_CACHE_TTL"
 ]

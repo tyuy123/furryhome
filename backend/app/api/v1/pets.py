@@ -10,7 +10,11 @@ from app.core import (
     get_current_user,
     get_current_active_admin,
     get_optional_current_user,
-    limiter
+    limiter,
+    cache_manager,
+    CACHE_KEY_FEATURED_PETS,
+    CACHE_KEY_PETS_LIST,
+    DEFAULT_CACHE_TTL
 )
 from app.services import pet_service
 from app.schemas import PetCreate, PetUpdate, PetPublic, PetResponse
@@ -30,6 +34,18 @@ def get_pets(
     search: Optional[str] = Query(None, min_length=1),
     db: Session = Depends(get_db)
 ):
+    cache_key = cache_manager.build_list_key(
+        CACHE_KEY_PETS_LIST,
+        skip=skip,
+        limit=limit,
+        is_featured=is_featured,
+        search=search
+    )
+    
+    cached_data = cache_manager.get(cache_key)
+    if cached_data is not None:
+        return cached_data
+    
     pets, total = pet_service.get_pets_with_count(
         db,
         skip=skip,
@@ -37,12 +53,16 @@ def get_pets(
         is_featured=is_featured,
         search=search
     )
-    return pagination_response(
+    
+    result = pagination_response(
         data=[PetPublic.model_validate(pet) for pet in pets],
         total=total,
         page=skip // limit + 1,
         page_size=limit
     )
+    
+    cache_manager.set(cache_key, result, DEFAULT_CACHE_TTL)
+    return result
 
 
 @router.get("/featured")
@@ -52,11 +72,21 @@ def get_featured_pets(
     limit: int = Query(8, ge=1, le=20),
     db: Session = Depends(get_db)
 ):
+    cache_key = f"{CACHE_KEY_FEATURED_PETS}:limit={limit}"
+    
+    cached_data = cache_manager.get(cache_key)
+    if cached_data is not None:
+        return cached_data
+    
     pets = pet_service.get_featured_pets(db, limit=limit)
-    return success_response(
+    
+    result = success_response(
         data=[PetPublic.model_validate(pet) for pet in pets],
         message="获取精选宠物成功"
     )
+    
+    cache_manager.set(cache_key, result, DEFAULT_CACHE_TTL)
+    return result
 
 
 @router.get("/{pet_id}")
@@ -92,6 +122,9 @@ def create_pet(
     db: Session = Depends(get_db)
 ):
     pet = pet_service.create_pet(db, pet_data, current_user.id)
+    
+    cache_manager.delete_pets_cache()
+    
     return success_response(
         data=PetResponse.model_validate(pet),
         message="创建宠物成功",
@@ -109,6 +142,9 @@ def update_pet(
     db: Session = Depends(get_db)
 ):
     pet = pet_service.update_pet(db, pet_id, pet_data, current_user)
+    
+    cache_manager.delete_pets_cache()
+    
     return success_response(
         data=PetResponse.model_validate(pet),
         message="更新宠物成功"
@@ -124,6 +160,9 @@ def delete_pet(
     db: Session = Depends(get_db)
 ):
     pet_service.delete_pet(db, pet_id, current_user)
+    
+    cache_manager.delete_pets_cache()
+    
     return success_response(
         message="删除宠物成功",
         status_code=204
@@ -139,6 +178,9 @@ def like_pet(
     db: Session = Depends(get_db)
 ):
     result = pet_service.like(db, pet_id, current_user.id)
+    
+    cache_manager.delete_pets_cache()
+    
     return success_response(
         data=result,
         message="点赞成功"
@@ -154,6 +196,9 @@ def unlike_pet(
     db: Session = Depends(get_db)
 ):
     result = pet_service.unlike(db, pet_id, current_user.id)
+    
+    cache_manager.delete_pets_cache()
+    
     return success_response(
         data=result,
         message="取消点赞成功"
@@ -193,6 +238,9 @@ def create_comment(
     db: Session = Depends(get_db)
 ):
     comment = pet_service.create_comment(db, pet_id, comment_data, current_user.id)
+    
+    cache_manager.delete_pets_cache()
+    
     return success_response(
         data=CommentResponse.model_validate(comment),
         message="评论成功",
@@ -209,6 +257,9 @@ def delete_comment(
     db: Session = Depends(get_db)
 ):
     pet_service.delete_comment(db, comment_id, current_user)
+    
+    cache_manager.delete_pets_cache()
+    
     return success_response(
         message="删除评论成功",
         status_code=204
@@ -224,6 +275,9 @@ def toggle_featured(
     db: Session = Depends(get_db)
 ):
     result = pet_service.toggle_featured(db, pet_id)
+    
+    cache_manager.delete_pets_cache()
+    
     return success_response(
         data=result,
         message="成功更新精选状态"

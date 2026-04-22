@@ -10,7 +10,11 @@ from app.core import (
     pagination_response,
     get_current_user,
     get_current_active_admin,
-    limiter
+    limiter,
+    cache_manager,
+    CACHE_KEY_FEATURED_PRODUCTS,
+    CACHE_KEY_PRODUCTS_LIST,
+    DEFAULT_CACHE_TTL
 )
 from app.services import product_service, category_service
 from app.schemas.product import ProductCreate, ProductUpdate, ProductPublic, ProductResponse
@@ -33,6 +37,20 @@ def get_products(
     search: Optional[str] = Query(None, min_length=1),
     db: Session = Depends(get_db)
 ):
+    cache_key = cache_manager.build_list_key(
+        CACHE_KEY_PRODUCTS_LIST,
+        skip=skip,
+        limit=limit,
+        is_featured=is_featured,
+        category_id=category_id,
+        is_active=is_active,
+        search=search
+    )
+    
+    cached_data = cache_manager.get(cache_key)
+    if cached_data is not None:
+        return cached_data
+    
     products, total = product_service.get_products_with_count(
         db,
         skip=skip,
@@ -43,7 +61,7 @@ def get_products(
         search=search
     )
     
-    return pagination_response(
+    result = pagination_response(
         data=[ProductPublic(
             id=p.id,
             name=p.name,
@@ -65,6 +83,9 @@ def get_products(
         page=skip // limit + 1,
         page_size=limit
     )
+    
+    cache_manager.set(cache_key, result, DEFAULT_CACHE_TTL)
+    return result
 
 
 @router.get("/featured")
@@ -74,9 +95,15 @@ def get_featured_products(
     limit: int = Query(3, ge=1, le=20),
     db: Session = Depends(get_db)
 ):
+    cache_key = f"{CACHE_KEY_FEATURED_PRODUCTS}:limit={limit}"
+    
+    cached_data = cache_manager.get(cache_key)
+    if cached_data is not None:
+        return cached_data
+    
     products = product_service.get_featured_products(db, limit=limit)
     
-    return success_response(
+    result = success_response(
         data=[ProductPublic(
             id=p.id,
             name=p.name,
@@ -96,6 +123,9 @@ def get_featured_products(
         ) for p in products],
         message="获取精选商品成功"
     )
+    
+    cache_manager.set(cache_key, result, DEFAULT_CACHE_TTL)
+    return result
 
 
 @router.get("/{product_id}")
@@ -139,6 +169,8 @@ def create_product(
 ):
     product = product_service.create_product(db, product_data)
     
+    cache_manager.delete_products_cache()
+    
     return success_response(
         data=ProductResponse(
             id=product.id,
@@ -172,6 +204,8 @@ def update_product(
 ):
     product = product_service.update_product(db, product_id, product_data)
     
+    cache_manager.delete_products_cache()
+    
     return success_response(
         data=ProductResponse(
             id=product.id,
@@ -203,6 +237,8 @@ def delete_product(
 ):
     product_service.delete_product(db, product_id)
     
+    cache_manager.delete_products_cache()
+    
     return success_response(
         message="删除商品成功",
         status_code=204
@@ -219,6 +255,8 @@ def toggle_featured(
 ):
     result = product_service.toggle_featured(db, product_id)
     
+    cache_manager.delete_products_cache()
+    
     return success_response(
         data=result,
         message="成功更新精选状态"
@@ -234,6 +272,8 @@ def toggle_active(
     db: Session = Depends(get_db)
 ):
     result = product_service.toggle_active(db, product_id)
+    
+    cache_manager.delete_products_cache()
     
     return success_response(
         data=result,
@@ -285,6 +325,8 @@ def create_category(
 ):
     category = category_service.create_category(db, category_data)
     
+    cache_manager.delete_products_cache()
+    
     return success_response(
         data=CategoryResponse.model_validate(category),
         message="创建分类成功",
@@ -303,6 +345,8 @@ def update_category(
 ):
     category = category_service.update_category(db, category_id, category_data)
     
+    cache_manager.delete_products_cache()
+    
     return success_response(
         data=CategoryResponse.model_validate(category),
         message="更新分类成功"
@@ -318,6 +362,8 @@ def delete_category(
     db: Session = Depends(get_db)
 ):
     category_service.delete_category(db, category_id)
+    
+    cache_manager.delete_products_cache()
     
     return success_response(
         message="删除分类成功",

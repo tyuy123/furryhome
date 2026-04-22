@@ -11,3 +11,4 @@ email-validator==2.1.1
 python-dateutil==2.9.0.post0
 slowapi==0.1.9
 limits==3.13.0
+redis==5.0.3
