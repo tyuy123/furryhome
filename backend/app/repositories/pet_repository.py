@@ -20,7 +20,9 @@ class PetRepository(BaseRepository[Pet, None, None]):
         limit: int = 8,
         sort_by: Optional[str] = "heat"
     ) -> List[Pet]:
-        query = db.query(Pet).filter(Pet.is_featured == 1)
+        from sqlalchemy.orm import joinedload
+        
+        query = db.query(Pet).options(joinedload(Pet.owner)).filter(Pet.is_featured == 1)
         
         if sort_by == "heat":
             query = query.order_by(desc(Pet.heat_score), desc(Pet.created_at))
@@ -42,7 +44,9 @@ class PetRepository(BaseRepository[Pet, None, None]):
         search: Optional[str] = None,
         sort_by: Optional[str] = "heat"
     ) -> Tuple[List[Pet], int]:
-        query = db.query(Pet)
+        from sqlalchemy.orm import joinedload
+        
+        query = db.query(Pet).options(joinedload(Pet.owner))
         
         if is_featured is not None:
             query = query.filter(Pet.is_featured == is_featured)
