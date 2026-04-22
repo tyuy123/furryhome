@@ -3,7 +3,7 @@ from datetime import datetime
 from sqlalchemy.orm import Session
 from sqlalchemy import desc, or_
 
-from app.models.video import PetVideo, VideoLike, VideoStatus, VideoView
+from app.models.video import PetVideo, VideoLike, VideoStatus, VideoView, VideoComment
 from app.repositories.base import BaseRepository
 
 
@@ -257,6 +257,70 @@ class VideoRepository(BaseRepository[PetVideo, None, None]):
         db.refresh(video)
         
         return video.heat_score
+
+    def get_comments(
+        self,
+        db: Session,
+        video_id: int,
+        skip: int = 0,
+        limit: int = 20
+    ) -> Tuple[List[VideoComment], int]:
+        from sqlalchemy.orm import joinedload
+        
+        query = db.query(VideoComment).options(
+            joinedload(VideoComment.user)
+        ).filter(VideoComment.video_id == video_id)
+        
+        total = query.count()
+        comments = query.order_by(desc(VideoComment.created_at)).offset(skip).limit(limit).all()
+        
+        return comments, total
+
+    def create_comment(
+        self,
+        db: Session,
+        video_id: int,
+        user_id: int,
+        content: str
+    ) -> VideoComment:
+        video = db.query(PetVideo).filter(PetVideo.id == video_id).first()
+        if not video:
+            raise ValueError("视频不存在")
+        
+        new_comment = VideoComment(
+            video_id=video_id,
+            user_id=user_id,
+            content=content
+        )
+        
+        db.add(new_comment)
+        video.comments_count += 1
+        db.commit()
+        db.refresh(new_comment)
+        
+        return new_comment
+
+    def delete_comment(
+        self,
+        db: Session,
+        comment_id: int,
+        user_id: int,
+        is_admin: bool = False
+    ) -> bool:
+        comment = db.query(VideoComment).filter(VideoComment.id == comment_id).first()
+        if not comment:
+            raise ValueError("评论不存在")
+        
+        if comment.user_id != user_id and not is_admin:
+            raise ValueError("权限不足")
+        
+        video = db.query(PetVideo).filter(PetVideo.id == comment.video_id).first()
+        if video:
+            video.comments_count = max(0, video.comments_count - 1)
+        
+        db.delete(comment)
+        db.commit()
+        return True
 
 
 video_repository = VideoRepository()

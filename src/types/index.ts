@@ -215,6 +215,7 @@ export interface Video {
   reviewed_at?: string
   likes_count: number
   views_count: number
+  comments_count: number
   heat_score: number
   duration: number
   file_size: number
@@ -222,6 +223,19 @@ export interface Video {
   user?: UserPublic
   created_at?: string
   updated_at?: string
+}
+
+export interface VideoComment {
+  id: number
+  video_id: number
+  user_id: number
+  content: string
+  user?: UserPublic
+  created_at?: string
+}
+
+export interface VideoCommentParams {
+  content: string
 }
 
 export interface VideoParams {

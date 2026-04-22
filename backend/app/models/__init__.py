@@ -4,7 +4,7 @@ from app.models.category import Category
 from app.models.product import Product
 from app.models.order import Order
 from app.models.system_setting import SystemSetting
-from app.models.video import PetVideo, VideoLike, VideoStatus
+from app.models.video import PetVideo, VideoLike, VideoStatus, VideoComment, VideoView
 
 __all__ = [
     "User", 
@@ -17,5 +17,7 @@ __all__ = [
     "SystemSetting",
     "PetVideo",
     "VideoLike",
-    "VideoStatus"
+    "VideoStatus",
+    "VideoComment",
+    "VideoView"
 ]

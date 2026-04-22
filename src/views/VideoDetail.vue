@@ -88,6 +88,60 @@
           <span class="pending-text">{{ t('video.waitForReview') }}</span>
         </div>
       </div>
+      
+      <div class="comments-section">
+        <h3 class="section-title">评论 ({{ comments.length }})</h3>
+        
+        <div class="comment-input-section" v-if="userStore.isLoggedIn">
+          <textarea 
+            v-model="newComment" 
+            placeholder="写下你的评论..." 
+            class="comment-input"
+            rows="3"
+            @keyup.enter.prevent="handleAddComment"
+          ></textarea>
+          <div class="comment-actions">
+            <button class="btn-comment" @click="handleAddComment" :disabled="!newComment.trim()">
+              发表评论
+            </button>
+          </div>
+        </div>
+        
+        <div v-if="commentsLoading" class="comments-loading">
+          <p>加载评论中...</p>
+        </div>
+        
+        <div v-else class="comments-list">
+          <div 
+            v-for="comment in comments" 
+            :key="comment.id" 
+            class="comment-item"
+          >
+            <div class="comment-avatar">
+              <img 
+                :src="getAvatarUrl(comment.user?.avatar_url)" 
+                :alt="getUsername(comment.user)" 
+                class="avatar-img"
+                v-if="comment.user?.avatar_url"
+              />
+              <div class="avatar-placeholder" v-else>
+                <span class="avatar-text">{{ getUsername(comment.user)[0].toUpperCase() }}</span>
+              </div>
+            </div>
+            <div class="comment-content">
+              <div class="comment-header">
+                <span class="comment-user">{{ getUsername(comment.user) }}</span>
+                <span class="comment-time">{{ formatDate(comment.created_at) }}</span>
+              </div>
+              <p class="comment-text">{{ comment.content }}</p>
+            </div>
+          </div>
+          
+          <div v-if="comments.length === 0" class="no-comments">
+            <p>暂无评论，快来发表第一条评论吧！</p>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -97,8 +151,9 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useUserStore } from '@/stores/user'
-import { getVideoById, likeVideo, unlikeVideo } from '@/api/video'
-import type { Video } from '@/types'
+import { getVideoById, likeVideo, unlikeVideo, getVideoComments, addVideoComment } from '@/api/video'
+import type { Video, VideoComment, UserPublic } from '@/types'
+import { getImageUrl } from '@/utils'
 
 const router = useRouter()
 const route = useRoute()
@@ -106,8 +161,10 @@ const { t } = useI18n()
 const userStore = useUserStore()
 
 const video = ref<Video | null>(null)
+const comments = ref<VideoComment[]>([])
+const newComment = ref('')
 const loading = ref(true)
-const liked = ref(false)
+const commentsLoading = ref(false)
 
 const videoId = computed(() => parseInt(route.params.id as string))
 
@@ -168,12 +225,56 @@ const toggleLike = async () => {
   }
 }
 
+const getAvatarUrl = (url?: string) => {
+  if (!url) return ''
+  return getImageUrl(url)
+}
+
+const getUsername = (user?: UserPublic) => {
+  if (!user) return '未知用户'
+  return user.nickname || user.username || '未知用户'
+}
+
+const fetchComments = async () => {
+  commentsLoading.value = true
+  try {
+    const data = await getVideoComments(videoId.value, { limit: 50 })
+    comments.value = data || []
+  } catch (error) {
+    console.error('Failed to fetch comments:', error)
+    comments.value = []
+  } finally {
+    commentsLoading.value = false
+  }
+}
+
+const handleAddComment = async () => {
+  if (!newComment.value.trim()) return
+  if (!userStore.isLoggedIn) {
+    alert(t('error.unauthorized'))
+    router.push('/login')
+    return
+  }
+  
+  try {
+    await addVideoComment(videoId.value, { content: newComment.value.trim() })
+    newComment.value = ''
+    if (video.value) {
+      video.value.comments_count = (video.value.comments_count || 0) + 1
+    }
+    fetchComments()
+  } catch (error) {
+    console.error('Failed to add comment:', error)
+  }
+}
+
 const fetchVideoDetail = async () => {
   loading.value = true
   
   try {
     const data = await getVideoById(videoId.value)
     video.value = data as unknown as Video
+    fetchComments()
   } catch (error) {
     console.error('Failed to fetch video:', error)
     alert(t('video.videoNotFound'))
@@ -464,12 +565,170 @@ onMounted(() => {
   padding-left: 30px;
 }
 
+.comments-section {
+  padding: 30px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.comments-section .section-title {
+  margin-bottom: 20px;
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: #5c3a21;
+}
+
+.comment-input-section {
+  margin-bottom: 25px;
+  padding-bottom: 25px;
+  border-bottom: 1px dashed #f5deb3;
+}
+
+.comment-input {
+  width: 100%;
+  padding: 12px 16px;
+  font-size: 1rem;
+  border: 2px solid #f5deb3;
+  border-radius: 12px;
+  background-color: white;
+  color: #5c3a21;
+  transition: all 0.3s ease;
+  outline: none;
+  resize: none;
+  font-family: inherit;
+  margin-bottom: 12px;
+}
+
+.comment-input:focus {
+  border-color: #87ceeb;
+  box-shadow: 0 0 0 3px rgba(135, 206, 235, 0.3);
+}
+
+.comment-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.btn-comment {
+  padding: 10px 25px;
+  font-size: 0.95rem;
+  font-weight: bold;
+  color: white;
+  background: linear-gradient(135deg, #87ceeb 0%, #6bb3d9 100%);
+  border: none;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-comment:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(135, 206, 235, 0.4);
+}
+
+.btn-comment:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.comments-loading {
+  text-align: center;
+  padding: 20px;
+  color: #8b7355;
+}
+
+.comments-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.comment-item {
+  display: flex;
+  gap: 12px;
+  padding: 15px;
+  background: #fffaf0;
+  border-radius: 12px;
+  border: 1px solid #f5deb3;
+}
+
+.comment-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.comment-avatar .avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.comment-avatar .avatar-placeholder {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #add8e6, #87ceeb);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.comment-avatar .avatar-text {
+  color: #5c3a21;
+  font-weight: bold;
+  font-size: 1rem;
+}
+
+.comment-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.comment-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.comment-user {
+  font-size: 0.95rem;
+  color: #5c3a21;
+  font-weight: 600;
+}
+
+.comment-time {
+  font-size: 0.8rem;
+  color: #8b7355;
+}
+
+.comment-text {
+  font-size: 0.95rem;
+  color: #5c3a21;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.no-comments {
+  text-align: center;
+  padding: 20px;
+  color: #8b7355;
+}
+
 @media (max-width: 768px) {
   .video-detail-page {
     padding: 20px;
   }
   
   .video-info-section {
+    padding: 20px;
+  }
+  
+  .comments-section {
     padding: 20px;
   }
   

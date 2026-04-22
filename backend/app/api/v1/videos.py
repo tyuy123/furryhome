@@ -16,7 +16,8 @@ from app.core import (
 from app.services import video_service
 from app.schemas.video import (
     VideoCreate, VideoUpdate, VideoReview,
-    VideoResponse, VideoPublic
+    VideoResponse, VideoPublic,
+    VideoCommentCreate, VideoCommentResponse
 )
 
 router = APIRouter(prefix="/videos", tags=["视频"])
@@ -271,4 +272,71 @@ def reject_video(
     return success_response(
         data=VideoResponse.model_validate(video),
         message="视频审核拒绝"
+    )
+
+
+@router.get("/{video_id}/comments")
+@limiter.limit("30/minute")
+def get_video_comments(
+    request: Request,
+    video_id: int,
+    skip: int = Query(0, ge=0),
+    limit: int = Query(20, ge=1, le=100),
+    db: Session = Depends(get_db)
+):
+    comments, total = video_service.get_comments(
+        db,
+        video_id=video_id,
+        skip=skip,
+        limit=limit
+    )
+    return pagination_response(
+        data=[VideoCommentResponse.model_validate(c) for c in comments],
+        total=total,
+        page=skip // limit + 1,
+        page_size=limit
+    )
+
+
+@router.post("/{video_id}/comments", status_code=201)
+@limiter.limit("20/minute")
+def create_video_comment(
+    request: Request,
+    video_id: int,
+    comment_data: VideoCommentCreate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    comment = video_service.create_comment(
+        db,
+        video_id=video_id,
+        user_id=current_user.id,
+        content=comment_data.content
+    )
+    
+    return success_response(
+        data=comment,
+        message="评论成功",
+        status_code=201
+    )
+
+
+@router.delete("/comments/{comment_id}", status_code=204)
+@limiter.limit("20/minute")
+def delete_video_comment(
+    request: Request,
+    comment_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    video_service.delete_comment(
+        db,
+        comment_id=comment_id,
+        user_id=current_user.id,
+        is_admin=current_user.is_admin
+    )
+    
+    return success_response(
+        message="删除评论成功",
+        status_code=204
     )

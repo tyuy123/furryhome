@@ -40,6 +40,7 @@ class VideoResponse(BaseModel):
     reviewed_at: Optional[datetime]
     likes_count: int
     views_count: int
+    comments_count: int = 0
     heat_score: int = 0
     duration: int
     file_size: int
@@ -62,6 +63,7 @@ class VideoPublic(BaseModel):
     pet_id: Optional[int]
     likes_count: int
     views_count: int
+    comments_count: int = 0
     heat_score: int = 0
     duration: int
     created_at: datetime
@@ -79,3 +81,22 @@ class VideoUploadResponse(BaseModel):
     thumbnail_url: Optional[str]
     status: str
     message: str
+
+
+class VideoCommentBase(BaseModel):
+    content: str = Field(..., min_length=1, max_length=500)
+
+
+class VideoCommentCreate(VideoCommentBase):
+    pass
+
+
+class VideoCommentResponse(VideoCommentBase):
+    id: int
+    video_id: int
+    user_id: int
+    created_at: datetime
+    user: Optional[UserPublic] = None
+
+    class Config:
+        from_attributes = True

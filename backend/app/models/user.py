@@ -25,6 +25,7 @@ class User(Base):
     orders = relationship("Order", back_populates="user", cascade="all, delete-orphan")
     videos = relationship("PetVideo", foreign_keys="PetVideo.user_id", back_populates="user", cascade="all, delete-orphan")
     video_likes = relationship("VideoLike", back_populates="user", cascade="all, delete-orphan")
+    video_comments = relationship("VideoComment", back_populates="user", cascade="all, delete-orphan")
 
     def __repr__(self):
         return f"<User {self.username}>"

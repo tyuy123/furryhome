@@ -27,6 +27,7 @@ class PetVideo(Base):
     reviewed_at = Column(DateTime)
     likes_count = Column(Integer, default=0)
     views_count = Column(Integer, default=0)
+    comments_count = Column(Integer, default=0)
     heat_score = Column(Integer, default=0)
     duration = Column(Integer, default=0)
     file_size = Column(Integer, default=0)
@@ -37,6 +38,7 @@ class PetVideo(Base):
     reviewer = relationship("User", foreign_keys=[review_by])
     pet = relationship("Pet", back_populates="videos")
     likes = relationship("VideoLike", back_populates="video", cascade="all, delete-orphan")
+    comments = relationship("VideoComment", back_populates="video", cascade="all, delete-orphan")
 
     def __repr__(self):
         return f"<PetVideo {self.title}>"
@@ -71,3 +73,20 @@ class VideoView(Base):
 
     def __repr__(self):
         return f"<VideoView video_id={self.video_id}, user_id={self.user_id}>"
+
+
+class VideoComment(Base):
+    __tablename__ = "video_comments"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    video_id = Column(Integer, ForeignKey("pet_videos.id"), nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    content = Column(Text, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    video = relationship("PetVideo", back_populates="comments")
+    user = relationship("User", back_populates="video_comments")
+
+    def __repr__(self):
+        return f"<VideoComment video_id={self.video_id}>"

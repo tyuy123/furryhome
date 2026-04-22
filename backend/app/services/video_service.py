@@ -254,5 +254,53 @@ class VideoService:
             "heat_score": heat_score
         }
 
+    def get_comments(
+        self,
+        db: Session,
+        video_id: int,
+        skip: int = 0,
+        limit: int = 20
+    ) -> Tuple[List[Any], int]:
+        self.get_by_id(db, video_id)
+        return video_repository.get_comments(db, video_id, skip, limit)
+
+    def create_comment(
+        self,
+        db: Session,
+        video_id: int,
+        user_id: int,
+        content: str
+    ) -> Dict[str, Any]:
+        from app.models.video import VideoComment
+        from sqlalchemy.orm import joinedload
+        
+        comment = video_repository.create_comment(db, video_id, user_id, content)
+        
+        comment_with_user = db.query(VideoComment).options(
+            joinedload(VideoComment.user)
+        ).filter(VideoComment.id == comment.id).first()
+        
+        return {
+            "id": comment_with_user.id,
+            "video_id": comment_with_user.video_id,
+            "content": comment_with_user.content,
+            "created_at": comment_with_user.created_at,
+            "user": {
+                "id": comment_with_user.user.id,
+                "username": comment_with_user.user.username,
+                "nickname": comment_with_user.user.nickname,
+                "avatar_url": comment_with_user.user.avatar_url
+            } if comment_with_user.user else None
+        }
+
+    def delete_comment(
+        self,
+        db: Session,
+        comment_id: int,
+        user_id: int,
+        is_admin: bool = False
+    ) -> bool:
+        return video_repository.delete_comment(db, comment_id, user_id, is_admin)
+
 
 video_service = VideoService()
