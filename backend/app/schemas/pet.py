@@ -24,7 +24,9 @@ class PetResponse(PetBase):
     id: int
     owner_id: int
     likes_count: int
+    views_count: int = 0
     comments_count: int
+    heat_score: int = 0
     is_featured: int
     created_at: datetime
     updated_at: datetime
@@ -41,7 +43,9 @@ class PetPublic(BaseModel):
     image_url: str
     description: Optional[str]
     likes_count: int
+    views_count: int = 0
     comments_count: int
+    heat_score: int = 0
     is_featured: int
     owner: Optional[UserPublic] = None
     created_at: Optional[datetime] = None

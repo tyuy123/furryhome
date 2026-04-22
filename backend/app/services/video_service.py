@@ -26,13 +26,15 @@ class VideoService:
         db: Session,
         skip: int = 0,
         limit: int = 20,
-        search: Optional[str] = None
+        search: Optional[str] = None,
+        sort_by: Optional[str] = None
     ) -> Tuple[List[PetVideo], int]:
         return video_repository.get_approved_videos(
             db,
             skip=skip,
             limit=limit,
-            search=search
+            search=search,
+            sort_by=sort_by
         )
 
     def get_user_videos(
@@ -81,6 +83,7 @@ class VideoService:
             status=VideoStatus.PENDING.value,
             likes_count=0,
             views_count=0,
+            heat_score=0,
             duration=video_data.duration,
             file_size=video_data.file_size
         )
@@ -169,8 +172,15 @@ class VideoService:
         
         return video
 
-    def increment_views(self, db: Session, video_id: int) -> int:
-        return video_repository.increment_views(db, video_id)
+    def increment_views(
+        self,
+        db: Session,
+        video_id: int,
+        user_id: Optional[int] = None,
+        session_id: Optional[str] = None
+    ) -> Tuple[int, int]:
+        self.get_by_id(db, video_id)
+        return video_repository.increment_views(db, video_id, user_id, session_id)
 
     def check_is_liked(
         self,
@@ -188,11 +198,12 @@ class VideoService:
     ) -> Dict[str, Any]:
         self.get_by_id(db, video_id)
         
-        liked, likes_count = video_repository.toggle_like(db, video_id, user_id)
+        liked, likes_count, heat_score = video_repository.toggle_like(db, video_id, user_id)
         
         return {
             "liked": liked,
-            "likes_count": likes_count
+            "likes_count": likes_count,
+            "heat_score": heat_score
         }
 
     def like(
@@ -207,14 +218,16 @@ class VideoService:
             video = self.get_by_id(db, video_id)
             return {
                 "liked": True,
-                "likes_count": video.likes_count
+                "likes_count": video.likes_count,
+                "heat_score": video.heat_score
             }
         
-        liked, likes_count = video_repository.toggle_like(db, video_id, user_id)
+        liked, likes_count, heat_score = video_repository.toggle_like(db, video_id, user_id)
         
         return {
             "liked": liked,
-            "likes_count": likes_count
+            "likes_count": likes_count,
+            "heat_score": heat_score
         }
 
     def unlike(
@@ -229,14 +242,16 @@ class VideoService:
             video = self.get_by_id(db, video_id)
             return {
                 "liked": False,
-                "likes_count": video.likes_count
+                "likes_count": video.likes_count,
+                "heat_score": video.heat_score
             }
         
-        liked, likes_count = video_repository.toggle_like(db, video_id, user_id)
+        liked, likes_count, heat_score = video_repository.toggle_like(db, video_id, user_id)
         
         return {
             "liked": liked,
-            "likes_count": likes_count
+            "likes_count": likes_count,
+            "heat_score": heat_score
         }
 
 

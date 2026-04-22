@@ -1,6 +1,7 @@
 from typing import Optional, List
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, Query, Request, Cookie
 from sqlalchemy.orm import Session
+import uuid
 
 from app.database import get_db
 from app.models import User
@@ -21,6 +22,12 @@ from app.schemas.video import (
 router = APIRouter(prefix="/videos", tags=["视频"])
 
 
+def get_or_create_session_id(session_id: Optional[str] = Cookie(None)) -> str:
+    if not session_id:
+        return str(uuid.uuid4())
+    return session_id
+
+
 @router.get("")
 @router.get("/")
 @limiter.limit("30/minute")
@@ -29,14 +36,24 @@ def get_approved_videos(
     skip: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
     search: Optional[str] = Query(None, min_length=1),
+    sort_by: Optional[str] = Query("heat", description="排序方式: heat(热度), views(观看数), likes(点赞数), time(时间)"),
     current_user: Optional[User] = Depends(get_optional_current_user),
     db: Session = Depends(get_db)
 ):
+    sort_map = {
+        "heat": "heat",
+        "views": "views",
+        "likes": "likes",
+        "time": "time"
+    }
+    sort_param = sort_map.get(sort_by, "heat")
+    
     videos, total = video_service.get_approved_videos(
         db,
         skip=skip,
         limit=limit,
-        search=search
+        search=search,
+        sort_by=sort_param
     )
     
     video_list = []
@@ -120,6 +137,7 @@ def get_video_detail(
     request: Request,
     video_id: int,
     current_user: Optional[User] = Depends(get_optional_current_user),
+    session_id: str = Depends(get_or_create_session_id),
     db: Session = Depends(get_db)
 ):
     video = video_service.get_by_id(db, video_id)
@@ -129,7 +147,8 @@ def get_video_detail(
             from app.core.exceptions import ForbiddenException
             raise ForbiddenException("该视频尚未通过审核")
     
-    video_service.increment_views(db, video_id)
+    user_id = current_user.id if current_user else None
+    video_service.increment_views(db, video_id, user_id=user_id, session_id=session_id)
     
     video_data = VideoPublic.model_validate(video)
     video_data.is_liked = video_service.check_is_liked(

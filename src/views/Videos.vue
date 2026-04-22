@@ -41,6 +41,10 @@
             <div class="video-status" :class="video.status">
               {{ getStatusText(video.status) }}
             </div>
+            <div class="heat-badge">
+              <span class="heat-icon">🔥</span>
+              <span class="heat-value">{{ video.heat_score }}</span>
+            </div>
           </div>
           
           <div class="video-info">
@@ -145,7 +149,8 @@ const fetchVideos = async (isLoadMore = false) => {
   try {
     const data = await getVideos({
       skip: isLoadMore ? skip.value : 0,
-      limit: limit.value
+      limit: limit.value,
+      sort_by: 'heat'
     })
     
     const videoList = (data as unknown as Video[]) || []
@@ -355,6 +360,26 @@ onMounted(() => {
 
 .video-status.rejected {
   background-color: #f44336;
+}
+
+.heat-badge {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  background: linear-gradient(135deg, #ff6b6b, #ffa500);
+  color: white;
+  padding: 3px 10px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8rem;
+  font-weight: bold;
+  box-shadow: 0 2px 6px rgba(255, 107, 107, 0.4);
+}
+
+.heat-icon {
+  font-size: 0.9rem;
 }
 
 .video-info {

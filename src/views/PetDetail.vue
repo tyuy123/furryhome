@@ -26,6 +26,14 @@
             </div>
             
             <div class="pet-stats">
+              <div class="stat-item">
+                <span class="stat-icon">🔥</span>
+                <span class="stat-value">{{ pet.heat_score || 0 }} 热度</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-icon">👁️</span>
+                <span class="stat-value">{{ pet.views || 0 }}</span>
+              </div>
               <div class="stat-item" @click="handleLike">
                 <span class="stat-icon">{{ isLiked ? '❤️' : '🤍' }}</span>
                 <span class="stat-value">{{ pet.likes }}</span>
@@ -138,6 +146,8 @@ const fetchPet = async () => {
       image: getImageUrl(data.image_url),
       description: data.description,
       likes: data.likes_count || 0,
+      views: data.views_count || 0,
+      heat_score: data.heat_score || 0,
       comments: data.comments_count || 0,
       is_liked: !!data.is_liked
     }
@@ -186,6 +196,7 @@ const handleLike = async () => {
     if (result) {
       isLiked.value = !!result.liked
       pet.value.likes = result.likes_count || 0
+      pet.value.heat_score = result.heat_score || 0
       pet.value.is_liked = !!result.liked
     }
   } catch (error) {

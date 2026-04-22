@@ -40,6 +40,7 @@ class VideoResponse(BaseModel):
     reviewed_at: Optional[datetime]
     likes_count: int
     views_count: int
+    heat_score: int = 0
     duration: int
     file_size: int
     created_at: datetime
@@ -61,6 +62,7 @@ class VideoPublic(BaseModel):
     pet_id: Optional[int]
     likes_count: int
     views_count: int
+    heat_score: int = 0
     duration: int
     created_at: datetime
     user: Optional[UserPublic] = None

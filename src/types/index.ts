@@ -82,7 +82,9 @@ export interface Pet {
   owner_id: number
   is_featured: number
   likes_count: number
+  views_count: number
   comments_count: number
+  heat_score: number
   is_liked?: boolean
   owner?: UserPublic
   created_at?: string
@@ -169,6 +171,7 @@ export interface PetParams {
   skip?: number
   limit?: number
   is_featured?: number
+  sort_by?: string
 }
 
 export interface ProductParams {
@@ -188,6 +191,7 @@ export interface OrderParams {
 export interface LikeResponse {
   liked: boolean
   likes_count: number
+  heat_score: number
 }
 
 export interface SearchResult {
@@ -211,6 +215,7 @@ export interface Video {
   reviewed_at?: string
   likes_count: number
   views_count: number
+  heat_score: number
   duration: number
   file_size: number
   is_liked?: boolean
@@ -224,6 +229,7 @@ export interface VideoParams {
   limit?: number
   search?: string
   status?: string
+  sort_by?: string
 }
 
 export interface VideoUploadParams {

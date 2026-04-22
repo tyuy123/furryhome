@@ -38,6 +38,10 @@
           
           <div class="video-stats">
             <div class="stat-item">
+              <span class="stat-icon">🔥</span>
+              <span class="stat-text">{{ video.heat_score }} 热度</span>
+            </div>
+            <div class="stat-item">
               <span class="stat-icon">👁️</span>
               <span class="stat-text">{{ video.views_count }} {{ t('video.views') }}</span>
             </div>
@@ -146,14 +150,18 @@ const toggleLike = async () => {
   if (!video.value) return
   
   try {
+    let result
     if (video.value.is_liked) {
-      await unlikeVideo(videoId.value)
+      result = await unlikeVideo(videoId.value)
       video.value.is_liked = false
-      video.value.likes_count = Math.max(0, video.value.likes_count - 1)
     } else {
-      await likeVideo(videoId.value)
+      result = await likeVideo(videoId.value)
       video.value.is_liked = true
-      video.value.likes_count += 1
+    }
+    
+    if (result) {
+      video.value.likes_count = result.likes_count
+      video.value.heat_score = result.heat_score
     }
   } catch (error) {
     console.error('Toggle like failed:', error)

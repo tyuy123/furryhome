@@ -3,8 +3,12 @@ from datetime import datetime
 from sqlalchemy.orm import Session
 from sqlalchemy import desc, or_
 
-from app.models.video import PetVideo, VideoLike, VideoStatus
+from app.models.video import PetVideo, VideoLike, VideoStatus, VideoView
 from app.repositories.base import BaseRepository
+
+
+LIKE_HEAT_BONUS = 10
+VIEW_HEAT_BONUS = 1
 
 
 class VideoRepository(BaseRepository[PetVideo, None, None]):
@@ -16,7 +20,8 @@ class VideoRepository(BaseRepository[PetVideo, None, None]):
         db: Session,
         skip: int = 0,
         limit: int = 20,
-        search: Optional[str] = None
+        search: Optional[str] = None,
+        sort_by: Optional[str] = None
     ) -> Tuple[List[PetVideo], int]:
         from sqlalchemy.orm import joinedload
         
@@ -34,7 +39,27 @@ class VideoRepository(BaseRepository[PetVideo, None, None]):
             )
         
         total = query.count()
-        videos = query.order_by(desc(PetVideo.created_at)).offset(skip).limit(limit).all()
+        
+        if sort_by == "heat":
+            videos = query.order_by(
+                desc(PetVideo.heat_score),
+                desc(PetVideo.created_at)
+            ).offset(skip).limit(limit).all()
+        elif sort_by == "views":
+            videos = query.order_by(
+                desc(PetVideo.views_count),
+                desc(PetVideo.created_at)
+            ).offset(skip).limit(limit).all()
+        elif sort_by == "likes":
+            videos = query.order_by(
+                desc(PetVideo.likes_count),
+                desc(PetVideo.created_at)
+            ).offset(skip).limit(limit).all()
+        else:
+            videos = query.order_by(
+                desc(PetVideo.heat_score),
+                desc(PetVideo.created_at)
+            ).offset(skip).limit(limit).all()
         
         return videos, total
 
@@ -109,21 +134,74 @@ class VideoRepository(BaseRepository[PetVideo, None, None]):
         db.refresh(video)
         return video
 
-    def increment_views(self, db: Session, video_id: int) -> int:
+    def check_has_viewed(
+        self,
+        db: Session,
+        video_id: int,
+        user_id: Optional[int] = None,
+        session_id: Optional[str] = None
+    ) -> bool:
+        query = db.query(VideoView).filter(VideoView.video_id == video_id)
+        
+        if user_id:
+            query = query.filter(VideoView.user_id == user_id)
+        elif session_id:
+            query = query.filter(
+                VideoView.user_id.is_(None),
+                VideoView.session_id == session_id
+            )
+        else:
+            return False
+        
+        return query.first() is not None
+
+    def record_view(
+        self,
+        db: Session,
+        video_id: int,
+        user_id: Optional[int] = None,
+        session_id: Optional[str] = None
+    ) -> Tuple[int, int]:
         video = db.query(PetVideo).filter(PetVideo.id == video_id).first()
         if not video:
-            return 0
+            return 0, 0
+        
+        video_view = VideoView(
+            video_id=video_id,
+            user_id=user_id,
+            session_id=session_id
+        )
+        db.add(video_view)
         
         video.views_count += 1
+        video.heat_score += VIEW_HEAT_BONUS
+        
         db.commit()
-        return video.views_count
+        db.refresh(video)
+        
+        return video.views_count, video.heat_score
+
+    def increment_views(
+        self,
+        db: Session,
+        video_id: int,
+        user_id: Optional[int] = None,
+        session_id: Optional[str] = None
+    ) -> Tuple[int, int]:
+        if self.check_has_viewed(db, video_id, user_id, session_id):
+            video = db.query(PetVideo).filter(PetVideo.id == video_id).first()
+            if video:
+                return video.views_count, video.heat_score
+            return 0, 0
+        
+        return self.record_view(db, video_id, user_id, session_id)
 
     def toggle_like(
         self,
         db: Session,
         video_id: int,
         user_id: int
-    ) -> Tuple[bool, int]:
+    ) -> Tuple[bool, int, int]:
         video = db.query(PetVideo).filter(PetVideo.id == video_id).first()
         if not video:
             raise ValueError("视频不存在")
@@ -136,15 +214,19 @@ class VideoRepository(BaseRepository[PetVideo, None, None]):
         if existing_like:
             db.delete(existing_like)
             video.likes_count = max(0, video.likes_count - 1)
+            video.heat_score = max(0, video.heat_score - LIKE_HEAT_BONUS)
             liked = False
         else:
             new_like = VideoLike(video_id=video_id, user_id=user_id)
             db.add(new_like)
             video.likes_count += 1
+            video.heat_score += LIKE_HEAT_BONUS
             liked = True
         
         db.commit()
-        return liked, video.likes_count
+        db.refresh(video)
+        
+        return liked, video.likes_count, video.heat_score
 
     def check_is_liked(
         self,
@@ -161,6 +243,20 @@ class VideoRepository(BaseRepository[PetVideo, None, None]):
         ).first()
         
         return existing_like is not None
+
+    def init_heat_score(self, db: Session, video_id: int) -> int:
+        video = db.query(PetVideo).filter(PetVideo.id == video_id).first()
+        if not video:
+            return 0
+        
+        video.heat_score = (
+            video.views_count * VIEW_HEAT_BONUS +
+            video.likes_count * LIKE_HEAT_BONUS
+        )
+        db.commit()
+        db.refresh(video)
+        
+        return video.heat_score
 
 
 video_repository = VideoRepository()

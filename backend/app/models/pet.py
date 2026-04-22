@@ -14,6 +14,8 @@ class Pet(Base):
     owner_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     likes_count = Column(Integer, default=0)
     comments_count = Column(Integer, default=0)
+    views_count = Column(Integer, default=0)
+    heat_score = Column(Integer, default=0)
     is_featured = Column(Integer, default=0)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
@@ -39,7 +41,23 @@ class PetLike(Base):
     user = relationship("User", back_populates="likes")
 
     def __repr__(self):
-        return f"<PetLike pet_id={self.pet_id}, user_id={self.user_id}>"
+        return f"<PetComment pet_id={self.pet_id}, user_id={self.user_id}>"
+
+
+class PetView(Base):
+    __tablename__ = "pet_views"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    pet_id = Column(Integer, ForeignKey("pets.id"), nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    session_id = Column(String(100), nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    pet = relationship("Pet")
+    user = relationship("User")
+
+    def __repr__(self):
+        return f"<PetView pet_id={self.pet_id}, user_id={self.user_id}>"
 
 
 class PetComment(Base):

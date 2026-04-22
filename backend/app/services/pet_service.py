@@ -16,7 +16,7 @@ from app.core.exceptions import (
 
 class PetService:
     def get_by_id(self, db: Session, pet_id: int) -> Optional[Pet]:
-        pet = pet_repository.get(db, id=pet_id)
+        pet = pet_repository.get_pet_by_id_with_owner(db, pet_id)
         if not pet:
             raise NotFoundException("宠物不存在")
         return pet
@@ -27,14 +27,16 @@ class PetService:
         skip: int = 0,
         limit: int = 20,
         is_featured: Optional[int] = None,
-        search: Optional[str] = None
+        search: Optional[str] = None,
+        sort_by: Optional[str] = "heat"
     ) -> List[Pet]:
         pets, _ = pet_repository.get_pets(
             db,
             skip=skip,
             limit=limit,
             is_featured=is_featured,
-            search=search
+            search=search,
+            sort_by=sort_by
         )
         return pets
 
@@ -44,18 +46,25 @@ class PetService:
         skip: int = 0,
         limit: int = 20,
         is_featured: Optional[int] = None,
-        search: Optional[str] = None
+        search: Optional[str] = None,
+        sort_by: Optional[str] = "heat"
     ) -> Tuple[List[Pet], int]:
         return pet_repository.get_pets(
             db,
             skip=skip,
             limit=limit,
             is_featured=is_featured,
-            search=search
+            search=search,
+            sort_by=sort_by
         )
 
-    def get_featured_pets(self, db: Session, limit: int = 8) -> List[Pet]:
-        return pet_repository.get_featured_pets(db, limit=limit)
+    def get_featured_pets(
+        self,
+        db: Session,
+        limit: int = 8,
+        sort_by: Optional[str] = "heat"
+    ) -> List[Pet]:
+        return pet_repository.get_featured_pets(db, limit=limit, sort_by=sort_by)
 
     def create_pet(
         self,
@@ -70,7 +79,9 @@ class PetService:
             is_featured=0,
             owner_id=owner_id,
             likes_count=0,
-            comments_count=0
+            comments_count=0,
+            views_count=0,
+            heat_score=0
         )
         
         db.add(pet)
@@ -122,26 +133,19 @@ class PetService:
     ) -> Dict[str, Any]:
         pet = self.get_by_id(db, pet_id)
         
-        existing_like = db.query(PetLike).filter(
-            PetLike.pet_id == pet_id,
-            PetLike.user_id == user_id
-        ).first()
-        
-        if existing_like:
+        if pet_repository.check_is_liked(db, pet_id, user_id):
             return {
                 "liked": True,
-                "likes_count": pet.likes_count
+                "likes_count": pet.likes_count,
+                "heat_score": pet.heat_score
             }
         
-        new_like = PetLike(pet_id=pet_id, user_id=user_id)
-        db.add(new_like)
-        pet.likes_count += 1
-        
-        db.commit()
+        liked, likes_count, heat_score = pet_repository.toggle_like(db, pet_id, user_id)
         
         return {
-            "liked": True,
-            "likes_count": pet.likes_count
+            "liked": liked,
+            "likes_count": likes_count,
+            "heat_score": heat_score
         }
     
     def unlike(
@@ -152,25 +156,19 @@ class PetService:
     ) -> Dict[str, Any]:
         pet = self.get_by_id(db, pet_id)
         
-        existing_like = db.query(PetLike).filter(
-            PetLike.pet_id == pet_id,
-            PetLike.user_id == user_id
-        ).first()
-        
-        if not existing_like:
+        if not pet_repository.check_is_liked(db, pet_id, user_id):
             return {
                 "liked": False,
-                "likes_count": pet.likes_count
+                "likes_count": pet.likes_count,
+                "heat_score": pet.heat_score
             }
         
-        db.delete(existing_like)
-        pet.likes_count = max(0, pet.likes_count - 1)
-        
-        db.commit()
+        liked, likes_count, heat_score = pet_repository.toggle_like(db, pet_id, user_id)
         
         return {
-            "liked": False,
-            "likes_count": pet.likes_count
+            "liked": liked,
+            "likes_count": likes_count,
+            "heat_score": heat_score
         }
     
     def check_is_liked(
@@ -179,15 +177,7 @@ class PetService:
         pet_id: int,
         user_id: Optional[int]
     ) -> bool:
-        if not user_id:
-            return False
-        
-        existing_like = db.query(PetLike).filter(
-            PetLike.pet_id == pet_id,
-            PetLike.user_id == user_id
-        ).first()
-        
-        return existing_like is not None
+        return pet_repository.check_is_liked(db, pet_id, user_id)
     
     def toggle_like(
         self,
@@ -197,27 +187,23 @@ class PetService:
     ) -> Dict[str, Any]:
         pet = self.get_by_id(db, pet_id)
         
-        existing_like = db.query(PetLike).filter(
-            PetLike.pet_id == pet_id,
-            PetLike.user_id == user_id
-        ).first()
-        
-        if existing_like:
-            db.delete(existing_like)
-            pet.likes_count = max(0, pet.likes_count - 1)
-            liked = False
-        else:
-            new_like = PetLike(pet_id=pet_id, user_id=user_id)
-            db.add(new_like)
-            pet.likes_count += 1
-            liked = True
-        
-        db.commit()
+        liked, likes_count, heat_score = pet_repository.toggle_like(db, pet_id, user_id)
         
         return {
             "liked": liked,
-            "likes_count": pet.likes_count
+            "likes_count": likes_count,
+            "heat_score": heat_score
         }
+
+    def increment_views(
+        self,
+        db: Session,
+        pet_id: int,
+        user_id: Optional[int] = None,
+        session_id: Optional[str] = None
+    ) -> Tuple[int, int]:
+        self.get_by_id(db, pet_id)
+        return pet_repository.increment_views(db, pet_id, user_id=user_id, session_id=session_id)
 
     def get_comments(
         self,
@@ -274,29 +260,20 @@ class PetService:
         comment_id: int,
         current_user: User
     ) -> None:
-        comment = db.query(PetComment).filter(PetComment.id == comment_id).first()
-        if not comment:
-            raise NotFoundException("评论不存在")
-        
-        if comment.user_id != current_user.id and not current_user.is_admin:
-            raise ForbiddenException("权限不足")
-        
-        pet = db.query(Pet).filter(Pet.id == comment.pet_id).first()
-        if pet:
-            pet.comments_count = max(0, pet.comments_count - 1)
-        
-        db.delete(comment)
-        db.commit()
+        pet_service.delete_comment(db, comment_id, current_user.id, current_user.is_admin)
 
-    def toggle_featured(self, db: Session, pet_id: int) -> Dict[str, Any]:
+    def toggle_featured(
+        self,
+        db: Session,
+        pet_id: int
+    ) -> Dict[str, Any]:
         pet = self.get_by_id(db, pet_id)
         
-        pet.is_featured = 1 if pet.is_featured == 0 else 0
-        db.commit()
+        is_featured, message = pet_repository.toggle_featured(db, pet_id)
         
         return {
-            "is_featured": pet.is_featured,
-            "message": "成功更新精选状态"
+            "is_featured": is_featured,
+            "message": message
         }
 
 

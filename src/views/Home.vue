@@ -225,17 +225,9 @@ const fetchProducts = async () => {
 const fetchFeaturedPets = async () => {
   loadingPets.value = true
   try {
-    const data = await getFeaturedPets({ limit: 8 })
+    const data = await getFeaturedPets({ limit: 8, sort_by: 'heat' })
     if (data && data.length > 0) {
-      allFeaturedPets.value = data.map(pet => ({
-        id: pet.id,
-        name: pet.name,
-        username: pet.owner?.nickname || pet.owner?.username || t('pet.unknownUser'),
-        likes: pet.likes_count || 0,
-        comments: pet.comments_count || 0,
-        image: getImageUrl(pet.image_url),
-        image_url: getImageUrl(pet.image_url)
-      }))
+      allFeaturedPets.value = data
     } else {
       allFeaturedPets.value = []
     }
@@ -250,7 +242,7 @@ const fetchFeaturedPets = async () => {
 const fetchFeaturedVideos = async () => {
   loadingVideos.value = true
   try {
-    const data = await getVideos({ limit: 4 })
+    const data = await getVideos({ limit: 4, sort_by: 'heat' })
     if (data && data.length > 0) {
       featuredVideos.value = data
     } else {

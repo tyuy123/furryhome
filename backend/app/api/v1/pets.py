@@ -1,6 +1,7 @@
 from typing import Optional, List
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, Query, Request, Cookie
 from sqlalchemy.orm import Session
+import uuid
 
 from app.database import get_db
 from app.models import User
@@ -23,6 +24,12 @@ from app.schemas.pet import CommentCreate, CommentResponse
 router = APIRouter(prefix="/pets", tags=["宠物"])
 
 
+def get_or_create_session_id(session_id: Optional[str] = Cookie(None)) -> str:
+    if not session_id:
+        return str(uuid.uuid4())
+    return session_id
+
+
 @router.get("")
 @router.get("/")
 @limiter.limit("20/minute")
@@ -32,14 +39,24 @@ def get_pets(
     limit: int = Query(20, ge=1, le=100),
     is_featured: Optional[int] = Query(None, ge=0, le=1),
     search: Optional[str] = Query(None, min_length=1),
+    sort_by: Optional[str] = Query("heat", description="排序方式: heat(热度), views(观看数), likes(点赞数), time(时间)"),
     db: Session = Depends(get_db)
 ):
+    sort_map = {
+        "heat": "heat",
+        "views": "views",
+        "likes": "likes",
+        "time": "time"
+    }
+    sort_param = sort_map.get(sort_by, "heat")
+    
     cache_key = cache_manager.build_list_key(
         CACHE_KEY_PETS_LIST,
         skip=skip,
         limit=limit,
         is_featured=is_featured,
-        search=search
+        search=search,
+        sort_by=sort_param
     )
     
     cached_data = cache_manager.get(cache_key)
@@ -51,7 +68,8 @@ def get_pets(
         skip=skip,
         limit=limit,
         is_featured=is_featured,
-        search=search
+        search=search,
+        sort_by=sort_param
     )
     
     result = pagination_response(
@@ -70,15 +88,24 @@ def get_pets(
 def get_featured_pets(
     request: Request,
     limit: int = Query(8, ge=1, le=20),
+    sort_by: Optional[str] = Query("heat", description="排序方式: heat(热度), views(观看数), likes(点赞数), time(时间)"),
     db: Session = Depends(get_db)
 ):
-    cache_key = f"{CACHE_KEY_FEATURED_PETS}:limit={limit}"
+    sort_map = {
+        "heat": "heat",
+        "views": "views",
+        "likes": "likes",
+        "time": "time"
+    }
+    sort_param = sort_map.get(sort_by, "heat")
+    
+    cache_key = f"{CACHE_KEY_FEATURED_PETS}:limit={limit}:sort={sort_param}"
     
     cached_data = cache_manager.get(cache_key)
     if cached_data is not None:
         return cached_data
     
-    pets = pet_service.get_featured_pets(db, limit=limit)
+    pets = pet_service.get_featured_pets(db, limit=limit, sort_by=sort_param)
     
     result = success_response(
         data=[PetPublic.model_validate(pet) for pet in pets],
@@ -95,9 +122,13 @@ def get_pet(
     request: Request,
     pet_id: int,
     current_user: Optional[User] = Depends(get_optional_current_user),
+    session_id: str = Depends(get_or_create_session_id),
     db: Session = Depends(get_db)
 ):
     pet = pet_service.get_by_id(db, pet_id)
+    
+    user_id = current_user.id if current_user else None
+    pet_service.increment_views(db, pet_id, user_id=user_id, session_id=session_id)
     
     pet_data = PetResponse.model_validate(pet)
     pet_data.is_liked = pet_service.check_is_liked(

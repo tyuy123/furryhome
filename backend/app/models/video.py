@@ -27,6 +27,7 @@ class PetVideo(Base):
     reviewed_at = Column(DateTime)
     likes_count = Column(Integer, default=0)
     views_count = Column(Integer, default=0)
+    heat_score = Column(Integer, default=0)
     duration = Column(Integer, default=0)
     file_size = Column(Integer, default=0)
     created_at = Column(DateTime, default=datetime.utcnow)
@@ -54,3 +55,19 @@ class VideoLike(Base):
 
     def __repr__(self):
         return f"<VideoLike video_id={self.video_id}, user_id={self.user_id}>"
+
+
+class VideoView(Base):
+    __tablename__ = "video_views"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    video_id = Column(Integer, ForeignKey("pet_videos.id"), nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    session_id = Column(String(100), nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    video = relationship("PetVideo")
+    user = relationship("User")
+
+    def __repr__(self):
+        return f"<VideoView video_id={self.video_id}, user_id={self.user_id}>"
