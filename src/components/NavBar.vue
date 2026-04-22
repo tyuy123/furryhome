@@ -33,6 +33,14 @@
         </div>
         <div 
           class="nav-item"
+          :class="{ active: isActive('/videos') }"
+          @click="goVideos"
+        >
+          <div class="nav-icon video-icon">🎬</div>
+          <span class="nav-text">{{ t('video.title') }}</span>
+        </div>
+        <div 
+          class="nav-item"
           @click="goProducts"
         >
           <div class="nav-icon shop-icon">🛍️</div>
@@ -69,6 +77,14 @@
             </div>
           </div>
           <div v-if="isDropdownOpen" class="dropdown-menu">
+            <div class="dropdown-item" @click="goMyVideos">
+              <span class="dropdown-icon">🎬</span>
+              <span>{{ t('video.myVideos') }}</span>
+            </div>
+            <div class="dropdown-item" @click="goVideoUpload">
+              <span class="dropdown-icon">📤</span>
+              <span>{{ t('video.uploadNew') }}</span>
+            </div>
             <div class="dropdown-item" @click="goOrders">
               <span class="dropdown-icon">📦</span>
               <span>{{ t('nav.orders') }}</span>
@@ -124,6 +140,10 @@ const goProducts = () => {
   router.push('/products')
 }
 
+const goVideos = () => {
+  router.push('/videos')
+}
+
 const goCart = () => {
   router.push('/cart')
 }
@@ -135,6 +155,16 @@ const goLogin = () => {
 const goOrders = () => {
   isDropdownOpen.value = false
   router.push('/orders')
+}
+
+const goMyVideos = () => {
+  isDropdownOpen.value = false
+  router.push('/videos/my')
+}
+
+const goVideoUpload = () => {
+  isDropdownOpen.value = false
+  router.push('/video-upload')
 }
 
 const toggleDropdown = () => {
@@ -266,6 +296,10 @@ const handleSearch = async () => {
 
 .shop-icon {
   background-color: #ffdab9;
+}
+
+.video-icon {
+  background-color: #e6e6fa;
 }
 
 .cart-icon {

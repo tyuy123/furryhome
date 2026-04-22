@@ -45,6 +45,12 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '订单管理' }
       },
       {
+        path: 'videos',
+        name: 'Videos',
+        component: () => import('@/views/Videos.vue'),
+        meta: { title: '视频审核' }
+      },
+      {
         path: 'settings',
         name: 'Settings',
         component: () => import('@/views/Settings.vue'),

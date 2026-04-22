@@ -15,6 +15,10 @@ from app.schemas.product import (
 from app.schemas.order import (
     OrderBase, OrderCreate, OrderUpdate, OrderResponse
 )
+from app.schemas.video import (
+    VideoBase, VideoCreate, VideoUpdate, VideoReview,
+    VideoResponse, VideoPublic, VideoUploadResponse
+)
 
 __all__ = [
     "UserBase", "UserCreate", "UserLogin", "UserUpdate",
@@ -23,5 +27,7 @@ __all__ = [
     "CommentBase", "CommentCreate", "CommentResponse",
     "CategoryBase", "CategoryCreate", "CategoryUpdate", "CategoryResponse",
     "ProductBase", "ProductCreate", "ProductUpdate", "ProductResponse", "ProductPublic",
-    "OrderBase", "OrderCreate", "OrderUpdate", "OrderResponse"
+    "OrderBase", "OrderCreate", "OrderUpdate", "OrderResponse",
+    "VideoBase", "VideoCreate", "VideoUpdate", "VideoReview",
+    "VideoResponse", "VideoPublic", "VideoUploadResponse"
 ]

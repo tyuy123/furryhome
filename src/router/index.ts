@@ -56,6 +56,30 @@ const routes: RouteRecordRaw[] = [
     name: 'Orders',
     component: () => import('@/views/Orders.vue'),
     meta: { title: '我的订单', requiresAuth: true }
+  },
+  {
+    path: '/videos',
+    name: 'Videos',
+    component: () => import('@/views/Videos.vue'),
+    meta: { title: '宠物视频', requiresAuth: false }
+  },
+  {
+    path: '/videos/:id',
+    name: 'VideoDetail',
+    component: () => import('@/views/VideoDetail.vue'),
+    meta: { title: '视频详情', requiresAuth: false }
+  },
+  {
+    path: '/videos/my',
+    name: 'MyVideos',
+    component: () => import('@/views/MyVideos.vue'),
+    meta: { title: '我的视频', requiresAuth: true }
+  },
+  {
+    path: '/video-upload',
+    name: 'VideoUpload',
+    component: () => import('@/views/VideoUpload.vue'),
+    meta: { title: '上传视频', requiresAuth: true }
   }
 ]
 

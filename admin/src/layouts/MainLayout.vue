@@ -38,6 +38,10 @@
           <el-icon><Notebook /></el-icon>
           <span>订单管理</span>
         </el-menu-item>
+        <el-menu-item index="/videos">
+          <el-icon><VideoCamera /></el-icon>
+          <span>视频审核</span>
+        </el-menu-item>
         <el-menu-item index="/settings">
           <el-icon><Setting /></el-icon>
           <span>系统设置</span>
@@ -96,7 +100,8 @@ import {
   Setting,
   Fold,
   Expand,
-  ArrowDown
+  ArrowDown,
+  VideoCamera
 } from '@element-plus/icons-vue'
 
 const route = useRoute()

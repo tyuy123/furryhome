@@ -21,6 +21,7 @@ class Pet(Base):
     owner = relationship("User", back_populates="pets")
     likes = relationship("PetLike", back_populates="pet", cascade="all, delete-orphan")
     comments = relationship("PetComment", back_populates="pet", cascade="all, delete-orphan")
+    videos = relationship("PetVideo", back_populates="pet", cascade="all, delete-orphan")
 
     def __repr__(self):
         return f"<Pet {self.name}>"

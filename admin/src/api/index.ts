@@ -5,5 +5,6 @@ import * as product from './product'
 import * as order from './order'
 import * as stats from './stats'
 import * as settings from './settings'
+import * as video from './video'
 
-export { auth, user, pet, product, order, stats, settings }
+export { auth, user, pet, product, order, stats, settings, video }
