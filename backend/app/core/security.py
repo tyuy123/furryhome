@@ -12,6 +12,10 @@ from app.database import get_db
 from app.models import User
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl=f"{settings.API_PREFIX}/auth/login")
+oauth2_scheme_optional = OAuth2PasswordBearer(
+    tokenUrl=f"{settings.API_PREFIX}/auth/login", 
+    auto_error=False
+)
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
@@ -93,7 +97,7 @@ async def get_current_user(
 
 async def get_optional_current_user(
     db: Session = Depends(get_db),
-    token: Optional[str] = Depends(oauth2_scheme)
+    token: Optional[str] = Depends(oauth2_scheme_optional)
 ) -> Optional[User]:
     if not token:
         return None

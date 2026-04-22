@@ -1675,3 +1675,64 @@ sqlalchemy.exc.InvalidRequestError: One or more mappers failed to initialize - c
 2026-04-22 20:56:25 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets/featured | status=200 | duration=0.006s | user=guest
 2026-04-22 20:56:28 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/videos | status=401 | duration=0.002s | user=guest
 2026-04-22 20:56:32 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/videos | status=401 | duration=0.002s | user=guest
+2026-04-22 21:02:29 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/featured | status=200 | duration=0.018s | user=guest
+2026-04-22 21:02:29 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets/featured | status=200 | duration=0.021s | user=guest
+2026-04-22 21:02:31 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/videos | status=401 | duration=0.002s | user=guest
+2026-04-22 21:02:34 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets/featured | status=200 | duration=0.004s | user=guest
+2026-04-22 21:02:34 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/featured | status=200 | duration=0.006s | user=guest
+2026-04-22 21:04:56 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/videos | status=401 | duration=0.003s | user=guest
+2026-04-22 21:08:40 | INFO | furryhome | FurryHome Pet Community 关闭
+2026-04-22 21:08:43 | INFO | furryhome | FurryHome Pet Community v1.0.0 启动成功
+2026-04-22 21:08:43 | INFO | furryhome | API 文档: http://localhost:8000/docs
+2026-04-22 21:08:49 | INFO | furryhome | FurryHome Pet Community 关闭
+2026-04-22 21:08:52 | INFO | furryhome | FurryHome Pet Community v1.0.0 启动成功
+2026-04-22 21:08:52 | INFO | furryhome | API 文档: http://localhost:8000/docs
+2026-04-22 21:10:07 | INFO | furryhome | Redis cache connected: localhost:6379, db=0
+2026-04-22 21:10:07 | INFO | furryhome | Redis cache connected: localhost:6379, db=0
+2026-04-22 21:10:07 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets/featured | status=200 | duration=0.289s | user=guest
+2026-04-22 21:10:07 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/featured | status=200 | duration=0.323s | user=guest
+2026-04-22 21:10:09 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/videos | status=200 | duration=0.022s | user=guest
+2026-04-22 21:10:19 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/videos/1 | status=200 | duration=0.030s | user=guest
+2026-04-22 21:10:19 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/20260422205431_d247239c.mp4 | status=304 | duration=0.081s | user=guest
+2026-04-22 21:10:24 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/videos | status=200 | duration=0.011s | user=guest
+2026-04-22 21:10:27 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/featured | status=200 | duration=0.004s | user=guest
+2026-04-22 21:10:28 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets/featured | status=200 | duration=0.229s | user=guest
+2026-04-22 21:10:35 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/videos | status=200 | duration=0.011s | user=guest
+2026-04-22 21:10:37 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets/featured | status=200 | duration=0.005s | user=guest
+2026-04-22 21:10:37 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/featured | status=200 | duration=0.006s | user=guest
+2026-04-22 21:10:47 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/auth/login | status=200 | duration=0.343s | user=guest
+2026-04-22 21:10:47 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=200 | duration=0.018s | user=guest
+2026-04-22 21:10:47 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/featured | status=200 | duration=0.007s | user=guest
+2026-04-22 21:10:47 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets/featured | status=200 | duration=0.007s | user=guest
+2026-04-22 21:10:48 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/videos | status=200 | duration=0.019s | user=guest
+2026-04-22 21:10:50 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets | status=200 | duration=0.021s | user=guest
+2026-04-22 21:11:10 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/upload/video | status=200 | duration=0.101s | user=guest
+2026-04-22 21:11:11 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/videos/my | status=200 | duration=0.022s | user=guest
+2026-04-22 21:11:18 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=200 | duration=0.008s | user=guest
+2026-04-22 21:11:18 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/videos/review | status=200 | duration=0.020s | user=guest
+2026-04-22 21:11:24 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/20260422211110_f5a5d941.mp4 | status=200 | duration=0.002s | user=guest
+2026-04-22 21:11:52 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/videos/2/reject | status=200 | duration=0.023s | user=guest
+2026-04-22 21:11:52 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/videos/review | status=200 | duration=0.013s | user=guest
+2026-04-22 21:12:02 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=200 | duration=0.009s | user=guest
+2026-04-22 21:12:02 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/videos/my | status=200 | duration=0.015s | user=guest
+2026-04-22 21:12:05 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/videos/2 | status=200 | duration=0.023s | user=guest
+2026-04-22 21:12:05 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/20260422211110_f5a5d941.mp4 | status=200 | duration=0.002s | user=guest
+2026-04-22 21:12:09 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/videos/2/like | status=200 | duration=0.029s | user=guest
+2026-04-22 21:12:10 | INFO | furryhome.request | 127.0.0.1 | DELETE /api/v1/videos/2/like | status=200 | duration=0.026s | user=guest
+2026-04-22 21:12:12 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/videos/my | status=200 | duration=0.014s | user=guest
+2026-04-22 21:12:22 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets | status=200 | duration=0.004s | user=guest
+2026-04-22 21:12:53 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/upload/video | status=200 | duration=0.103s | user=guest
+2026-04-22 21:12:54 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/videos/my | status=200 | duration=0.019s | user=guest
+2026-04-22 21:13:02 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=200 | duration=0.009s | user=guest
+2026-04-22 21:13:02 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/videos/review | status=200 | duration=0.020s | user=guest
+2026-04-22 21:13:06 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/20260422211253_54cda618.mp4 | status=200 | duration=0.003s | user=guest
+2026-04-22 21:13:16 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/videos/3/approve | status=200 | duration=0.021s | user=guest
+2026-04-22 21:13:16 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/videos/review | status=200 | duration=0.016s | user=guest
+2026-04-22 21:13:30 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=200 | duration=0.008s | user=guest
+2026-04-22 21:13:30 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/videos/my | status=200 | duration=0.016s | user=guest
+2026-04-22 21:13:33 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets | status=200 | duration=0.004s | user=guest
+2026-04-22 21:13:35 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/videos/my | status=200 | duration=0.016s | user=guest
+2026-04-22 21:13:36 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/videos | status=200 | duration=0.016s | user=guest
+2026-04-22 21:13:40 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/videos/3 | status=200 | duration=0.024s | user=guest
+2026-04-22 21:13:40 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/20260422211253_54cda618.mp4 | status=200 | duration=0.002s | user=guest
+2026-04-22 21:13:50 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/videos | status=200 | duration=0.016s | user=guest
