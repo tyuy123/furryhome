@@ -1033,3 +1033,33 @@
 2026-04-22 08:45:51 | INFO | furryhome | FurryHome Pet Community v1.0.0 启动成功
 2026-04-22 08:45:51 | INFO | furryhome | API 文档: http://localhost:8000/docs
 2026-04-22 10:08:06 | INFO | furryhome | FurryHome Pet Community 关闭
+2026-04-22 10:31:18 | INFO | furryhome | FurryHome Pet Community v1.0.0 启动成功
+2026-04-22 10:31:18 | INFO | furryhome | API 文档: http://localhost:8000/docs
+2026-04-22 10:31:32 | INFO | furryhome | Redis cache connected: localhost:6379, db=0
+2026-04-22 10:31:32 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/featured | status=200 | duration=2.157s | user=guest
+2026-04-22 10:31:37 | WARNING | furryhome | Redis get error: Timeout reading from socket
+2026-04-22 10:31:42 | WARNING | furryhome | Redis set error: Timeout reading from socket
+2026-04-22 10:31:42 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets/featured | status=200 | duration=12.292s | user=guest
+2026-04-22 10:31:42 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/20260421235610_ecf82218.png | status=304 | duration=0.089s | user=guest
+2026-04-22 10:31:42 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/20260421114745_82076907.jpg | status=304 | duration=0.090s | user=guest
+2026-04-22 10:31:42 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/20260421114248_fb5e3bf6.png | status=304 | duration=0.089s | user=guest
+2026-04-22 10:31:43 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/auth/login | status=200 | duration=0.379s | user=guest
+2026-04-22 10:31:43 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=200 | duration=0.016s | user=guest
+2026-04-22 10:31:57 | WARNING | furryhome | Redis get error: Timeout reading from socket
+2026-04-22 10:31:59 | WARNING | furryhome | Redis get error: Timeout reading from socket
+2026-04-22 10:32:02 | WARNING | furryhome | Redis set error: Timeout reading from socket
+2026-04-22 10:32:03 | WARNING | furryhome | Redis get error: Timeout reading from socket
+2026-04-22 10:32:04 | WARNING | furryhome | Redis set error: Timeout reading from socket
+2026-04-22 10:32:08 | WARNING | furryhome | Redis set error: Timeout reading from socket
+2026-04-22 10:32:37 | WARNING | furryhome | Redis get error: Timeout reading from socket
+2026-04-22 10:32:42 | WARNING | furryhome | Redis set error: Timeout reading from socket
+2026-04-22 10:32:43 | WARNING | furryhome | Redis get error: Timeout reading from socket
+2026-04-22 10:32:49 | WARNING | furryhome | Redis set error: Timeout reading from socket
+2026-04-22 10:33:01 | WARNING | furryhome | Redis delete_pattern error: Timeout reading from socket
+2026-04-22 10:33:02 | WARNING | furryhome | Redis delete_pattern error: Timeout reading from socket
+2026-04-22 10:33:03 | WARNING | furryhome | Redis delete_pattern error: Timeout reading from socket
+2026-04-22 10:33:04 | WARNING | furryhome | Redis delete_pattern error: Timeout reading from socket
+2026-04-22 10:33:06 | WARNING | furryhome | Redis get error: Timeout reading from socket
+2026-04-22 10:33:06 | WARNING | furryhome | Redis get error: Timeout reading from socket
+2026-04-22 10:33:11 | WARNING | furryhome | Redis set error: Timeout reading from socket
+2026-04-22 10:33:11 | WARNING | furryhome | Redis set error: Timeout reading from socket
