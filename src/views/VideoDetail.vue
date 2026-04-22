@@ -95,7 +95,6 @@ import { useI18n } from 'vue-i18n'
 import { useUserStore } from '@/stores/user'
 import { getVideoById, likeVideo, unlikeVideo } from '@/api/video'
 import type { Video } from '@/types'
-import { ElMessage } from 'element-plus'
 
 const router = useRouter()
 const route = useRoute()
@@ -139,7 +138,7 @@ const handlePlay = () => {
 
 const toggleLike = async () => {
   if (!userStore.isLoggedIn) {
-    ElMessage.warning(t('error.unauthorized'))
+    alert(t('error.unauthorized'))
     router.push('/login')
     return
   }
@@ -169,7 +168,7 @@ const fetchVideoDetail = async () => {
     video.value = data as unknown as Video
   } catch (error) {
     console.error('Failed to fetch video:', error)
-    ElMessage.error(t('video.videoNotFound'))
+    alert(t('video.videoNotFound'))
   } finally {
     loading.value = false
   }

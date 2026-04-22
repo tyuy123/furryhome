@@ -93,7 +93,6 @@ import { useUserStore } from '@/stores/user'
 import { uploadVideo } from '@/api/video'
 import { getPets } from '@/api/pet'
 import type { Pet } from '@/types'
-import { ElMessage } from 'element-plus'
 
 const router = useRouter()
 const { t } = useI18n()
@@ -170,7 +169,7 @@ const handleSubmit = async () => {
   if (!canSubmit.value || uploading.value) return
   
   if (!userStore.isLoggedIn) {
-    ElMessage.warning(t('error.unauthorized'))
+    alert(t('error.unauthorized'))
     router.push('/login')
     return
   }
@@ -186,14 +185,14 @@ const handleSubmit = async () => {
       pet_id: form.pet_id || undefined
     })
     
-    ElMessage.success(t('video.uploadSuccess') + '. ' + t('video.waitForReview'))
+    alert(t('video.uploadSuccess') + '. ' + t('video.waitForReview'))
     
     router.push('/videos/my')
     
   } catch (error) {
     console.error('Upload failed:', error)
     const err = error as Error
-    ElMessage.error(err.message || t('video.uploadFailed'))
+    alert(err.message || t('video.uploadFailed'))
   } finally {
     uploading.value = false
   }

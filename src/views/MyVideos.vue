@@ -116,7 +116,6 @@ import { useI18n } from 'vue-i18n'
 import { getMyVideos, deleteVideo } from '@/api/video'
 import type { Video } from '@/types'
 import { getImageUrl } from '@/utils'
-import { ElMessage } from 'element-plus'
 
 const router = useRouter()
 const { t } = useI18n()
@@ -209,11 +208,11 @@ const confirmDelete = async () => {
   
   try {
     await deleteVideo(videoToDelete.value.id)
-    ElMessage.success('删除成功')
+    alert('删除成功')
     videos.value = videos.value.filter(v => v.id !== videoToDelete.value!.id)
   } catch (error) {
     console.error('Delete failed:', error)
-    ElMessage.error('删除失败')
+    alert('删除失败')
   } finally {
     showDeleteModal.value = false
     videoToDelete.value = null
