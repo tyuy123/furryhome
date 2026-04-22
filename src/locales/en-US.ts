@@ -223,6 +223,8 @@ export const enUS: LocaleMessages = {
     exploreShop: 'Explore Shop',
     featuredPetsSection: 'Featured Pet Moments This Week',
     noFeaturedPets: 'No featured pets yet',
+    featuredVideosSection: 'Featured Pet Videos This Week',
+    noFeaturedVideos: 'No featured videos yet',
     featuredProductsSection: 'Featured Products for Furry Friends',
     viewMore: 'View More',
     uploadPetTitle: 'Upload Pet Photo',

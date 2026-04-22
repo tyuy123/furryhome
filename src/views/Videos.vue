@@ -299,7 +299,7 @@ onMounted(() => {
   position: relative;
   width: 100%;
   padding-top: 56.25%;
-  background-color: #f5f5f5;
+  background-color: #1a1a2e;
 }
 
 .thumbnail-img {
@@ -308,7 +308,7 @@ onMounted(() => {
   left: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .video-overlay {

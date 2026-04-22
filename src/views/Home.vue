@@ -27,22 +27,22 @@
         </div>
       </section>
       
-      <section class="pets-section top-right">
+      <section class="videos-section top-right">
         <div class="section-header">
-          <h2 class="section-title">{{ t('home.featuredPetsSection') }}</h2>
+          <h2 class="section-title">{{ t('home.featuredVideosSection') }}</h2>
           <div class="decoration">
             <span class="arrow">↶</span>
             <span class="heart">❤️</span>
           </div>
         </div>
-        <div class="pet-cards horizontal">
-          <div v-if="loadingPets" class="loading-placeholder">
+        <div class="video-cards horizontal">
+          <div v-if="loadingVideos" class="loading-placeholder">
             <span>{{ t('common.loading') }}</span>
           </div>
           <template v-else>
-            <PetCard v-for="pet in topRightPets" :key="pet.id" :pet="pet" @view-detail="handleViewPetDetail" />
-            <div v-if="topRightPets.length === 0" class="empty-pets">
-              <span>{{ t('home.noFeaturedPets') }}</span>
+            <VideoCard v-for="video in featuredVideos" :key="video.id" :video="video" @view-detail="handleViewVideoDetail" />
+            <div v-if="featuredVideos.length === 0" class="empty-videos">
+              <span>{{ t('home.noFeaturedVideos') }}</span>
             </div>
           </template>
         </div>
@@ -156,8 +156,10 @@ import { useUserStore } from '@/stores/user'
 import { useCartStore } from '@/stores/cart'
 import { getFeaturedPets, uploadImage, createPet } from '@/api/pet'
 import { getFeaturedProducts } from '@/api/product'
+import { getVideos } from '@/api/video'
 import { getImageUrl, getDefaultProducts } from '@/utils'
 import PetCard from '@/components/PetCard.vue'
+import VideoCard from '@/components/VideoCard.vue'
 import ProductCard from '@/components/ProductCard.vue'
 
 const router = useRouter()
@@ -168,9 +170,11 @@ const cartStore = useCartStore()
 const products = ref([])
 const loadingProducts = ref(false)
 const loadingPets = ref(false)
+const loadingVideos = ref(false)
 const uploading = ref(false)
 
 const allFeaturedPets = ref([])
+const featuredVideos = ref([])
 
 const fileInputRef = ref(null)
 const previewImage = ref('')
@@ -240,6 +244,23 @@ const fetchFeaturedPets = async () => {
     allFeaturedPets.value = []
   } finally {
     loadingPets.value = false
+  }
+}
+
+const fetchFeaturedVideos = async () => {
+  loadingVideos.value = true
+  try {
+    const data = await getVideos({ limit: 4 })
+    if (data && data.length > 0) {
+      featuredVideos.value = data
+    } else {
+      featuredVideos.value = []
+    }
+  } catch (error) {
+    console.error('Failed to fetch videos:', error)
+    featuredVideos.value = []
+  } finally {
+    loadingVideos.value = false
   }
 }
 
@@ -329,9 +350,14 @@ const handleViewPetDetail = (pet: { id: number }) => {
   router.push(`/pets/${pet.id}`)
 }
 
+const handleViewVideoDetail = (videoId: number) => {
+  router.push(`/videos/${videoId}`)
+}
+
 onMounted(() => {
   fetchProducts()
   fetchFeaturedPets()
+  fetchFeaturedVideos()
 })
 </script>
 
@@ -452,7 +478,8 @@ onMounted(() => {
   background-color: #e0e0e0;
 }
 
-.pets-section {
+.pets-section,
+.videos-section {
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -523,17 +550,20 @@ onMounted(() => {
   color: white;
 }
 
-.pet-cards {
+.pet-cards,
+.video-cards {
   display: grid;
   gap: 20px;
   align-items: start;
 }
 
-.pet-cards.horizontal {
+.pet-cards.horizontal,
+.video-cards.horizontal {
   grid-template-columns: repeat(4, 1fr);
 }
 
-.empty-pets {
+.empty-pets,
+.empty-videos {
   grid-column: 1 / -1;
   text-align: center;
   padding: 40px;

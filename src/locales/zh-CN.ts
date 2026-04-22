@@ -223,6 +223,8 @@ export const zhCN: LocaleMessages = {
     exploreShop: '探索商城',
     featuredPetsSection: '本周精选宠物瞬间',
     noFeaturedPets: '暂无精选宠物',
+    featuredVideosSection: '本周精选宠物视频',
+    noFeaturedVideos: '暂无精选视频',
     featuredProductsSection: '毛孩子精品推荐',
     viewMore: '查看更多',
     uploadPetTitle: '上传宠物照片',

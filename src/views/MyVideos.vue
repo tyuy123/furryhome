@@ -415,12 +415,17 @@ onMounted(() => {
   width: 220px;
   min-width: 220px;
   cursor: pointer;
+  padding-top: 56.25%;
+  background-color: #1a1a2e;
 }
 
 .thumbnail-img {
+  position: absolute;
+  top: 0;
+  left: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .video-status {
@@ -620,13 +625,16 @@ onMounted(() => {
     min-width: auto;
     padding-top: 56.25%;
     position: relative;
+    background-color: #1a1a2e;
   }
   
   .thumbnail-img {
     position: absolute;
     top: 0;
     left: 0;
+    width: 100%;
     height: 100%;
+    object-fit: contain;
   }
 }
 </style>
