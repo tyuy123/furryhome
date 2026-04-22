@@ -98,7 +98,7 @@ const handleClick = () => {
 .video-thumbnail {
   position: relative;
   width: 100%;
-  padding-top: 100%;
+  padding-top: 133.33%;
   overflow: hidden;
   flex-shrink: 0;
   background-color: #1a1a2e;

@@ -5,7 +5,18 @@ from typing import Optional
 from datetime import datetime
 from logging.handlers import RotatingFileHandler
 
-from app.core.setting_manager import is_log_info_enabled, is_log_request_enabled
+
+class DynamicFilter(logging.Filter):
+    def filter(self, record):
+        from app.core.setting_manager import is_log_info_enabled, is_log_request_enabled
+        
+        if hasattr(record, 'is_request_log') and record.is_request_log:
+            return is_log_request_enabled()
+        
+        if record.levelno >= logging.ERROR:
+            return True
+        
+        return is_log_info_enabled()
 
 
 def setup_logger(
@@ -16,6 +27,9 @@ def setup_logger(
     logger = logging.getLogger(name)
     logger.setLevel(log_level)
     logger.propagate = False
+    
+    if logger.handlers:
+        logger.handlers.clear()
     
     if not os.path.exists(log_dir):
         os.makedirs(log_dir)
@@ -28,6 +42,7 @@ def setup_logger(
     console_handler = logging.StreamHandler(sys.stdout)
     console_handler.setFormatter(formatter)
     console_handler.setLevel(log_level)
+    console_handler.addFilter(DynamicFilter())
     logger.addHandler(console_handler)
     
     info_file = os.path.join(log_dir, "info.log")
@@ -39,6 +54,7 @@ def setup_logger(
     )
     info_handler.setFormatter(formatter)
     info_handler.setLevel(logging.INFO)
+    info_handler.addFilter(DynamicFilter())
     logger.addHandler(info_handler)
     
     error_file = os.path.join(log_dir, "error.log")
@@ -61,10 +77,14 @@ def setup_logger(
     )
     request_handler.setFormatter(formatter)
     request_handler.setLevel(logging.INFO)
+    request_handler.addFilter(DynamicFilter())
+    
     request_logger = logging.getLogger(f"{name}.request")
     request_logger.setLevel(logging.INFO)
-    request_logger.addHandler(request_handler)
     request_logger.propagate = True
+    if request_logger.handlers:
+        request_logger.handlers.clear()
+    request_logger.addHandler(request_handler)
     
     return logger
 
@@ -80,13 +100,19 @@ def log_request(
     user_id: Optional[int] = None,
     client_ip: Optional[str] = None
 ):
+    from app.core.setting_manager import is_log_request_enabled
+    
     if not is_log_request_enabled():
         return
     
     request_logger = logging.getLogger("furryhome.request")
     user_info = f"user={user_id}" if user_id else "user=guest"
+    
+    extra = {'is_request_log': True}
+    
     request_logger.info(
-        f"{client_ip or '-'} | {method} {path} | status={status_code} | duration={duration:.3f}s | {user_info}"
+        f"{client_ip or '-'} | {method} {path} | status={status_code} | duration={duration:.3f}s | {user_info}",
+        extra=extra
     )
 
 
@@ -117,6 +143,8 @@ def log_performance(
     duration: float,
     details: Optional[dict] = None
 ):
+    from app.core.setting_manager import is_log_info_enabled
+    
     if not is_log_info_enabled():
         return
     
@@ -127,12 +155,18 @@ def log_performance(
 
 
 def log_info(message: str):
+    from app.core.setting_manager import is_log_info_enabled
+    
     if not is_log_info_enabled():
         return
     logger.info(message)
 
 
 def log_debug(message: str):
+    from app.core.setting_manager import is_log_info_enabled
+    
+    if not is_log_info_enabled():
+        return
     logger.debug(message)
 
 
