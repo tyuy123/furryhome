@@ -116,8 +116,11 @@
                     type="tel" 
                     v-model="editForm.phone" 
                     class="form-input"
+                    :class="{ 'input-error': phoneError }"
                     placeholder="请输入手机号"
+                    maxlength="11"
                   />
+                  <span v-if="phoneError" class="form-error">{{ phoneError }}</span>
                 </div>
               </div>
               
@@ -149,30 +152,44 @@
               <div class="form-row">
                 <div class="form-group">
                   <label class="form-label">省份</label>
-                  <input 
-                    type="text" 
-                    v-model="editForm.province" 
-                    class="form-input"
-                    placeholder="如：北京市"
-                  />
+                  <select 
+                    v-model="selectedProvince" 
+                    class="form-input form-select"
+                    @change="onProvinceChange"
+                  >
+                    <option value="">请选择省份</option>
+                    <option v-for="p in provinces" :key="p.value" :value="p.value">
+                      {{ p.label }}
+                    </option>
+                  </select>
                 </div>
                 <div class="form-group">
                   <label class="form-label">城市</label>
-                  <input 
-                    type="text" 
-                    v-model="editForm.city" 
-                    class="form-input"
-                    placeholder="如：北京市"
-                  />
+                  <select 
+                    v-model="selectedCity" 
+                    class="form-input form-select"
+                    @change="onCityChange"
+                    :disabled="!selectedProvince"
+                  >
+                    <option value="">请选择城市</option>
+                    <option v-for="c in currentCities" :key="c.value" :value="c.value">
+                      {{ c.label }}
+                    </option>
+                  </select>
                 </div>
                 <div class="form-group">
                   <label class="form-label">区县</label>
-                  <input 
-                    type="text" 
-                    v-model="editForm.district" 
-                    class="form-input"
-                    placeholder="如：朝阳区"
-                  />
+                  <select 
+                    v-model="selectedDistrict" 
+                    class="form-input form-select"
+                    @change="onDistrictChange"
+                    :disabled="!selectedCity"
+                  >
+                    <option value="">请选择区县</option>
+                    <option v-for="d in currentDistricts" :key="d" :value="d">
+                      {{ d }}
+                    </option>
+                  </select>
                 </div>
               </div>
               
@@ -250,13 +267,15 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted, watch } from 'vue'
+import { ref, reactive, computed, watch, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import PetCard from '@/components/PetCard.vue'
 import VideoCard from '@/components/VideoCard.vue'
 import { updateProfile, getMyPets, getMyVideos } from '@/api/auth'
 import { getImageUrl } from '@/utils'
+import { provinces } from '@/data/regions'
+import request from '@/utils/request'
 import type { UserUpdateParams, Pet, Video } from '@/types'
 
 const router = useRouter()
@@ -264,12 +283,21 @@ const userStore = useUserStore()
 
 const activeTab = ref<'edit' | 'pets' | 'videos'>('edit')
 const saving = ref(false)
+const uploadingAvatar = ref(false)
 const loadingPets = ref(false)
 const loadingVideos = ref(false)
 const pets = ref<Pet[]>([])
 const videos = ref<Video[]>([])
 const orderCount = ref(0)
 const avatarInputRef = ref<HTMLInputElement | null>(null)
+const phoneError = ref<string>('')
+
+const selectedProvince = ref('')
+const selectedCity = ref('')
+const selectedDistrict = ref('')
+
+const currentCities = ref<{ value: string; label: string; districts: string[] }[]>([])
+const currentDistricts = ref<string[]>([])
 
 const editForm = reactive<UserUpdateParams>({
   nickname: '',
@@ -283,6 +311,8 @@ const editForm = reactive<UserUpdateParams>({
   address: ''
 })
 
+const phoneRegex = /^1[3-9]\d{9}$/
+
 const getInitial = () => {
   const name = userStore.nickname || userStore.username
   return name ? name.charAt(0).toUpperCase() : 'U'
@@ -292,13 +322,129 @@ const triggerAvatarUpload = () => {
   avatarInputRef.value?.click()
 }
 
+const uploadAvatar = async (file: File): Promise<string | null> => {
+  const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp']
+  if (!allowedTypes.includes(file.type)) {
+    alert('不支持的图片格式，请上传 JPG、PNG、GIF 或 WebP 格式的图片')
+    return null
+  }
+  
+  const maxSize = 2 * 1024 * 1024
+  if (file.size > maxSize) {
+    alert('图片大小超过限制，最大允许 2MB')
+    return null
+  }
+  
+  const formData = new FormData()
+  formData.append('file', file)
+  
+  try {
+    const response = await request({
+      url: '/upload/image',
+      method: 'post',
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      },
+      data: formData
+    })
+    
+    const result = response as unknown as { image_url?: string; url?: string }
+    return result.image_url || result.url || null
+  } catch (error) {
+    console.error('Avatar upload failed:', error)
+    return null
+  }
+}
+
 const handleAvatarChange = async (e: Event) => {
   const input = e.target as HTMLInputElement
   const file = input.files?.[0]
   if (!file) return
   
-  alert('头像上传功能需要后端配合上传图片，然后更新用户资料。请先保存其他修改。')
-  input.value = ''
+  if (!confirm('确定要更换头像吗？')) {
+    input.value = ''
+    return
+  }
+  
+  uploadingAvatar.value = true
+  try {
+    const imageUrl = await uploadAvatar(file)
+    if (imageUrl) {
+      try {
+        const result = await updateProfile({ avatar_url: imageUrl })
+        userStore.setUserInfo(result)
+        alert('头像更新成功！')
+      } catch (error) {
+        console.error('Update avatar failed:', error)
+        alert('头像上传成功，但保存失败，请稍后再试')
+      }
+    }
+  } finally {
+    uploadingAvatar.value = false
+    input.value = ''
+  }
+}
+
+const validatePhone = () => {
+  if (!editForm.phone) {
+    phoneError.value = ''
+    return true
+  }
+  
+  if (!phoneRegex.test(editForm.phone)) {
+    phoneError.value = '请输入正确的11位手机号码'
+    return false
+  }
+  
+  phoneError.value = ''
+  return true
+}
+
+watch(() => editForm.phone, () => {
+  if (phoneError.value) {
+    validatePhone()
+  }
+})
+
+const onProvinceChange = () => {
+  selectedCity.value = ''
+  selectedDistrict.value = ''
+  currentCities.value = []
+  currentDistricts.value = []
+  editForm.city = ''
+  editForm.district = ''
+  
+  if (!selectedProvince.value) {
+    editForm.province = ''
+    return
+  }
+  
+  const province = provinces.find(p => p.value === selectedProvince.value)
+  if (province) {
+    currentCities.value = province.cities
+    editForm.province = selectedProvince.value
+  }
+}
+
+const onCityChange = () => {
+  selectedDistrict.value = ''
+  currentDistricts.value = []
+  editForm.district = ''
+  
+  if (!selectedCity.value) {
+    editForm.city = ''
+    return
+  }
+  
+  const city = currentCities.value.find(c => c.value === selectedCity.value)
+  if (city) {
+    currentDistricts.value = city.districts
+    editForm.city = selectedCity.value
+  }
+}
+
+const onDistrictChange = () => {
+  editForm.district = selectedDistrict.value
 }
 
 const resetForm = () => {
@@ -312,9 +458,35 @@ const resetForm = () => {
   editForm.city = user?.city || ''
   editForm.district = user?.district || ''
   editForm.address = user?.address || ''
+  
+  if (editForm.province) {
+    selectedProvince.value = editForm.province
+    const province = provinces.find(p => p.value === selectedProvince.value)
+    if (province) {
+      currentCities.value = province.cities
+      
+      if (editForm.city) {
+        selectedCity.value = editForm.city
+        const city = currentCities.value.find(c => c.value === selectedCity.value)
+        if (city) {
+          currentDistricts.value = city.districts
+          
+          if (editForm.district) {
+            selectedDistrict.value = editForm.district
+          }
+        }
+      }
+    }
+  }
+  
+  phoneError.value = ''
 }
 
 const saveProfile = async () => {
+  if (!validatePhone()) {
+    return
+  }
+  
   saving.value = true
   try {
     const updateData: UserUpdateParams = {}
@@ -663,6 +835,34 @@ onMounted(() => {
 .form-hint {
   font-size: 0.8rem;
   color: #999;
+}
+
+.form-error {
+  font-size: 0.85rem;
+  color: #ff6b6b;
+  margin-top: -4px;
+}
+
+.form-select {
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235c3a21' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  padding-right: 40px !important;
+}
+
+.form-select:focus {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2387ceeb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+}
+
+.form-select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.input-error {
+  border-color: #ff6b6b !important;
 }
 
 .form-textarea {
