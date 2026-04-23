@@ -1632,3 +1632,12 @@
 2026-04-23 13:24:50 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/auth/send-code | status=200 | duration=0.244s | user=guest
 2026-04-23 13:25:17 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/auth/phone-register | status=409 | duration=0.083s | user=guest
 2026-04-23 13:25:29 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/auth/phone-register | status=500 | duration=0.394s | user=guest
+2026-04-23 13:27:47 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/auth/phone-register | status=500 | duration=0.394s | user=guest
+2026-04-23 13:29:27 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/auth/phone-register | status=500 | duration=0.388s | user=guest
+2026-04-23 13:50:43 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/videos | status=200 | duration=0.107s | user=guest
+2026-04-23 13:50:43 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets/featured | status=200 | duration=0.300s | user=guest
+2026-04-23 13:50:43 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/imageUrl | status=404 | duration=0.003s | user=guest
+2026-04-23 13:50:43 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/featured | status=200 | duration=0.526s | user=guest
+2026-04-23 13:52:01 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/auth/phone-register | status=409 | duration=0.027s | user=guest
+2026-04-23 13:52:13 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/auth/phone-register | status=409 | duration=0.024s | user=guest
+2026-04-23 13:52:21 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/auth/phone-register | status=201 | duration=0.407s | user=guest

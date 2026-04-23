@@ -49,7 +49,7 @@
               <input 
                 v-model="form.verify_code" 
                 type="text" 
-                placeholder="请输入验证码（万能：111111）" 
+                placeholder="请输入验证码" 
                 class="form-input code-input"
                 :disabled="loading"
                 maxlength="6"
@@ -65,7 +65,6 @@
               </button>
             </div>
             <span v-if="formErrors.verify_code" class="form-error">{{ formErrors.verify_code }}</span>
-            <span class="code-hint">提示：万能验证码 111111</span>
           </div>
           
           <div class="form-group">
@@ -315,7 +314,7 @@ const handleSendCode = async () => {
   
   try {
     await sendCode(form.phone, 'register')
-    alert('验证码已发送！万能验证码：111111')
+    alert('验证码已发送！请注意查收')
     startCountdown()
   } catch (error) {
     console.error('Send code error:', error)

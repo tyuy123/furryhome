@@ -49,7 +49,7 @@ def send_code(
             data={
                 "phone": data.phone,
                 "purpose": data.purpose,
-                "message": f"验证码已发送（万能验证码：{UNIVERSAL_VERIFY_CODE}）"
+                "message": "验证码已发送"
             },
             message=message
         )
@@ -81,7 +81,7 @@ def phone_register(
     
     new_user = User(
         username=data.username,
-        email=data.email,
+        email=data.email or f"{data.phone}@temp.furryhome.com",
         phone=data.phone,
         password_hash=hashed_password,
         nickname=data.nickname or data.username

@@ -56,8 +56,7 @@ def send_verify_code(phone: str, purpose: str = "register") -> tuple[bool, str]:
     
     code = generate_verify_code()
     
-    log_info(f"[SMS] 发送验证码到 {phone}, 验证码: {code}, 用途: {purpose}")
-    print(f"=== 验证码 {phone}: {code} （万能验证码：{UNIVERSAL_VERIFY_CODE}）===")
+    log_info(f"[SMS] 发送验证码到 {phone}, 用途: {purpose}")
     
     code_key = get_code_key(phone, purpose)
     if cache_manager.is_enabled:
