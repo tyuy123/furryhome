@@ -52,12 +52,24 @@ export const phoneRegister = (data: {
 }
 
 export const resetPassword = (data: {
+  username: string
   phone: string
   verify_code: string
   new_password: string
 }): Promise<{ message: string }> => {
   return request({
     url: '/auth/reset-password',
+    method: 'post',
+    data
+  })
+}
+
+export const changePhone = (data: {
+  new_phone: string
+  verify_code: string
+}): Promise<{ message: string }> => {
+  return request({
+    url: '/auth/change-phone',
     method: 'post',
     data
   })

@@ -121,6 +121,33 @@
                     maxlength="11"
                   />
                   <span v-if="phoneError" class="form-error">{{ phoneError }}</span>
+                  
+                  <div v-if="phoneChanged" class="phone-verify-section">
+                    <div class="form-label">新手机号验证码 <span class="required">*</span></div>
+                    <div class="code-input-row">
+                      <input 
+                        type="text" 
+                        v-model="phoneVerifyCode" 
+                        class="form-input code-input"
+                        :class="{ 'input-error': phoneVerifyError }"
+                        placeholder="请输入验证码"
+                        maxlength="6"
+                        :disabled="sendingCode"
+                      />
+                      <button 
+                        type="button" 
+                        class="btn btn-send-code"
+                        :disabled="sendingCode || phoneCodeCountdown > 0 || phoneError || !editForm.phone"
+                        @click="sendPhoneCode"
+                      >
+                        <span v-if="phoneCodeCountdown > 0">{{ phoneCodeCountdown }}s</span>
+                        <span v-else-if="sendingCode">发送中...</span>
+                        <span v-else>获取验证码</span>
+                      </button>
+                    </div>
+                    <span v-if="phoneVerifyError" class="form-error">{{ phoneVerifyError }}</span>
+                    <span v-if="phoneChanged" class="form-hint">修改手机号需要验证新手机号</span>
+                  </div>
                 </div>
               </div>
               
@@ -272,7 +299,7 @@ import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import PetCard from '@/components/PetCard.vue'
 import VideoCard from '@/components/VideoCard.vue'
-import { updateProfile, getMyPets, getMyVideos } from '@/api/auth'
+import { updateProfile, getMyPets, getMyVideos, sendCode, changePhone } from '@/api/auth'
 import { getImageUrl } from '@/utils'
 import { provinces } from '@/data/regions'
 import request from '@/utils/request'
@@ -291,6 +318,12 @@ const videos = ref<Video[]>([])
 const orderCount = ref(0)
 const avatarInputRef = ref<HTMLInputElement | null>(null)
 const phoneError = ref<string>('')
+const originalPhone = ref<string>('')
+const phoneVerifyCode = ref<string>('')
+const sendingCode = ref<boolean>(false)
+const phoneCodeCountdown = ref<number>(0)
+const phoneVerifyError = ref<string>('')
+let phoneCountdownTimer: number | null = null
 
 const selectedProvince = ref('')
 const selectedCity = ref('')
@@ -312,6 +345,52 @@ const editForm = reactive<UserUpdateParams>({
 })
 
 const phoneRegex = /^1[3-9]\d{9}$/
+
+const phoneChanged = computed(() => {
+  return editForm.phone !== originalPhone.value && editForm.phone !== ''
+})
+
+const startPhoneCountdown = () => {
+  phoneCodeCountdown.value = 60
+  if (phoneCountdownTimer) {
+    clearInterval(phoneCountdownTimer)
+  }
+  phoneCountdownTimer = window.setInterval(() => {
+    phoneCodeCountdown.value--
+    if (phoneCodeCountdown.value <= 0) {
+      if (phoneCountdownTimer) {
+        clearInterval(phoneCountdownTimer)
+        phoneCountdownTimer = null
+      }
+    }
+  }, 1000)
+}
+
+const sendPhoneCode = async () => {
+  if (!editForm.phone || !phoneRegex.test(editForm.phone)) {
+    phoneError.value = '请输入正确的11位手机号'
+    return
+  }
+  
+  if (sendingCode.value || phoneCodeCountdown.value > 0) {
+    return
+  }
+  
+  sendingCode.value = true
+  phoneError.value = ''
+  phoneVerifyError.value = ''
+  
+  try {
+    await sendCode(editForm.phone, 'change_phone')
+    alert('验证码已发送！请注意查收')
+    startPhoneCountdown()
+  } catch (error) {
+    console.error('Send phone code error:', error)
+    alert('验证码发送失败，请稍后重试')
+  } finally {
+    sendingCode.value = false
+  }
+}
 
 const getInitial = () => {
   const name = userStore.nickname || userStore.username
@@ -459,6 +538,11 @@ const resetForm = () => {
   editForm.district = user?.district || ''
   editForm.address = user?.address || ''
   
+  originalPhone.value = user?.phone || ''
+  phoneVerifyCode.value = ''
+  phoneVerifyError.value = ''
+  phoneCodeCountdown.value = 0
+  
   if (editForm.province) {
     selectedProvince.value = editForm.province
     const province = provinces.find(p => p.value === selectedProvince.value)
@@ -487,12 +571,27 @@ const saveProfile = async () => {
     return
   }
   
+  if (phoneChanged.value) {
+    if (!phoneVerifyCode.value || phoneVerifyCode.value.length !== 6) {
+      phoneVerifyError.value = '请输入6位验证码'
+      return
+    }
+    phoneVerifyError.value = ''
+  }
+  
   saving.value = true
   try {
+    if (phoneChanged.value) {
+      await changePhone({
+        new_phone: editForm.phone,
+        verify_code: phoneVerifyCode.value
+      })
+      originalPhone.value = editForm.phone
+    }
+    
     const updateData: UserUpdateParams = {}
     if (editForm.nickname) updateData.nickname = editForm.nickname
     if (editForm.email) updateData.email = editForm.email
-    if (editForm.phone) updateData.phone = editForm.phone
     if (editForm.bio) updateData.bio = editForm.bio
     if (editForm.tagline) updateData.tagline = editForm.tagline
     if (editForm.province) updateData.province = editForm.province
@@ -500,8 +599,17 @@ const saveProfile = async () => {
     if (editForm.district) updateData.district = editForm.district
     if (editForm.address) updateData.address = editForm.address
     
-    const result = await updateProfile(updateData)
-    userStore.setUserInfo(result)
+    const hasOtherChanges = Object.keys(updateData).length > 0
+    if (hasOtherChanges) {
+      const result = await updateProfile(updateData)
+      userStore.setUserInfo(result)
+    } else if (phoneChanged.value) {
+      const user = userStore.userInfo
+      if (user) {
+        userStore.setUserInfo({ ...user, phone: editForm.phone })
+      }
+    }
+    
     alert('资料保存成功！')
   } catch (error) {
     console.error('Failed to save profile:', error)
@@ -951,6 +1059,52 @@ onMounted(() => {
 .btn-primary:hover:not(:disabled) {
   transform: translateY(-2px);
   box-shadow: 0 5px 15px rgba(135, 206, 235, 0.4);
+}
+
+.btn-send-code {
+  padding: 10px 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #5c3a21;
+  background: linear-gradient(135deg, #add8e6 0%, #87ceeb 100%);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+}
+
+.btn-send-code:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(135, 206, 235, 0.4);
+}
+
+.btn-send-code:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.phone-verify-section {
+  margin-top: 10px;
+  padding: 12px;
+  background: #fffaf0;
+  border-radius: 10px;
+  border: 1px dashed #f5deb3;
+}
+
+.code-input-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.code-input {
+  flex: 1;
+}
+
+.required {
+  color: #ff6b6b;
+  font-weight: bold;
 }
 
 .loading-container,

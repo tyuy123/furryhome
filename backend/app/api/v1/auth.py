@@ -30,7 +30,8 @@ from app.schemas.user import (
     Token,
     SendCodeRequest,
     PhoneRegister,
-    ResetPasswordRequest
+    ResetPasswordRequest,
+    ChangePhoneRequest
 )
 
 router = APIRouter(prefix="/auth", tags=["认证"])
@@ -111,6 +112,9 @@ def reset_password(
     if not user:
         raise BadRequestException("该手机号未注册")
     
+    if user.username != data.username:
+        raise BadRequestException("用户名与手机号不匹配")
+    
     valid, msg = verify_code(data.phone, data.verify_code, "reset")
     if not valid:
         raise BadRequestException(msg)
@@ -123,6 +127,32 @@ def reset_password(
     
     return success_response(
         message="密码重置成功"
+    )
+
+
+@router.post("/change-phone")
+@limiter.limit("10/minute")
+def change_phone(
+    request: Request,
+    data: ChangePhoneRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    existing_user = user_repository.get_by_phone(db, data.new_phone)
+    if existing_user and existing_user.id != current_user.id:
+        raise ConflictException("该手机号已被其他用户注册")
+    
+    valid, msg = verify_code(data.new_phone, data.verify_code, "change_phone")
+    if not valid:
+        raise BadRequestException(msg)
+    
+    current_user.phone = data.new_phone
+    db.commit()
+    
+    clear_verify_code(data.new_phone, "change_phone")
+    
+    return success_response(
+        message="手机号修改成功"
     )
 
 

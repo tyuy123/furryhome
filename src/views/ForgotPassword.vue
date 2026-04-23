@@ -10,6 +10,22 @@
         <form @submit.prevent="handleReset" class="auth-form">
           <div class="form-group">
             <label class="form-label">
+              <span class="label-icon">👤</span>
+              用户名 <span class="required">*</span>
+            </label>
+            <input 
+              v-model="form.username" 
+              type="text" 
+              placeholder="请输入注册时的用户名" 
+              class="form-input"
+              :disabled="loading || success"
+              autocomplete="username"
+            />
+            <span v-if="formErrors.username" class="form-error">{{ formErrors.username }}</span>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">
               <span class="label-icon">📱</span>
               手机号 <span class="required">*</span>
             </label>
@@ -143,6 +159,7 @@ const router = useRouter()
 const { t } = useI18n()
 
 const form = reactive({
+  username: '',
   phone: '',
   verify_code: '',
   new_password: '',
@@ -150,6 +167,7 @@ const form = reactive({
 })
 
 const formErrors = reactive<Record<string, string>>({
+  username: '',
   phone: '',
   verify_code: '',
   new_password: '',
@@ -166,6 +184,7 @@ let countdownTimer: number | null = null
 const phoneRegex = /^1[3-9]\d{9}$/
 
 const clearErrors = () => {
+  formErrors.username = ''
   formErrors.phone = ''
   formErrors.verify_code = ''
   formErrors.new_password = ''
@@ -175,6 +194,11 @@ const clearErrors = () => {
 const validateForm = (): boolean => {
   clearErrors()
   let valid = true
+  
+  if (!form.username || form.username.length < 2) {
+    formErrors.username = '请输入正确的用户名'
+    valid = false
+  }
   
   if (!form.phone || !phoneRegex.test(form.phone)) {
     formErrors.phone = '请输入正确的11位手机号'
@@ -249,6 +273,7 @@ const handleReset = async () => {
   
   try {
     await resetPassword({
+      username: form.username,
       phone: form.phone,
       verify_code: form.verify_code,
       new_password: form.new_password

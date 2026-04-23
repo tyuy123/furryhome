@@ -47,11 +47,19 @@ class SendCodeRequest(BaseModel):
 
 
 class ResetPasswordRequest(BaseModel):
+    username: str = Field(..., min_length=2, max_length=50)
     phone: str = Field(..., min_length=11, max_length=11)
     verify_code: str = Field(..., min_length=6, max_length=6)
     new_password: str = Field(..., min_length=6, max_length=100)
     
     _validate_phone = validator("phone", allow_reuse=True)(validate_phone)
+
+
+class ChangePhoneRequest(BaseModel):
+    new_phone: str = Field(..., min_length=11, max_length=11)
+    verify_code: str = Field(..., min_length=6, max_length=6)
+    
+    _validate_phone = validator("new_phone", allow_reuse=True)(validate_phone)
 
 
 class UserLogin(BaseModel):
