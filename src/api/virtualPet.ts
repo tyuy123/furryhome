@@ -35,7 +35,7 @@ export const getMyPet = (): Promise<VirtualPetDetail | null> => {
   return request({
     url: '/virtual-pet/me',
     method: 'get'
-  }).then((res: any) => res.data || null)
+  })
 }
 
 export const adoptPet = (name?: string): Promise<AdoptResult> => {
@@ -43,7 +43,7 @@ export const adoptPet = (name?: string): Promise<AdoptResult> => {
     url: '/virtual-pet/adopt',
     method: 'post',
     data: { name }
-  }).then((res: any) => res.data)
+  })
 }
 
 export const feedPet = (foodAmount: number = 1): Promise<FeedResult> => {
@@ -51,7 +51,7 @@ export const feedPet = (foodAmount: number = 1): Promise<FeedResult> => {
     url: '/virtual-pet/feed',
     method: 'post',
     data: { food_amount: foodAmount }
-  }).then((res: any) => res.data)
+  })
 }
 
 export const renamePet = (name: string): Promise<{ message: string }> => {
