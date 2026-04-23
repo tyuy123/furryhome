@@ -1,7 +1,10 @@
 import re
 from datetime import datetime
 from typing import Optional
-from pydantic import BaseModel, EmailStr, Field, validator
+from pydantic import BaseModel, EmailStr, Field, validator, model_validator
+
+
+TEMP_EMAIL_SUFFIX = "@temp.furryhome.com"
 
 
 def validate_phone(v: str) -> str:
@@ -86,9 +89,27 @@ class UserResponse(UserBase):
     is_admin: bool
     created_at: datetime
     updated_at: datetime
+    email: Optional[str] = None
 
     class Config:
         from_attributes = True
+
+    @model_validator(mode='before')
+    @classmethod
+    def filter_temp_email(cls, data):
+        if hasattr(data, 'email'):
+            email = data.email
+        elif isinstance(data, dict):
+            email = data.get('email')
+        else:
+            email = None
+        
+        if email and isinstance(email, str) and email.endswith(TEMP_EMAIL_SUFFIX):
+            if hasattr(data, 'email'):
+                data.email = None
+            elif isinstance(data, dict):
+                data['email'] = None
+        return data
 
 
 class UserPublic(BaseModel):

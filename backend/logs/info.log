@@ -4074,3 +4074,59 @@ sqlalchemy.exc.IntegrityError: (pymysql.err.IntegrityError) (1048, "Column 'emai
 2026-04-23 14:47:36 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/imageUrl | status=404 | duration=0.002s | user=guest
 2026-04-23 14:47:47 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/imageUrl | status=404 | duration=0.002s | user=guest
 2026-04-23 14:48:10 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/imageUrl | status=404 | duration=0.001s | user=guest
+2026-04-23 14:59:53 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=200 | duration=0.011s | user=guest
+2026-04-23 14:59:53 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/imageUrl | status=404 | duration=0.001s | user=guest
+2026-04-23 14:59:57 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/featured | status=200 | duration=0.027s | user=guest
+2026-04-23 14:59:57 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/videos | status=200 | duration=0.026s | user=guest
+2026-04-23 14:59:57 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets/featured | status=200 | duration=0.041s | user=guest
+2026-04-23 14:59:57 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/imageUrl | status=404 | duration=0.002s | user=guest
+2026-04-23 15:00:15 | INFO | furryhome | [SMS] 发送验证码到 18560515983, 用途: register
+2026-04-23 15:00:15 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/auth/send-code | status=200 | duration=0.005s | user=guest
+2026-04-23 15:00:49 | INFO | furryhome | [SMS] 使用万能验证码验证通过: 18560515985
+2026-04-23 15:00:49 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/auth/phone-register | status=201 | duration=0.397s | user=guest
+2026-04-23 15:01:00 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/auth/login | status=200 | duration=0.387s | user=guest
+2026-04-23 15:01:00 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=200 | duration=0.008s | user=guest
+2026-04-23 15:01:00 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets/featured | status=200 | duration=0.016s | user=guest
+2026-04-23 15:01:00 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/featured | status=200 | duration=0.019s | user=guest
+2026-04-23 15:01:00 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/videos | status=200 | duration=0.036s | user=guest
+2026-04-23 15:01:00 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/imageUrl | status=404 | duration=0.005s | user=guest
+2026-04-23 15:02:48 | INFO | furryhome | [SMS] 发送验证码到 18560515988, 用途: change_phone
+2026-04-23 15:02:48 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/auth/send-code | status=200 | duration=0.007s | user=guest
+2026-04-23 15:02:57 | INFO | furryhome | [SMS] 使用万能验证码验证通过: 18560515988
+2026-04-23 15:02:57 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/auth/change-phone | status=200 | duration=0.023s | user=guest
+2026-04-23 15:02:57 | INFO | furryhome.request | 127.0.0.1 | PUT /api/v1/auth/me | status=200 | duration=0.021s | user=guest
+2026-04-23 15:03:11 | INFO | furryhome | [SMS] 发送验证码到 18560515985, 用途: change_phone
+2026-04-23 15:03:11 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/auth/send-code | status=200 | duration=0.008s | user=guest
+2026-04-23 15:03:23 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/auth/change-phone | status=400 | duration=0.018s | user=guest
+2026-04-23 15:03:30 | INFO | furryhome | [SMS] 使用万能验证码验证通过: 18560515985
+2026-04-23 15:03:30 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/auth/change-phone | status=200 | duration=0.020s | user=guest
+2026-04-23 15:03:30 | INFO | furryhome.request | 127.0.0.1 | PUT /api/v1/auth/me | status=200 | duration=0.018s | user=guest
+2026-04-23 15:03:36 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me/pets | status=200 | duration=0.025s | user=guest
+2026-04-23 15:03:37 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me/videos | status=200 | duration=0.024s | user=guest
+2026-04-23 15:03:38 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me/pets | status=200 | duration=0.019s | user=guest
+2026-04-23 15:04:41 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets/featured | status=200 | duration=0.010s | user=guest
+2026-04-23 15:04:41 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/featured | status=200 | duration=0.015s | user=guest
+2026-04-23 15:04:41 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/videos | status=200 | duration=0.021s | user=guest
+2026-04-23 15:04:41 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/imageUrl | status=404 | duration=0.002s | user=guest
+2026-04-23 15:05:06 | INFO | furryhome | [SMS] 发送验证码到 18560515985, 用途: reset
+2026-04-23 15:05:06 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/auth/send-code | status=200 | duration=0.006s | user=guest
+2026-04-23 15:05:29 | INFO | furryhome | [SMS] 使用万能验证码验证通过: 18560515985
+2026-04-23 15:05:30 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/auth/reset-password | status=200 | duration=0.341s | user=guest
+2026-04-23 15:06:01 | INFO | furryhome | [SMS] 发送验证码到 18560515983, 用途: register
+2026-04-23 15:06:01 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/auth/send-code | status=200 | duration=0.007s | user=guest
+2026-04-23 15:06:31 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/auth/send-code | status=400 | duration=0.006s | user=guest
+2026-04-23 15:06:36 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/auth/send-code | status=400 | duration=0.007s | user=guest
+2026-04-23 15:09:20 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/auth/login | status=200 | duration=0.393s | user=guest
+2026-04-23 15:09:20 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=200 | duration=0.010s | user=guest
+2026-04-23 15:09:20 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/featured | status=200 | duration=0.028s | user=guest
+2026-04-23 15:09:20 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets/featured | status=200 | duration=0.033s | user=guest
+2026-04-23 15:09:20 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/videos | status=200 | duration=0.044s | user=guest
+2026-04-23 15:09:20 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/imageUrl | status=404 | duration=0.001s | user=guest
+2026-04-23 15:14:04 | INFO | furryhome | FurryHome Pet Community 关闭
+2026-04-23 15:14:08 | INFO | furryhome | FurryHome Pet Community v1.0.0 启动成功
+2026-04-23 15:14:08 | INFO | furryhome | API 文档: http://localhost:8000/docs
+2026-04-23 15:14:08 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=200 | duration=0.071s | user=guest
+2026-04-23 15:14:21 | INFO | furryhome | FurryHome Pet Community 关闭
+2026-04-23 15:14:24 | INFO | furryhome | FurryHome Pet Community v1.0.0 启动成功
+2026-04-23 15:14:24 | INFO | furryhome | API 文档: http://localhost:8000/docs
+2026-04-23 15:14:24 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=200 | duration=0.063s | user=guest
