@@ -3,6 +3,7 @@ from datetime import datetime
 from sqlalchemy.orm import Session
 from app.models.virtual_pet import VirtualPet
 from app.repositories.virtual_pet_repository import virtual_pet_repository
+from app.core.logger import logger
 
 
 class VirtualPetService:
@@ -14,19 +15,27 @@ class VirtualPetService:
         if pet.is_dead:
             return pet
         
-        current_hunger = pet.calculate_current_hunger()
-        
-        if current_hunger != pet.hunger:
-            pet = virtual_pet_repository.update_hunger(db, pet, current_hunger)
+        try:
+            current_hunger = pet.calculate_current_hunger()
+            
+            if current_hunger != pet.hunger:
+                pet = virtual_pet_repository.update_hunger(db, pet, current_hunger)
+        except Exception as e:
+            logger.error(f"Error calculating hunger for pet {pet.id}: {str(e)}")
+            pass
         
         return pet
     
     def adopt(self, db: Session, user_id: int, name: Optional[str] = None) -> Tuple[bool, str, Optional[VirtualPet]]:
         existing_pet = virtual_pet_repository.get_by_user_id(db, user_id)
         if existing_pet:
-            if existing_pet.is_dead:
-                return False, "您的宠物已经饿死了，请重新领养", None
-            return False, "您已经领养了一只宠物", None
+            try:
+                if existing_pet.is_dead:
+                    return False, "您的宠物已经饿死了，请重新领养", None
+                return False, "您已经领养了一只宠物", None
+            except Exception as e:
+                logger.error(f"Error checking existing pet: {str(e)}")
+                return False, "您已经领养了一只宠物", None
         
         pet = virtual_pet_repository.create(db, user_id, name)
         return True, "领养成功！", pet

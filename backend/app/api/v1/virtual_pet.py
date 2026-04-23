@@ -62,6 +62,35 @@ def adopt_pet(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
+    from app.repositories.virtual_pet_repository import virtual_pet_repository
+    
+    existing_pet = virtual_pet_repository.get_by_user_id(db, current_user.id)
+    if existing_pet:
+        if existing_pet.is_dead:
+            db.delete(existing_pet)
+            db.commit()
+        else:
+            pet_data = VirtualPetResponse(
+                id=existing_pet.id,
+                user_id=existing_pet.user_id,
+                name=existing_pet.name,
+                hunger=existing_pet.hunger,
+                hunger_status=existing_pet.get_hunger_status(),
+                is_dead=existing_pet.is_dead,
+                pet_type=existing_pet.pet_type,
+                created_at=existing_pet.created_at,
+                last_feed_time=existing_pet.last_feed_time
+            )
+            
+            return success_response(
+                data={
+                    "success": True,
+                    "pet": pet_data.model_dump(),
+                    "message": "您已经领养了一只宠物"
+                },
+                message="您已经领养了一只宠物"
+            )
+    
     success, message, pet = virtual_pet_service.adopt(db, current_user.id, data.name)
     
     if not success:

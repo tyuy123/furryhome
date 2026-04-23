@@ -5356,3 +5356,32 @@ TypeError: error_response() got an unexpected keyword argument 'code'
 2026-04-23 23:54:47 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/20260419190359_12190d82.png | status=304 | duration=0.004s | user=guest
 2026-04-23 23:55:01 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/virtual-pet/me | status=200 | duration=0.022s | user=guest
 2026-04-23 23:55:21 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/virtual-pet/adopt | status=200 | duration=0.010s | user=guest
+2026-04-24 00:09:00 | INFO | furryhome | FurryHome Pet Community 关闭
+2026-04-24 00:09:13 | INFO | furryhome | FurryHome Pet Community v1.0.0 启动成功
+2026-04-24 00:09:13 | INFO | furryhome | API 文档: http://localhost:8000/docs
+2026-04-24 00:09:13 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=200 | duration=0.318s | user=guest
+2026-04-24 00:09:13 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=200 | duration=0.324s | user=guest
+2026-04-24 00:09:13 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=200 | duration=0.324s | user=guest
+2026-04-24 00:09:13 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=200 | duration=0.324s | user=guest
+2026-04-24 00:09:13 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=200 | duration=0.326s | user=guest
+2026-04-24 00:09:14 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=200 | duration=0.331s | user=guest
+2026-04-24 00:09:14 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=200 | duration=0.330s | user=guest
+2026-04-24 00:09:14 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=200 | duration=0.335s | user=guest
+2026-04-24 00:09:14 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=200 | duration=0.335s | user=guest
+2026-04-24 00:09:14 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/virtual-pet/me | status=200 | duration=0.028s | user=guest
+2026-04-24 00:10:24 | INFO | furryhome | FurryHome Pet Community 关闭
+2026-04-24 00:10:32 | INFO | furryhome | FurryHome Pet Community v1.0.0 启动成功
+2026-04-24 00:10:32 | INFO | furryhome | API 文档: http://localhost:8000/docs
+2026-04-24 00:10:33 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=200 | duration=0.187s | user=guest
+2026-04-24 00:10:33 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=200 | duration=0.192s | user=guest
+2026-04-24 00:10:33 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=200 | duration=0.192s | user=guest
+2026-04-24 00:10:33 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=200 | duration=0.195s | user=guest
+2026-04-24 00:10:33 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=200 | duration=0.198s | user=guest
+2026-04-24 00:10:33 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=200 | duration=0.199s | user=guest
+2026-04-24 00:10:33 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=200 | duration=0.201s | user=guest
+2026-04-24 00:10:33 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/virtual-pet/me | status=200 | duration=0.011s | user=guest
+2026-04-24 00:11:05 | INFO | furryhome | FurryHome Pet Community 关闭
+2026-04-24 00:11:08 | INFO | furryhome | FurryHome Pet Community v1.0.0 启动成功
+2026-04-24 00:11:08 | INFO | furryhome | API 文档: http://localhost:8000/docs
+2026-04-24 00:11:08 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=200 | duration=0.065s | user=guest
+2026-04-24 00:11:08 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/virtual-pet/me | status=200 | duration=0.015s | user=guest
