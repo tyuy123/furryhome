@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 from app.database import get_db
-from app.api.v1.auth import get_current_user
-from app.models.user import User
+from app.core import get_current_user
+from app.models import User
 from app.schemas.virtual_pet import (
     VirtualPetAdopt,
     VirtualPetFeed,
@@ -67,7 +67,7 @@ def adopt_pet(
     if not success:
         return error_response(
             message=message,
-            code=400
+            status_code=400
         )
     
     pet_data = VirtualPetResponse(
@@ -107,7 +107,7 @@ def feed_pet(
     if not success:
         return error_response(
             message=message,
-            code=400
+            status_code=400
         )
     
     pet = virtual_pet_service.get_pet_with_current_hunger(db, current_user.id)
@@ -137,7 +137,7 @@ def rename_pet(
     if not success:
         return error_response(
             message=message,
-            code=400
+            status_code=400
         )
     
     return success_response(
@@ -155,19 +155,16 @@ def revive_pet(
     if not pet:
         return error_response(
             message="您还没有领养宠物",
-            code=400
+            status_code=400
         )
     
     if not pet.is_dead:
         return error_response(
             message="您的宠物还活着",
-            code=400
+            status_code=400
         )
     
-    from sqlalchemy import delete
-    db.execute(
-        delete(pet.__class__).where(pet.__class__.id == pet.id)
-    )
+    db.delete(pet)
     db.commit()
     
     return success_response(
