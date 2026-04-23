@@ -16,6 +16,7 @@ from app.core.response import error_response
 from app.core.logger import logger, log_info
 from app.core.limiter import limiter, rate_limit_exceeded_handler
 from app.middleware.logging_middleware import RequestLoggingMiddleware
+from app.models import *
 
 
 def create_tables():
