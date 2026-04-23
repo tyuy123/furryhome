@@ -5,6 +5,7 @@ from app.models.product import Product
 from app.models.order import Order
 from app.models.system_setting import SystemSetting
 from app.models.video import PetVideo, VideoLike, VideoStatus, VideoComment, VideoView
+from app.models.virtual_pet import VirtualPet
 
 __all__ = [
     "User", 
@@ -19,5 +20,6 @@ __all__ = [
     "VideoLike",
     "VideoStatus",
     "VideoComment",
-    "VideoView"
+    "VideoView",
+    "VirtualPet"
 ]

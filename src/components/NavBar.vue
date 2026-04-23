@@ -77,6 +77,10 @@
             </div>
           </div>
           <div v-if="isDropdownOpen" class="dropdown-menu">
+            <div class="dropdown-item" @click="goVirtualPet">
+              <span class="dropdown-icon">🐱</span>
+              <span>我的宠物</span>
+            </div>
             <div class="dropdown-item" @click="goProfile">
               <span class="dropdown-icon">👤</span>
               <span>个人中心</span>
@@ -159,6 +163,11 @@ const goLogin = () => {
 const goOrders = () => {
   isDropdownOpen.value = false
   router.push('/orders')
+}
+
+const goVirtualPet = () => {
+  isDropdownOpen.value = false
+  router.push('/virtual-pet')
 }
 
 const goProfile = () => {

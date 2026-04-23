@@ -4130,3 +4130,71 @@ sqlalchemy.exc.IntegrityError: (pymysql.err.IntegrityError) (1048, "Column 'emai
 2026-04-23 15:14:24 | INFO | furryhome | FurryHome Pet Community v1.0.0 启动成功
 2026-04-23 15:14:24 | INFO | furryhome | API 文档: http://localhost:8000/docs
 2026-04-23 15:14:24 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=200 | duration=0.063s | user=guest
+2026-04-23 15:35:21 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=200 | duration=0.013s | user=guest
+2026-04-23 15:35:27 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/videos | status=200 | duration=0.039s | user=guest
+2026-04-23 15:35:27 | INFO | furryhome | Redis cache connected: localhost:6379, db=0
+2026-04-23 15:35:27 | INFO | furryhome | Redis cache connected: localhost:6379, db=0
+2026-04-23 15:35:27 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/featured | status=200 | duration=0.247s | user=guest
+2026-04-23 15:35:27 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets/featured | status=200 | duration=0.273s | user=guest
+2026-04-23 15:35:27 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/imageUrl | status=404 | duration=0.003s | user=guest
+2026-04-23 15:35:41 | INFO | furryhome | [SMS] 发送验证码到 18560515986, 用途: register
+2026-04-23 15:35:41 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/auth/send-code | status=200 | duration=0.006s | user=guest
+2026-04-23 15:36:06 | INFO | furryhome | [SMS] 使用万能验证码验证通过: 18560515986
+2026-04-23 15:36:07 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/auth/phone-register | status=201 | duration=0.398s | user=guest
+2026-04-23 15:36:15 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/auth/login | status=200 | duration=0.370s | user=guest
+2026-04-23 15:36:15 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=200 | duration=0.009s | user=guest
+2026-04-23 15:36:15 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/featured | status=200 | duration=0.014s | user=guest
+2026-04-23 15:36:15 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/videos | status=200 | duration=0.039s | user=guest
+2026-04-23 15:36:16 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets/featured | status=200 | duration=0.233s | user=guest
+2026-04-23 15:36:16 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/imageUrl | status=404 | duration=0.003s | user=guest
+2026-04-23 15:38:39 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/orders | status=200 | duration=0.028s | user=guest
+2026-04-23 15:38:40 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/videos/review | status=200 | duration=0.022s | user=guest
+2026-04-23 15:38:43 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/settings/batch | status=200 | duration=0.059s | user=guest
+2026-04-23 15:38:44 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/settings/batch | status=200 | duration=0.056s | user=guest
+2026-04-23 17:52:57 | INFO | furryhome | FurryHome Pet Community v1.0.0 启动成功
+2026-04-23 17:52:57 | INFO | furryhome | API 文档: http://localhost:8000/docs
+2026-04-23 17:53:03 | INFO | furryhome | FurryHome Pet Community 关闭
+2026-04-23 17:53:07 | INFO | furryhome | FurryHome Pet Community v1.0.0 启动成功
+2026-04-23 17:53:07 | INFO | furryhome | API 文档: http://localhost:8000/docs
+2026-04-23 17:53:07 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/videos | status=200 | duration=0.117s | user=guest
+2026-04-23 17:53:07 | INFO | furryhome | Redis cache connected: localhost:6379, db=0
+2026-04-23 17:53:07 | INFO | furryhome | Redis cache connected: localhost:6379, db=0
+2026-04-23 17:53:07 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/featured | status=200 | duration=0.337s | user=guest
+2026-04-23 17:53:07 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets/featured | status=200 | duration=0.551s | user=guest
+2026-04-23 17:53:07 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/imageUrl | status=404 | duration=0.002s | user=guest
+2026-04-23 17:53:19 | INFO | furryhome | FurryHome Pet Community 关闭
+2026-04-23 17:53:23 | INFO | furryhome | FurryHome Pet Community v1.0.0 启动成功
+2026-04-23 17:53:23 | INFO | furryhome | API 文档: http://localhost:8000/docs
+2026-04-23 17:53:32 | INFO | furryhome | FurryHome Pet Community 关闭
+2026-04-23 17:53:35 | INFO | furryhome | FurryHome Pet Community v1.0.0 启动成功
+2026-04-23 17:53:35 | INFO | furryhome | API 文档: http://localhost:8000/docs
+2026-04-23 17:53:50 | INFO | furryhome | FurryHome Pet Community 关闭
+2026-04-23 17:53:53 | INFO | furryhome | FurryHome Pet Community v1.0.0 启动成功
+2026-04-23 17:53:53 | INFO | furryhome | API 文档: http://localhost:8000/docs
+2026-04-23 17:54:24 | INFO | furryhome | FurryHome Pet Community 关闭
+2026-04-23 17:54:27 | INFO | furryhome | FurryHome Pet Community v1.0.0 启动成功
+2026-04-23 17:54:27 | INFO | furryhome | API 文档: http://localhost:8000/docs
+2026-04-23 17:54:40 | INFO | furryhome | FurryHome Pet Community 关闭
+2026-04-23 17:54:43 | INFO | furryhome | FurryHome Pet Community v1.0.0 启动成功
+2026-04-23 17:54:43 | INFO | furryhome | API 文档: http://localhost:8000/docs
+2026-04-23 17:54:43 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/videos | status=200 | duration=0.115s | user=guest
+2026-04-23 17:54:43 | INFO | furryhome | Redis cache connected: localhost:6379, db=0
+2026-04-23 17:54:43 | INFO | furryhome | Redis cache connected: localhost:6379, db=0
+2026-04-23 17:54:43 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/featured | status=200 | duration=0.312s | user=guest
+2026-04-23 17:54:44 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets/featured | status=200 | duration=0.528s | user=guest
+2026-04-23 17:54:44 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/imageUrl | status=404 | duration=0.004s | user=guest
+2026-04-23 17:57:37 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/featured | status=200 | duration=0.016s | user=guest
+2026-04-23 17:57:37 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets/featured | status=200 | duration=0.017s | user=guest
+2026-04-23 17:57:37 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/videos | status=200 | duration=0.029s | user=guest
+2026-04-23 17:57:37 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/20260419220435_b118aab2.png | status=304 | duration=0.072s | user=guest
+2026-04-23 17:57:37 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/20260419220419_153fcfbd.png | status=304 | duration=0.073s | user=guest
+2026-04-23 17:57:37 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/20260419220540_d1d88b98.png | status=304 | duration=0.003s | user=guest
+2026-04-23 17:57:37 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/imageUrl | status=404 | duration=0.004s | user=guest
+2026-04-23 18:03:40 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets/featured | status=200 | duration=0.038s | user=guest
+2026-04-23 18:03:40 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/featured | status=200 | duration=0.042s | user=guest
+2026-04-23 18:03:40 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/videos | status=200 | duration=0.045s | user=guest
+2026-04-23 18:03:40 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/imageUrl | status=404 | duration=0.002s | user=guest
+2026-04-23 18:03:51 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/videos | status=200 | duration=0.031s | user=guest
+2026-04-23 18:03:52 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products | status=200 | duration=0.023s | user=guest
+2026-04-23 18:03:57 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=200 | duration=0.014s | user=guest
+2026-04-23 18:03:57 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/virtual-pet/me | status=200 | duration=0.012s | user=guest

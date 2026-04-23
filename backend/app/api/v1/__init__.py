@@ -8,6 +8,7 @@ from app.api.v1.upload import router as upload_router
 from app.api.v1.search import router as search_router
 from app.api.v1.settings import router as settings_router
 from app.api.v1.videos import router as videos_router
+from app.api.v1.virtual_pet import router as virtual_pet_router
 
 api_router = APIRouter()
 
@@ -22,5 +23,6 @@ api_router.include_router(upload_router)
 api_router.include_router(search_router)
 api_router.include_router(settings_router)
 api_router.include_router(videos_router)
+api_router.include_router(virtual_pet_router)
 
 __all__ = ["api_router"]

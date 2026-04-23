@@ -98,6 +98,12 @@ const routes: RouteRecordRaw[] = [
     name: 'Profile',
     component: () => import('@/views/Profile.vue'),
     meta: { title: '个人中心', requiresAuth: true }
+  },
+  {
+    path: '/virtual-pet',
+    name: 'VirtualPet',
+    component: () => import('@/views/VirtualPet.vue'),
+    meta: { title: '我的虚拟宠物', requiresAuth: true }
   }
 ]
 
