@@ -4044,3 +4044,33 @@ sqlalchemy.exc.IntegrityError: (pymysql.err.IntegrityError) (1048, "Column 'emai
 2026-04-23 14:17:37 | INFO | furryhome | API 文档: http://localhost:8000/docs
 2026-04-23 14:17:37 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=200 | duration=0.076s | user=guest
 2026-04-23 14:17:48 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=200 | duration=0.008s | user=guest
+2026-04-23 14:25:27 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=200 | duration=0.010s | user=guest
+2026-04-23 14:25:45 | INFO | furryhome | Redis cache connected: localhost:6379, db=0
+2026-04-23 14:25:45 | INFO | furryhome | [SMS] 发送验证码到 18560515981, 用途: change_phone
+2026-04-23 14:25:45 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/auth/send-code | status=200 | duration=0.219s | user=guest
+2026-04-23 14:26:05 | INFO | furryhome | [SMS] 使用万能验证码验证通过: 18560515981
+2026-04-23 14:26:05 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/auth/change-phone | status=200 | duration=0.028s | user=guest
+2026-04-23 14:26:05 | INFO | furryhome.request | 127.0.0.1 | PUT /api/v1/auth/me | status=200 | duration=0.019s | user=guest
+2026-04-23 14:26:29 | INFO | furryhome.request | 127.0.0.1 | PUT /api/v1/auth/me | status=200 | duration=0.031s | user=guest
+2026-04-23 14:27:19 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/auth/change-phone | status=400 | duration=0.016s | user=guest
+2026-04-23 14:27:42 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/videos | status=200 | duration=0.040s | user=guest
+2026-04-23 14:27:42 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/featured | status=200 | duration=0.146s | user=guest
+2026-04-23 14:27:42 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/thumb_20260422214903_c40937ca.jpg | status=304 | duration=0.087s | user=guest
+2026-04-23 14:27:42 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/thumb_20260422214324_7286b2f6.jpg | status=304 | duration=0.089s | user=guest
+2026-04-23 14:27:43 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets/featured | status=200 | duration=0.243s | user=guest
+2026-04-23 14:27:43 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/imageUrl | status=404 | duration=0.002s | user=guest
+2026-04-23 14:28:17 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/auth/reset-password | status=400 | duration=0.011s | user=guest
+2026-04-23 14:28:30 | INFO | furryhome | [SMS] 使用万能验证码验证通过: 18560515981
+2026-04-23 14:28:30 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/auth/reset-password | status=200 | duration=0.377s | user=guest
+2026-04-23 14:32:07 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/auth/login | status=200 | duration=0.378s | user=guest
+2026-04-23 14:32:07 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=200 | duration=0.009s | user=guest
+2026-04-23 14:32:07 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/featured | status=200 | duration=0.014s | user=guest
+2026-04-23 14:32:07 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets/featured | status=200 | duration=0.014s | user=guest
+2026-04-23 14:32:07 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/imageUrl | status=404 | duration=0.004s | user=guest
+2026-04-23 14:32:07 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/videos | status=200 | duration=0.036s | user=guest
+2026-04-23 14:32:10 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/imageUrl | status=404 | duration=0.003s | user=guest
+2026-04-23 14:47:15 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/imageUrl | status=404 | duration=0.003s | user=guest
+2026-04-23 14:47:30 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/imageUrl | status=404 | duration=0.003s | user=guest
+2026-04-23 14:47:36 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/imageUrl | status=404 | duration=0.002s | user=guest
+2026-04-23 14:47:47 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/imageUrl | status=404 | duration=0.002s | user=guest
+2026-04-23 14:48:10 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/imageUrl | status=404 | duration=0.001s | user=guest

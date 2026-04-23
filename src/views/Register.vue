@@ -49,9 +49,9 @@
               <input 
                 v-model="form.verify_code" 
                 type="text" 
-                placeholder="请输入验证码" 
+                placeholder="请先点击发送验证码" 
                 class="form-input code-input"
-                :disabled="loading"
+                :disabled="!codeSent || loading"
                 maxlength="6"
               />
               <button 
@@ -233,6 +233,7 @@ const showPassword = ref(false)
 const showConfirmPassword = ref(false)
 const loading = ref(false)
 const codeCountdown = ref(0)
+const codeSent = ref(false)
 let countdownTimer: number | null = null
 
 const phoneRegex = /^1[3-9]\d{9}$/
@@ -315,6 +316,7 @@ const handleSendCode = async () => {
   try {
     await sendCode(form.phone, 'register')
     alert('验证码已发送！请注意查收')
+    codeSent.value = true
     startCountdown()
   } catch (error) {
     console.error('Send code error:', error)

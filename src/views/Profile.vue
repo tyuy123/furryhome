@@ -111,18 +111,39 @@
                   />
                 </div>
                 <div class="form-group">
-                  <label class="form-label">手机号</label>
-                  <input 
-                    type="tel" 
-                    v-model="editForm.phone" 
-                    class="form-input"
-                    :class="{ 'input-error': phoneError }"
-                    placeholder="请输入手机号"
-                    maxlength="11"
-                  />
+                  <label class="form-label">
+                    手机号
+                    <button 
+                      v-if="!phoneEditMode"
+                      type="button" 
+                      class="btn-link"
+                      @click="enterPhoneEditMode"
+                    >
+                      修改
+                    </button>
+                    <button 
+                      v-else
+                      type="button" 
+                      class="btn-link"
+                      @click="cancelPhoneEdit"
+                    >
+                      取消
+                    </button>
+                  </label>
+                  <div class="phone-input-wrapper">
+                    <input 
+                      type="tel" 
+                      v-model="editForm.phone" 
+                      class="form-input"
+                      :class="{ 'input-error': phoneError }"
+                      placeholder="请输入手机号"
+                      maxlength="11"
+                      :disabled="!phoneEditMode"
+                    />
+                  </div>
                   <span v-if="phoneError" class="form-error">{{ phoneError }}</span>
                   
-                  <div v-if="phoneChanged" class="phone-verify-section">
+                  <div v-if="phoneEditMode" class="phone-verify-section">
                     <div class="form-label">新手机号验证码 <span class="required">*</span></div>
                     <div class="code-input-row">
                       <input 
@@ -130,14 +151,14 @@
                         v-model="phoneVerifyCode" 
                         class="form-input code-input"
                         :class="{ 'input-error': phoneVerifyError }"
-                        placeholder="请输入验证码"
+                        placeholder="请先点击发送验证码"
                         maxlength="6"
-                        :disabled="sendingCode"
+                        :disabled="!phoneCodeSent || sendingCode"
                       />
                       <button 
                         type="button" 
                         class="btn btn-send-code"
-                        :disabled="sendingCode || phoneCodeCountdown > 0 || phoneError || !editForm.phone"
+                        :disabled="sendingCode || phoneCodeCountdown > 0 || phoneError || !editForm.phone || !phoneEditMode"
                         @click="sendPhoneCode"
                       >
                         <span v-if="phoneCodeCountdown > 0">{{ phoneCodeCountdown }}s</span>
@@ -146,7 +167,7 @@
                       </button>
                     </div>
                     <span v-if="phoneVerifyError" class="form-error">{{ phoneVerifyError }}</span>
-                    <span v-if="phoneChanged" class="form-hint">修改手机号需要验证新手机号</span>
+                    <span class="form-hint">请输入新手机号后点击获取验证码</span>
                   </div>
                 </div>
               </div>
@@ -323,6 +344,8 @@ const phoneVerifyCode = ref<string>('')
 const sendingCode = ref<boolean>(false)
 const phoneCodeCountdown = ref<number>(0)
 const phoneVerifyError = ref<string>('')
+const phoneEditMode = ref<boolean>(false)
+const phoneCodeSent = ref<boolean>(false)
 let phoneCountdownTimer: number | null = null
 
 const selectedProvince = ref('')
@@ -349,6 +372,28 @@ const phoneRegex = /^1[3-9]\d{9}$/
 const phoneChanged = computed(() => {
   return editForm.phone !== originalPhone.value && editForm.phone !== ''
 })
+
+const enterPhoneEditMode = () => {
+  phoneEditMode.value = true
+  phoneVerifyCode.value = ''
+  phoneVerifyError.value = ''
+  phoneCodeSent.value = false
+  phoneError.value = ''
+}
+
+const cancelPhoneEdit = () => {
+  phoneEditMode.value = false
+  editForm.phone = originalPhone.value
+  phoneVerifyCode.value = ''
+  phoneVerifyError.value = ''
+  phoneCodeSent.value = false
+  phoneCodeCountdown.value = 0
+  phoneError.value = ''
+  if (phoneCountdownTimer) {
+    clearInterval(phoneCountdownTimer)
+    phoneCountdownTimer = null
+  }
+}
 
 const startPhoneCountdown = () => {
   phoneCodeCountdown.value = 60
@@ -383,6 +428,7 @@ const sendPhoneCode = async () => {
   try {
     await sendCode(editForm.phone, 'change_phone')
     alert('验证码已发送！请注意查收')
+    phoneCodeSent.value = true
     startPhoneCountdown()
   } catch (error) {
     console.error('Send phone code error:', error)
@@ -542,6 +588,8 @@ const resetForm = () => {
   phoneVerifyCode.value = ''
   phoneVerifyError.value = ''
   phoneCodeCountdown.value = 0
+  phoneEditMode.value = false
+  phoneCodeSent.value = false
   
   if (editForm.province) {
     selectedProvince.value = editForm.province
@@ -571,7 +619,7 @@ const saveProfile = async () => {
     return
   }
   
-  if (phoneChanged.value) {
+  if (phoneEditMode.value && phoneChanged.value) {
     if (!phoneVerifyCode.value || phoneVerifyCode.value.length !== 6) {
       phoneVerifyError.value = '请输入6位验证码'
       return
@@ -581,12 +629,16 @@ const saveProfile = async () => {
   
   saving.value = true
   try {
-    if (phoneChanged.value) {
+    if (phoneEditMode.value && phoneChanged.value) {
       await changePhone({
         new_phone: editForm.phone,
         verify_code: phoneVerifyCode.value
       })
       originalPhone.value = editForm.phone
+      phoneEditMode.value = false
+      phoneCodeSent.value = false
+      phoneVerifyCode.value = ''
+      phoneCodeCountdown.value = 0
     }
     
     const updateData: UserUpdateParams = {}
@@ -1105,6 +1157,29 @@ onMounted(() => {
 .required {
   color: #ff6b6b;
   font-weight: bold;
+}
+
+.btn-link {
+  background: none;
+  border: none;
+  color: #87ceeb;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0 6px;
+  text-decoration: underline;
+  transition: color 0.2s ease;
+}
+
+.btn-link:hover {
+  color: #6bb3d9;
+}
+
+.form-hint {
+  display: block;
+  font-size: 0.75rem;
+  color: #999;
+  margin-top: 4px;
 }
 
 .loading-container,
