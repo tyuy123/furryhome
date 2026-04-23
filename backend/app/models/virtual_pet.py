@@ -1,6 +1,5 @@
 from datetime import datetime
-from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Text, Boolean
-from sqlalchemy.orm import relationship
+from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Boolean
 from app.database import Base
 
 
@@ -18,8 +17,6 @@ class VirtualPet(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     pet_type = Column(String(20), default="cat")
-
-    owner = relationship("User", backref="virtual_pet")
 
     def get_hunger_status(self) -> str:
         if self.is_dead:
