@@ -16,6 +16,9 @@ class UserRepository(BaseRepository[User, None, None]):
     def get_by_email(self, db: Session, email: str) -> Optional[User]:
         return db.query(User).filter(User.email == email).first()
 
+    def get_by_phone(self, db: Session, phone: str) -> Optional[User]:
+        return db.query(User).filter(User.phone == phone).first()
+
     def get_by_username_or_email(
         self,
         db: Session,

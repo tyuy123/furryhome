@@ -3,9 +3,6 @@
     <div class="auth-container">
       <div class="auth-card">
         <div class="auth-header">
-          <div class="logo-small">
-            <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cute%20dog%20and%20cat%20paw%20cartoon%20icon%20circle%20logo&image_size=square" :alt="t('common.home')" class="logo-img" />
-          </div>
           <h1 class="auth-title">{{ t('auth.register') }}</h1>
           <p class="auth-subtitle">{{ t('auth.registerSubtitle') }}</p>
         </div>
@@ -14,12 +11,12 @@
           <div class="form-group">
             <label class="form-label">
               <span class="label-icon">👤</span>
-              {{ t('auth.username') }}
+              用户名
             </label>
             <input 
               v-model="form.username" 
               type="text" 
-              :placeholder="t('auth.usernamePlaceholder')" 
+              placeholder="请输入用户名（2-50个字符）" 
               class="form-input"
               :disabled="loading"
               autocomplete="username"
@@ -28,13 +25,58 @@
           
           <div class="form-group">
             <label class="form-label">
+              <span class="label-icon">📱</span>
+              手机号 <span class="required">*</span>
+            </label>
+            <input 
+              v-model="form.phone" 
+              type="tel" 
+              placeholder="请输入11位手机号" 
+              class="form-input"
+              :disabled="loading"
+              maxlength="11"
+              autocomplete="tel"
+            />
+            <span v-if="formErrors.phone" class="form-error">{{ formErrors.phone }}</span>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">
+              <span class="label-icon">🔢</span>
+              验证码 <span class="required">*</span>
+            </label>
+            <div class="code-input-row">
+              <input 
+                v-model="form.verify_code" 
+                type="text" 
+                placeholder="请输入验证码（万能：111111）" 
+                class="form-input code-input"
+                :disabled="loading"
+                maxlength="6"
+              />
+              <button 
+                type="button" 
+                class="btn-send-code"
+                :disabled="loading || codeCountdown > 0"
+                @click="handleSendCode"
+              >
+                <span v-if="codeCountdown > 0">{{ codeCountdown }}s</span>
+                <span v-else>{{ loading ? '发送中...' : '获取验证码' }}</span>
+              </button>
+            </div>
+            <span v-if="formErrors.verify_code" class="form-error">{{ formErrors.verify_code }}</span>
+            <span class="code-hint">提示：万能验证码 111111</span>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">
               <span class="label-icon">📧</span>
-              {{ t('auth.email') }}
+              邮箱（可选）
             </label>
             <input 
               v-model="form.email" 
               type="email" 
-              :placeholder="t('auth.emailPlaceholder')" 
+              placeholder="请输入邮箱" 
               class="form-input"
               :disabled="loading"
               autocomplete="email"
@@ -44,12 +86,12 @@
           <div class="form-group">
             <label class="form-label">
               <span class="label-icon">🏷️</span>
-              {{ t('auth.nicknameOptional') }}
+              昵称（可选）
             </label>
             <input 
               v-model="form.nickname" 
               type="text" 
-              :placeholder="t('auth.nicknamePlaceholder')" 
+              placeholder="请输入昵称" 
               class="form-input"
               :disabled="loading"
               autocomplete="nickname"
@@ -59,13 +101,13 @@
           <div class="form-group">
             <label class="form-label">
               <span class="label-icon">🔒</span>
-              {{ t('auth.password') }}
+              密码 <span class="required">*</span>
             </label>
             <div class="password-input-wrapper">
               <input 
                 v-model="form.password" 
                 :type="showPassword ? 'text' : 'password'" 
-                :placeholder="t('auth.passwordPlaceholder')" 
+                placeholder="请输入密码（至少6个字符）" 
                 class="form-input password-input"
                 :disabled="loading"
                 autocomplete="new-password"
@@ -79,18 +121,19 @@
                 {{ showPassword ? '🙈' : '👁️' }}
               </button>
             </div>
+            <span v-if="formErrors.password" class="form-error">{{ formErrors.password }}</span>
           </div>
           
           <div class="form-group">
             <label class="form-label">
               <span class="label-icon">🔒</span>
-              {{ t('auth.confirmPassword') }}
+              确认密码 <span class="required">*</span>
             </label>
             <div class="password-input-wrapper">
               <input 
                 v-model="form.confirmPassword" 
                 :type="showConfirmPassword ? 'text' : 'password'" 
-                :placeholder="t('auth.confirmPasswordPlaceholder')" 
+                placeholder="请再次输入密码" 
                 class="form-input password-input"
                 :disabled="loading"
                 @keyup.enter="handleRegister"
@@ -105,6 +148,7 @@
                 {{ showConfirmPassword ? '🙈' : '👁️' }}
               </button>
             </div>
+            <span v-if="formErrors.confirmPassword" class="form-error">{{ formErrors.confirmPassword }}</span>
           </div>
           
           <div class="form-agreement">
@@ -162,6 +206,7 @@ import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useUserStore } from '@/stores/user'
 import { validateEmail } from '@/utils'
+import { sendCode, phoneRegister } from '@/api/auth'
 
 const router = useRouter()
 const { t } = useI18n()
@@ -169,6 +214,8 @@ const userStore = useUserStore()
 
 const form = reactive({
   username: '',
+  phone: '',
+  verify_code: '',
   email: '',
   nickname: '',
   password: '',
@@ -176,56 +223,135 @@ const form = reactive({
   agreed: false
 })
 
+const formErrors = reactive<Record<string, string>>({
+  phone: '',
+  verify_code: '',
+  password: '',
+  confirmPassword: ''
+})
+
 const showPassword = ref(false)
 const showConfirmPassword = ref(false)
 const loading = ref(false)
+const codeCountdown = ref(0)
+let countdownTimer: number | null = null
+
+const phoneRegex = /^1[3-9]\d{9}$/
+
+const clearErrors = () => {
+  formErrors.phone = ''
+  formErrors.verify_code = ''
+  formErrors.password = ''
+  formErrors.confirmPassword = ''
+}
+
+const validateForm = (): boolean => {
+  clearErrors()
+  let valid = true
+  
+  if (!form.username || form.username.length < 2 || form.username.length > 50) {
+    valid = false
+  }
+  
+  if (!form.phone || !phoneRegex.test(form.phone)) {
+    formErrors.phone = '请输入正确的11位手机号'
+    valid = false
+  }
+  
+  if (!form.verify_code || form.verify_code.length !== 6) {
+    formErrors.verify_code = '请输入6位验证码'
+    valid = false
+  }
+  
+  if (form.email && !validateEmail(form.email)) {
+    valid = false
+  }
+  
+  if (!form.password || form.password.length < 6) {
+    formErrors.password = '密码至少6个字符'
+    valid = false
+  }
+  
+  if (!form.confirmPassword || form.password !== form.confirmPassword) {
+    formErrors.confirmPassword = '两次密码不一致'
+    valid = false
+  }
+  
+  if (!form.agreed) {
+    valid = false
+  }
+  
+  return valid
+}
+
+const startCountdown = () => {
+  codeCountdown.value = 60
+  if (countdownTimer) {
+    clearInterval(countdownTimer)
+  }
+  countdownTimer = window.setInterval(() => {
+    codeCountdown.value--
+    if (codeCountdown.value <= 0) {
+      if (countdownTimer) {
+        clearInterval(countdownTimer)
+        countdownTimer = null
+      }
+    }
+  }, 1000)
+}
+
+const handleSendCode = async () => {
+  if (!form.phone || !phoneRegex.test(form.phone)) {
+    formErrors.phone = '请输入正确的11位手机号'
+    return
+  }
+  
+  if (codeCountdown.value > 0 || loading.value) {
+    return
+  }
+  
+  loading.value = true
+  formErrors.phone = ''
+  
+  try {
+    await sendCode(form.phone, 'register')
+    alert('验证码已发送！万能验证码：111111')
+    startCountdown()
+  } catch (error) {
+    console.error('Send code error:', error)
+    alert('验证码发送失败，请稍后重试')
+  } finally {
+    loading.value = false
+  }
+}
 
 const handleRegister = async () => {
-  if (!form.username || !form.email || !form.password || !form.confirmPassword) {
-    alert(t('auth.pleaseFillAllFields'))
-    return
-  }
-  
-  if (form.username.length < 2 || form.username.length > 50) {
-    alert(t('auth.usernameLengthError'))
-    return
-  }
-  
-  if (!validateEmail(form.email)) {
-    alert(t('auth.invalidEmail'))
-    return
-  }
-  
-  if (form.password.length < 6) {
-    alert(t('auth.passwordLengthError'))
-    return
-  }
-  
-  if (form.password !== form.confirmPassword) {
-    alert(t('auth.passwordsNotMatch'))
+  if (!validateForm()) {
     return
   }
   
   if (!form.agreed) {
-    alert(t('auth.pleaseAgreeTerms'))
+    alert('请阅读并同意用户协议和隐私政策')
     return
   }
   
   loading.value = true
   
   try {
-    await userStore.registerAction({
+    await phoneRegister({
       username: form.username,
-      email: form.email,
+      phone: form.phone,
+      verify_code: form.verify_code,
       password: form.password,
+      email: form.email || undefined,
       nickname: form.nickname || undefined
     })
     
-    alert(t('auth.registerSuccess'))
+    alert('注册成功！请登录')
     router.push('/login')
   } catch (error) {
     console.error('Register error:', error)
-    alert(t('auth.registerFailed'))
+    alert('注册失败，请检查输入是否正确')
   } finally {
     loading.value = false
   }
@@ -356,6 +482,56 @@ const handleRegister = async () => {
   font-size: 1.1rem;
   cursor: pointer;
   padding: 5px;
+}
+
+.required {
+  color: #ff6b6b;
+  font-weight: bold;
+}
+
+.code-input-row {
+  display: flex;
+  gap: 10px;
+}
+
+.code-input {
+  flex: 1;
+}
+
+.btn-send-code {
+  padding: 0 16px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #5c3a21;
+  background: linear-gradient(135deg, #add8e6 0%, #87ceeb 100%);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+  min-width: 100px;
+}
+
+.btn-send-code:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(135, 206, 235, 0.4);
+}
+
+.btn-send-code:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.form-error {
+  font-size: 0.8rem;
+  color: #ff6b6b;
+  margin-top: -4px;
+}
+
+.code-hint {
+  font-size: 0.75rem;
+  color: #999;
+  margin-top: -4px;
 }
 
 .form-agreement {

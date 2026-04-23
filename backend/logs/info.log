@@ -3439,3 +3439,219 @@ WHERE users.id = %(id_1)s
 2026-04-23 10:30:40 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets/16/comments | status=200 | duration=0.020s | user=guest
 2026-04-23 10:32:31 | INFO | furryhome.request | 127.0.0.1 | PUT /api/v1/auth/me | status=200 | duration=0.038s | user=guest
 2026-04-23 10:33:23 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/users | status=200 | duration=0.027s | user=guest
+2026-04-23 11:11:22 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=200 | duration=0.016s | user=guest
+2026-04-23 11:11:59 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/upload/image | status=200 | duration=0.052s | user=guest
+2026-04-23 11:11:59 | INFO | furryhome.request | 127.0.0.1 | PUT /api/v1/auth/me | status=200 | duration=0.032s | user=guest
+2026-04-23 11:12:01 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/20260423111159_1379070c.png | status=200 | duration=0.003s | user=guest
+2026-04-23 11:12:12 | INFO | furryhome.request | 127.0.0.1 | PUT /api/v1/auth/me | status=200 | duration=0.025s | user=guest
+2026-04-23 11:12:23 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=200 | duration=0.010s | user=guest
+2026-04-23 11:12:24 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/users | status=200 | duration=0.020s | user=guest
+2026-04-23 11:12:24 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/20260423111159_1379070c.png | status=200 | duration=0.003s | user=guest
+2026-04-23 12:43:04 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me/pets | status=200 | duration=0.026s | user=guest
+2026-04-23 12:43:04 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/20260423010359_6ff01344.png | status=304 | duration=0.003s | user=guest
+2026-04-23 12:43:07 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me/videos | status=200 | duration=0.024s | user=guest
+2026-04-23 12:43:16 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me/videos | status=200 | duration=0.023s | user=guest
+2026-04-23 12:43:25 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets/featured | status=200 | duration=0.045s | user=guest
+2026-04-23 12:43:25 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/featured | status=200 | duration=0.045s | user=guest
+2026-04-23 12:43:25 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/imageUrl | status=404 | duration=0.005s | user=guest
+2026-04-23 12:43:25 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/videos | status=200 | duration=0.069s | user=guest
+2026-04-23 12:43:25 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/thumb_20260422214324_7286b2f6.jpg | status=304 | duration=0.005s | user=guest
+2026-04-23 12:43:25 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/thumb_20260422214903_c40937ca.jpg | status=304 | duration=0.007s | user=guest
+2026-04-23 12:43:40 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products | status=200 | duration=0.019s | user=guest
+2026-04-23 12:43:41 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/videos | status=200 | duration=0.025s | user=guest
+2026-04-23 12:43:48 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets/featured | status=200 | duration=0.018s | user=guest
+2026-04-23 12:43:48 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products/featured | status=200 | duration=0.020s | user=guest
+2026-04-23 12:43:48 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/imageUrl | status=404 | duration=0.004s | user=guest
+2026-04-23 12:43:48 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/videos | status=200 | duration=0.042s | user=guest
+2026-04-23 12:44:05 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=401 | duration=0.003s | user=guest
+2026-04-23 12:44:08 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/auth/login | status=200 | duration=0.371s | user=guest
+2026-04-23 12:44:08 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/auth/me | status=200 | duration=0.011s | user=guest
+2026-04-23 12:44:08 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/users | status=200 | duration=0.019s | user=guest
+2026-04-23 12:44:08 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/20260423111159_1379070c.png | status=304 | duration=0.002s | user=guest
+2026-04-23 12:44:10 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/pets | status=200 | duration=0.025s | user=guest
+2026-04-23 12:44:10 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/20260423010359_6ff01344.png | status=304 | duration=0.003s | user=guest
+2026-04-23 12:44:12 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/categories | status=200 | duration=0.017s | user=guest
+2026-04-23 12:44:12 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/products | status=200 | duration=0.025s | user=guest
+2026-04-23 12:44:12 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/20260419163950_40d970fd.png | status=304 | duration=0.003s | user=guest
+2026-04-23 12:44:13 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/orders | status=200 | duration=0.044s | user=guest
+2026-04-23 12:44:13 | INFO | furryhome.request | 127.0.0.1 | GET /uploads/20260419174651_d06939a6.png | status=304 | duration=0.002s | user=guest
+2026-04-23 12:44:14 | INFO | furryhome.request | 127.0.0.1 | GET /api/v1/videos/review | status=200 | duration=0.028s | user=guest
+2026-04-23 13:08:42 | INFO | furryhome | FurryHome Pet Community v1.0.0 启动成功
+2026-04-23 13:08:42 | INFO | furryhome | API 文档: http://localhost:8000/docs
+2026-04-23 13:08:58 | INFO | furryhome | FurryHome Pet Community 关闭
+2026-04-23 13:09:02 | INFO | furryhome | FurryHome Pet Community v1.0.0 启动成功
+2026-04-23 13:09:02 | INFO | furryhome | API 文档: http://localhost:8000/docs
+2026-04-23 13:09:17 | INFO | furryhome | FurryHome Pet Community 关闭
+2026-04-23 13:09:20 | INFO | furryhome | FurryHome Pet Community v1.0.0 启动成功
+2026-04-23 13:09:20 | INFO | furryhome | API 文档: http://localhost:8000/docs
+2026-04-23 13:09:43 | INFO | furryhome | FurryHome Pet Community 关闭
+2026-04-23 13:09:46 | INFO | furryhome | FurryHome Pet Community v1.0.0 启动成功
+2026-04-23 13:09:46 | INFO | furryhome | API 文档: http://localhost:8000/docs
+2026-04-23 13:09:58 | INFO | furryhome | FurryHome Pet Community 关闭
+2026-04-23 13:10:02 | INFO | furryhome | FurryHome Pet Community v1.0.0 启动成功
+2026-04-23 13:10:02 | INFO | furryhome | API 文档: http://localhost:8000/docs
+2026-04-23 13:24:50 | INFO | furryhome | Redis cache connected: localhost:6379, db=0
+2026-04-23 13:24:50 | INFO | furryhome | [SMS] 发送验证码到 18560515983, 验证码: 813275, 用途: register
+2026-04-23 13:24:50 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/auth/send-code | status=200 | duration=0.244s | user=guest
+2026-04-23 13:25:17 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/auth/phone-register | status=409 | duration=0.083s | user=guest
+2026-04-23 13:25:28 | INFO | furryhome | [SMS] 使用万能验证码验证通过: 18560515980
+2026-04-23 13:25:29 | ERROR | furryhome | Request failed: (pymysql.err.IntegrityError) (1048, "Column 'email' cannot be null")
+[SQL: INSERT INTO users (username, email, password_hash, nickname, avatar_url, bio, phone, province, city, district, address, tagline, is_active, is_admin, created_at, updated_at) VALUES (%(username)s, %(email)s, %(password_hash)s, %(nickname)s, %(avatar_url)s, %(bio)s, %(phone)s, %(province)s, %(city)s, %(district)s, %(address)s, %(tagline)s, %(is_active)s, %(is_admin)s, %(created_at)s, %(updated_at)s)]
+[parameters: {'username': 'apple', 'email': None, 'password_hash': '$2b$12$dTUQBcozLVSBqhjGQ47BV.CoLEJoyG05P5EFA1I6eAn7FRqnh.jD6', 'nickname': 'apple', 'avatar_url': None, 'bio': None, 'phone': '18560515980', 'province': None, 'city': None, 'district': None, 'address': None, 'tagline': None, 'is_active': 1, 'is_admin': 0, 'created_at': datetime.datetime(2026, 4, 23, 5, 25, 29, 200025), 'updated_at': datetime.datetime(2026, 4, 23, 5, 25, 29, 200025)}]
+(Background on this error at: https://sqlalche.me/e/20/gkpj) (path=/api/v1/auth/phone-register, method=POST)
+Traceback (most recent call last):
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\sqlalchemy\engine\base.py", line 1971, in _exec_single_context
+    self.dialect.do_execute(
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\sqlalchemy\engine\default.py", line 919, in do_execute
+    cursor.execute(statement, parameters)
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\pymysql\cursors.py", line 153, in execute
+    result = self._query(query)
+             ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\pymysql\cursors.py", line 322, in _query
+    conn.query(q)
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\pymysql\connections.py", line 558, in query
+    self._affected_rows = self._read_query_result(unbuffered=unbuffered)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\pymysql\connections.py", line 822, in _read_query_result
+    result.read()
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\pymysql\connections.py", line 1200, in read
+    first_packet = self.connection._read_packet()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\pymysql\connections.py", line 772, in _read_packet
+    packet.raise_for_error()
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\pymysql\protocol.py", line 221, in raise_for_error
+    err.raise_mysql_exception(self._data)
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\pymysql\err.py", line 143, in raise_mysql_exception
+    raise errorclass(errno, errval)
+pymysql.err.IntegrityError: (1048, "Column 'email' cannot be null")
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\qianshi\furryhome\backend\app\middleware\logging_middleware.py", line 21, in dispatch
+    response: Response = await call_next(request)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\starlette\middleware\base.py", line 165, in call_next
+    raise app_exc
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\starlette\middleware\base.py", line 151, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\starlette\middleware\exceptions.py", line 62, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\starlette\_exception_handler.py", line 64, in wrapped_app
+    raise exc
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\starlette\routing.py", line 758, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\starlette\routing.py", line 778, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\starlette\routing.py", line 299, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\starlette\routing.py", line 79, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\starlette\_exception_handler.py", line 64, in wrapped_app
+    raise exc
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\starlette\routing.py", line 74, in app
+    response = await func(request)
+               ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\fastapi\routing.py", line 278, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\fastapi\routing.py", line 193, in run_endpoint_function
+    return await run_in_threadpool(dependant.call, **values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\starlette\concurrency.py", line 42, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func, *args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\anyio\to_thread.py", line 63, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\anyio\_backends\_asyncio.py", line 2518, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\anyio\_backends\_asyncio.py", line 1002, in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\slowapi\extension.py", line 766, in sync_wrapper
+    response = func(*args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "D:\qianshi\furryhome\backend\app\api\v1\auth.py", line 91, in phone_register
+    db.commit()
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\sqlalchemy\orm\session.py", line 1972, in commit
+    trans.commit(_to_root=True)
+  File "<string>", line 2, in commit
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\sqlalchemy\orm\state_changes.py", line 139, in _go
+    ret_value = fn(self, *arg, **kw)
+                ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\sqlalchemy\orm\session.py", line 1257, in commit
+    self._prepare_impl()
+  File "<string>", line 2, in _prepare_impl
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\sqlalchemy\orm\state_changes.py", line 139, in _go
+    ret_value = fn(self, *arg, **kw)
+                ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\sqlalchemy\orm\session.py", line 1232, in _prepare_impl
+    self.session.flush()
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\sqlalchemy\orm\session.py", line 4296, in flush
+    self._flush(objects)
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\sqlalchemy\orm\session.py", line 4431, in _flush
+    with util.safe_reraise():
+         ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\sqlalchemy\orm\session.py", line 4392, in _flush
+    flush_context.execute()
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\sqlalchemy\orm\unitofwork.py", line 466, in execute
+    rec.execute(self)
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\sqlalchemy\orm\unitofwork.py", line 642, in execute
+    util.preloaded.orm_persistence.save_obj(
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\sqlalchemy\orm\persistence.py", line 93, in save_obj
+    _emit_insert_statements(
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\sqlalchemy\orm\persistence.py", line 1233, in _emit_insert_statements
+    result = connection.execute(
+             ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\sqlalchemy\engine\base.py", line 1422, in execute
+    return meth(
+           ^^^^^
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\sqlalchemy\sql\elements.py", line 514, in _execute_on_connection
+    return connection._execute_clauseelement(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\sqlalchemy\engine\base.py", line 1644, in _execute_clauseelement
+    ret = self._execute_context(
+          ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\sqlalchemy\engine\base.py", line 1850, in _execute_context
+    return self._exec_single_context(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\sqlalchemy\engine\base.py", line 1990, in _exec_single_context
+    self._handle_dbapi_exception(
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\sqlalchemy\engine\base.py", line 2357, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\sqlalchemy\engine\base.py", line 1971, in _exec_single_context
+    self.dialect.do_execute(
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\sqlalchemy\engine\default.py", line 919, in do_execute
+    cursor.execute(statement, parameters)
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\pymysql\cursors.py", line 153, in execute
+    result = self._query(query)
+             ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\pymysql\cursors.py", line 322, in _query
+    conn.query(q)
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\pymysql\connections.py", line 558, in query
+    self._affected_rows = self._read_query_result(unbuffered=unbuffered)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\pymysql\connections.py", line 822, in _read_query_result
+    result.read()
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\pymysql\connections.py", line 1200, in read
+    first_packet = self.connection._read_packet()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\pymysql\connections.py", line 772, in _read_packet
+    packet.raise_for_error()
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\pymysql\protocol.py", line 221, in raise_for_error
+    err.raise_mysql_exception(self._data)
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\pymysql\err.py", line 143, in raise_mysql_exception
+    raise errorclass(errno, errval)
+sqlalchemy.exc.IntegrityError: (pymysql.err.IntegrityError) (1048, "Column 'email' cannot be null")
+[SQL: INSERT INTO users (username, email, password_hash, nickname, avatar_url, bio, phone, province, city, district, address, tagline, is_active, is_admin, created_at, updated_at) VALUES (%(username)s, %(email)s, %(password_hash)s, %(nickname)s, %(avatar_url)s, %(bio)s, %(phone)s, %(province)s, %(city)s, %(district)s, %(address)s, %(tagline)s, %(is_active)s, %(is_admin)s, %(created_at)s, %(updated_at)s)]
+[parameters: {'username': 'apple', 'email': None, 'password_hash': '$2b$12$dTUQBcozLVSBqhjGQ47BV.CoLEJoyG05P5EFA1I6eAn7FRqnh.jD6', 'nickname': 'apple', 'avatar_url': None, 'bio': None, 'phone': '18560515980', 'province': None, 'city': None, 'district': None, 'address': None, 'tagline': None, 'is_active': 1, 'is_admin': 0, 'created_at': datetime.datetime(2026, 4, 23, 5, 25, 29, 200025), 'updated_at': datetime.datetime(2026, 4, 23, 5, 25, 29, 200025)}]
+(Background on this error at: https://sqlalche.me/e/20/gkpj)
+2026-04-23 13:25:29 | INFO | furryhome.request | 127.0.0.1 | POST /api/v1/auth/phone-register | status=500 | duration=0.394s | user=guest

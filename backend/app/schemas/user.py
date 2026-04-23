@@ -1,6 +1,13 @@
+import re
 from datetime import datetime
 from typing import Optional
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, validator
+
+
+def validate_phone(v: str) -> str:
+    if v and not re.match(r"^1[3-9]\d{9}$", v):
+        raise ValueError("请输入正确的11位手机号码")
+    return v
 
 
 class UserBase(BaseModel):
@@ -19,6 +26,32 @@ class UserBase(BaseModel):
 
 class UserCreate(UserBase):
     password: str = Field(..., min_length=6, max_length=100)
+
+
+class PhoneRegister(BaseModel):
+    username: str = Field(..., min_length=2, max_length=50)
+    phone: str = Field(..., min_length=11, max_length=11)
+    verify_code: str = Field(..., min_length=6, max_length=6)
+    password: str = Field(..., min_length=6, max_length=100)
+    email: Optional[EmailStr] = None
+    nickname: Optional[str] = Field(None, max_length=50)
+    
+    _validate_phone = validator("phone", allow_reuse=True)(validate_phone)
+
+
+class SendCodeRequest(BaseModel):
+    phone: str = Field(..., min_length=11, max_length=11)
+    purpose: str = Field(default="register", description="用途: register 注册, reset 重置密码")
+    
+    _validate_phone = validator("phone", allow_reuse=True)(validate_phone)
+
+
+class ResetPasswordRequest(BaseModel):
+    phone: str = Field(..., min_length=11, max_length=11)
+    verify_code: str = Field(..., min_length=6, max_length=6)
+    new_password: str = Field(..., min_length=6, max_length=100)
+    
+    _validate_phone = validator("phone", allow_reuse=True)(validate_phone)
 
 
 class UserLogin(BaseModel):

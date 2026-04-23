@@ -13,13 +13,117 @@ from app.core import (
     get_current_active_admin,
     limiter
 )
+from app.core.exceptions import BadRequestException, ConflictException
 from app.services import auth_service, user_service, pet_service, video_service
+from app.services.sms_service import (
+    send_verify_code,
+    verify_code,
+    clear_verify_code,
+    UNIVERSAL_VERIFY_CODE
+)
+from app.repositories import user_repository
+from app.core.security import get_password_hash
 from app.schemas import UserCreate, UserResponse, UserUpdate
 from app.schemas.pet import PetPublic
 from app.schemas.video import VideoResponse
-from app.schemas.user import Token
+from app.schemas.user import (
+    Token,
+    SendCodeRequest,
+    PhoneRegister,
+    ResetPasswordRequest
+)
 
 router = APIRouter(prefix="/auth", tags=["认证"])
+
+
+@router.post("/send-code")
+@limiter.limit("10/minute")
+def send_code(
+    request: Request,
+    data: SendCodeRequest,
+    db: Session = Depends(get_db)
+):
+    success, message = send_verify_code(data.phone, data.purpose)
+    if success:
+        return success_response(
+            data={
+                "phone": data.phone,
+                "purpose": data.purpose,
+                "message": f"验证码已发送（万能验证码：{UNIVERSAL_VERIFY_CODE}）"
+            },
+            message=message
+        )
+    else:
+        raise BadRequestException(message)
+
+
+@router.post("/phone-register", status_code=201)
+@limiter.limit("10/minute")
+def phone_register(
+    request: Request,
+    data: PhoneRegister,
+    db: Session = Depends(get_db)
+):
+    if user_repository.get_by_username(db, data.username):
+        raise ConflictException("用户名已存在")
+    
+    if user_repository.get_by_phone(db, data.phone):
+        raise ConflictException("手机号已被注册")
+    
+    if data.email and user_repository.get_by_email(db, data.email):
+        raise ConflictException("邮箱已存在")
+    
+    valid, msg = verify_code(data.phone, data.verify_code, "register")
+    if not valid:
+        raise BadRequestException(msg)
+    
+    hashed_password = get_password_hash(data.password)
+    
+    new_user = User(
+        username=data.username,
+        email=data.email,
+        phone=data.phone,
+        password_hash=hashed_password,
+        nickname=data.nickname or data.username
+    )
+    
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+    
+    clear_verify_code(data.phone, "register")
+    
+    return success_response(
+        data=UserResponse.model_validate(new_user),
+        message="注册成功",
+        status_code=201
+    )
+
+
+@router.post("/reset-password")
+@limiter.limit("10/minute")
+def reset_password(
+    request: Request,
+    data: ResetPasswordRequest,
+    db: Session = Depends(get_db)
+):
+    user = user_repository.get_by_phone(db, data.phone)
+    if not user:
+        raise BadRequestException("该手机号未注册")
+    
+    valid, msg = verify_code(data.phone, data.verify_code, "reset")
+    if not valid:
+        raise BadRequestException(msg)
+    
+    hashed_password = get_password_hash(data.new_password)
+    user.password_hash = hashed_password
+    db.commit()
+    
+    clear_verify_code(data.phone, "reset")
+    
+    return success_response(
+        message="密码重置成功"
+    )
 
 
 @router.post("/register", status_code=201)

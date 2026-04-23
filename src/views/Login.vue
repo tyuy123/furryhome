@@ -3,9 +3,6 @@
     <div class="auth-container">
       <div class="auth-card">
         <div class="auth-header">
-          <div class="logo-small">
-            <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cute%20dog%20and%20cat%20paw%20cartoon%20icon%20circle%20logo&image_size=square" :alt="t('common.home')" class="logo-img" />
-          </div>
           <h1 class="auth-title">{{ t('auth.login') }}</h1>
           <p class="auth-subtitle">{{ t('auth.loginSubtitle') }}</p>
         </div>

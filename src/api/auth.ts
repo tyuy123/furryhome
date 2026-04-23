@@ -24,6 +24,45 @@ export const register = (data: RegisterParams): Promise<{ message: string }> => 
   })
 }
 
+export const sendCode = (phone: string, purpose: 'register' | 'reset' = 'register'): Promise<{
+  phone: string
+  purpose: string
+  message: string
+}> => {
+  return request({
+    url: '/auth/send-code',
+    method: 'post',
+    data: { phone, purpose }
+  })
+}
+
+export const phoneRegister = (data: {
+  username: string
+  phone: string
+  verify_code: string
+  password: string
+  email?: string
+  nickname?: string
+}): Promise<{ message: string }> => {
+  return request({
+    url: '/auth/phone-register',
+    method: 'post',
+    data
+  })
+}
+
+export const resetPassword = (data: {
+  phone: string
+  verify_code: string
+  new_password: string
+}): Promise<{ message: string }> => {
+  return request({
+    url: '/auth/reset-password',
+    method: 'post',
+    data
+  })
+}
+
 export const getCurrentUser = (): Promise<User> => {
   return request({
     url: '/auth/me',
