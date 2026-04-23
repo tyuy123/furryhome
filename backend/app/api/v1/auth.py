@@ -13,8 +13,10 @@ from app.core import (
     get_current_active_admin,
     limiter
 )
-from app.services import auth_service, user_service
+from app.services import auth_service, user_service, pet_service, video_service
 from app.schemas import UserCreate, UserResponse, UserUpdate
+from app.schemas.pet import PetPublic
+from app.schemas.video import VideoResponse
 from app.schemas.user import Token
 
 router = APIRouter(prefix="/auth", tags=["认证"])
@@ -73,6 +75,67 @@ def change_password(
     user_service.change_password(db, current_user, old_password, new_password)
     return success_response(
         message="密码修改成功"
+    )
+
+
+@router.put("/me")
+@limiter.limit("20/minute")
+def update_profile(
+    request: Request,
+    user_data: UserUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    user = user_service.update_user(db, current_user.id, user_data)
+    return success_response(
+        data=UserResponse.model_validate(user),
+        message="更新资料成功"
+    )
+
+
+@router.get("/me/pets")
+@limiter.limit("30/minute")
+def get_my_pets(
+    request: Request,
+    skip: int = Query(0, ge=0),
+    limit: int = Query(20, ge=1, le=100),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    pets, total = pet_service.get_user_pets_with_count(
+        db,
+        user_id=current_user.id,
+        skip=skip,
+        limit=limit
+    )
+    return pagination_response(
+        data=[PetPublic.model_validate(p) for p in pets],
+        total=total,
+        page=skip // limit + 1,
+        page_size=limit
+    )
+
+
+@router.get("/me/videos")
+@limiter.limit("30/minute")
+def get_my_videos(
+    request: Request,
+    skip: int = Query(0, ge=0),
+    limit: int = Query(20, ge=1, le=100),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    videos, total = video_service.get_user_videos(
+        db,
+        user_id=current_user.id,
+        skip=skip,
+        limit=limit
+    )
+    return pagination_response(
+        data=[VideoResponse.model_validate(v) for v in videos],
+        total=total,
+        page=skip // limit + 1,
+        page_size=limit
     )
 
 

@@ -77,6 +77,10 @@
             </div>
           </div>
           <div v-if="isDropdownOpen" class="dropdown-menu">
+            <div class="dropdown-item" @click="goProfile">
+              <span class="dropdown-icon">👤</span>
+              <span>个人中心</span>
+            </div>
             <div class="dropdown-item" @click="goMyVideos">
               <span class="dropdown-icon">🎬</span>
               <span>{{ t('video.myVideos') }}</span>
@@ -155,6 +159,11 @@ const goLogin = () => {
 const goOrders = () => {
   isDropdownOpen.value = false
   router.push('/orders')
+}
+
+const goProfile = () => {
+  isDropdownOpen.value = false
+  router.push('/profile')
 }
 
 const goMyVideos = () => {

@@ -5,10 +5,29 @@ export interface User {
   email?: string
   phone?: string
   avatar_url?: string
+  bio?: string
+  tagline?: string
+  province?: string
+  city?: string
+  district?: string
+  address?: string
   is_admin: boolean
   is_active: boolean
   created_at?: string
   updated_at?: string
+}
+
+export interface UserUpdateParams {
+  nickname?: string
+  email?: string
+  phone?: string
+  avatar_url?: string
+  bio?: string
+  tagline?: string
+  province?: string
+  city?: string
+  district?: string
+  address?: string
 }
 
 export interface UserPublic {

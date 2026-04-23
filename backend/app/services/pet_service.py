@@ -276,5 +276,14 @@ class PetService:
             "message": message
         }
 
+    def get_user_pets_with_count(
+        self,
+        db: Session,
+        user_id: int,
+        skip: int = 0,
+        limit: int = 20
+    ) -> Tuple[List[Pet], int]:
+        return pet_repository.get_user_pets(db, user_id, skip, limit)
+
 
 pet_service = PetService()

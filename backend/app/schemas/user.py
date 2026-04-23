@@ -9,6 +9,12 @@ class UserBase(BaseModel):
     nickname: Optional[str] = Field(None, max_length=50)
     avatar_url: Optional[str] = None
     bio: Optional[str] = None
+    phone: Optional[str] = Field(None, max_length=20)
+    province: Optional[str] = Field(None, max_length=50)
+    city: Optional[str] = Field(None, max_length=50)
+    district: Optional[str] = Field(None, max_length=50)
+    address: Optional[str] = Field(None, max_length=255)
+    tagline: Optional[str] = Field(None, max_length=100)
 
 
 class UserCreate(UserBase):
@@ -25,6 +31,12 @@ class UserUpdate(BaseModel):
     avatar_url: Optional[str] = None
     bio: Optional[str] = None
     email: Optional[EmailStr] = None
+    phone: Optional[str] = Field(None, max_length=20)
+    province: Optional[str] = Field(None, max_length=50)
+    city: Optional[str] = Field(None, max_length=50)
+    district: Optional[str] = Field(None, max_length=50)
+    address: Optional[str] = Field(None, max_length=255)
+    tagline: Optional[str] = Field(None, max_length=100)
 
 
 class UserResponse(UserBase):

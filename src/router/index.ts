@@ -86,6 +86,12 @@ const routes: RouteRecordRaw[] = [
     name: 'VideoUpload',
     component: () => import('@/views/VideoUpload.vue'),
     meta: { title: '上传视频', requiresAuth: true }
+  },
+  {
+    path: '/profile',
+    name: 'Profile',
+    component: () => import('@/views/Profile.vue'),
+    meta: { title: '个人中心', requiresAuth: true }
   }
 ]
 

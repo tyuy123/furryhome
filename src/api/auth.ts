@@ -1,5 +1,5 @@
 import request from '@/utils/request'
-import type { LoginParams, RegisterParams, LoginResponse, User } from '@/types'
+import type { LoginParams, RegisterParams, LoginResponse, User, UserUpdateParams, Pet, Video } from '@/types'
 
 export const login = (data: LoginParams): Promise<LoginResponse> => {
   const formData = new URLSearchParams()
@@ -28,5 +28,29 @@ export const getCurrentUser = (): Promise<User> => {
   return request({
     url: '/auth/me',
     method: 'get'
+  })
+}
+
+export const updateProfile = (data: UserUpdateParams): Promise<User> => {
+  return request({
+    url: '/auth/me',
+    method: 'put',
+    data
+  })
+}
+
+export const getMyPets = (params?: { skip?: number; limit?: number }): Promise<Pet[]> => {
+  return request({
+    url: '/auth/me/pets',
+    method: 'get',
+    params
+  })
+}
+
+export const getMyVideos = (params?: { skip?: number; limit?: number }): Promise<Video[]> => {
+  return request({
+    url: '/auth/me/videos',
+    method: 'get',
+    params
   })
 }

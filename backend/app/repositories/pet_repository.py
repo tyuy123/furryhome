@@ -79,6 +79,18 @@ class PetRepository(BaseRepository[Pet, None, None]):
             joinedload(Pet.owner)
         ).filter(Pet.id == pet_id).first()
 
+    def get_user_pets(
+        self,
+        db: Session,
+        user_id: int,
+        skip: int = 0,
+        limit: int = 20
+    ) -> Tuple[List[Pet], int]:
+        query = db.query(Pet).filter(Pet.owner_id == user_id)
+        total = query.count()
+        pets = query.order_by(desc(Pet.created_at)).offset(skip).limit(limit).all()
+        return pets, total
+
     def check_has_viewed(
         self,
         db: Session,
