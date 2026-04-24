@@ -1,0 +1,276 @@
+export interface User {
+  id: number
+  username: string
+  nickname?: string
+  email?: string
+  phone?: string
+  avatar_url?: string
+  bio?: string
+  tagline?: string
+  province?: string
+  city?: string
+  district?: string
+  address?: string
+  is_admin: boolean
+  is_active: boolean
+  created_at?: string
+  updated_at?: string
+}
+
+export interface UserUpdateParams {
+  nickname?: string
+  email?: string
+  phone?: string
+  avatar_url?: string
+  bio?: string
+  tagline?: string
+  province?: string
+  city?: string
+  district?: string
+  address?: string
+}
+
+export interface UserPublic {
+  id: number
+  username: string
+  nickname?: string
+  avatar_url?: string
+  is_admin: boolean
+}
+
+export interface LoginParams {
+  username: string
+  password: string
+}
+
+export interface RegisterParams {
+  username: string
+  password: string
+  nickname?: string
+  email?: string
+  phone?: string
+}
+
+export interface LoginResponse {
+  access_token: string
+  token_type: string
+  user?: User
+}
+
+export interface Product {
+  id: number
+  name: string
+  image_url?: string
+  description?: string
+  price: number
+  original_price?: number
+  stock: number
+  category_id?: number
+  category?: string
+  category_name?: string
+  is_featured: number
+  is_active: number
+  sales_count: number
+  created_at?: string
+  updated_at?: string
+}
+
+export interface ProductPublic {
+  id: number
+  name: string
+  image_url?: string
+  description?: string
+  price: number
+  original_price?: number
+  stock: number
+  category_id?: number
+  category?: string
+  category_name?: string
+  is_featured: number
+  is_active: number
+  sales_count: number
+  created_at?: string
+  updated_at?: string
+}
+
+export interface Pet {
+  id: number
+  name: string
+  image_url?: string
+  description?: string
+  owner_id: number
+  is_featured: number
+  likes_count: number
+  views_count: number
+  comments_count: number
+  heat_score: number
+  is_liked?: boolean
+  owner?: UserPublic
+  created_at?: string
+  updated_at?: string
+}
+
+export interface PetComment {
+  id: number
+  pet_id: number
+  user_id: number
+  content: string
+  user?: UserPublic
+  created_at?: string
+}
+
+export interface CartItem {
+  id: number
+  name: string
+  price: number
+  image: string
+  quantity: number
+}
+
+export interface Order {
+  id: number
+  order_no: string
+  user_id: number
+  total_amount: number
+  status: 'pending' | 'paid' | 'shipped' | 'completed' | 'cancelled'
+  items?: OrderItem[]
+  created_at?: string
+  updated_at?: string
+}
+
+export interface OrderItem {
+  id: number
+  order_id: number
+  product_id: number
+  product_name: string
+  product_image?: string
+  price: number
+  quantity: number
+}
+
+export interface CreateOrderParams {
+  items: {
+    product_id: number
+    product_name: string
+    product_image?: string
+    price: number
+    quantity: number
+  }[]
+}
+
+export interface PaginatedResponse<T> extends Array<T> {
+  total?: number
+  page?: number
+  page_size?: number
+  total_pages?: number
+}
+
+export interface ApiResponse<T> {
+  success: boolean
+  code: number
+  message: string
+  data: T
+  pagination?: {
+    total: number
+    page: number
+    page_size: number
+    total_pages?: number
+  }
+  error_code?: string
+  timestamp?: number
+}
+
+export interface Config {
+  theme: 'light' | 'dark'
+  language: string
+  notifications: boolean
+}
+
+export interface PetParams {
+  skip?: number
+  limit?: number
+  is_featured?: number
+  sort_by?: string
+}
+
+export interface ProductParams {
+  skip?: number
+  limit?: number
+  is_featured?: number
+  category_id?: number
+  is_active?: number
+}
+
+export interface OrderParams {
+  skip?: number
+  limit?: number
+  status?: string
+}
+
+export interface LikeResponse {
+  liked: boolean
+  likes_count: number
+  heat_score: number
+}
+
+export interface SearchResult {
+  pets: Pet[]
+  products: Product[]
+  total_pets: number
+  total_products: number
+}
+
+export interface Video {
+  id: number
+  title: string
+  description?: string
+  video_url: string
+  thumbnail_url?: string
+  user_id: number
+  pet_id?: number
+  status: 'pending' | 'approved' | 'rejected'
+  review_comment?: string
+  review_by?: number
+  reviewed_at?: string
+  likes_count: number
+  views_count: number
+  comments_count: number
+  heat_score: number
+  duration: number
+  file_size: number
+  is_liked?: boolean
+  user?: UserPublic
+  created_at?: string
+  updated_at?: string
+}
+
+export interface VideoComment {
+  id: number
+  video_id: number
+  user_id: number
+  content: string
+  user?: UserPublic
+  created_at?: string
+}
+
+export interface VideoCommentParams {
+  content: string
+}
+
+export interface VideoParams {
+  skip?: number
+  limit?: number
+  search?: string
+  status?: string
+  sort_by?: string
+}
+
+export interface VideoUploadParams {
+  title: string
+  description?: string
+  pet_id?: number
+}
+
+export interface VideoReviewParams {
+  review_comment?: string
+}
