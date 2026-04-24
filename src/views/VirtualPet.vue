@@ -233,19 +233,23 @@ const showRenameModal = ref(false)
 const petAnimationClass = ref('normal-state')
 const showMeowBubble = ref(false)
 const showLoveEffect = ref(false)
+const isPetting = ref(false)
 
 let hungerTimer: number | null = null
 let meowTimer: number | null = null
 
 const catImages = {
-  full: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cute%20orange%20tabby%20cat%20sleeping%20comfortably%20with%20full%20belly%20cartoon%20style%20soft%20colors&image_size=square_hd',
-  normal: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cute%20orange%20tabby%20cat%20sitting%20calmly%20cartoon%20style%20soft%20colors%20friendly%20expression&image_size=square_hd',
-  hungry: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cute%20orange%20tabby%20cat%20looking%20hungry%20with%20big%20eyes%20begging%20for%20food%20cartoon%20style&image_size=square_hd',
-  dead: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cute%20orange%20tabby%20cat%20angel%20with%20wings%20and%20halo%20peaceful%20expression%20cartoon%20style%20heaven%20background&image_size=square_hd'
+  preview: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cute%20orange%20tabby%20cat%20kitten%20sitting%20with%20big%20sparkling%20eyes%20waving%20paw%20cartoon%20style%20soft%20pastel%20colors%20white%20background&image_size=square_hd',
+  full: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cute%20orange%20tabby%20cat%20sleeping%20peacefully%20on%20back%20with%20round%20full%20belly%20purring%20happy%20smile%20cartoon%20style%20soft%20warm%20colors&image_size=square_hd',
+  normal: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cute%20orange%20tabby%20cat%20sitting%20calmly%20watching%20curiously%20tail%20curled%20friendly%20expression%20cartoon%20style%20soft%20colors%20white%20background&image_size=square_hd',
+  hungry: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cute%20orange%20tabby%20cat%20looking%20very%20hungry%20with%20huge%20sad%20eyes%20tears%20holding%20empty%20food%20bowl%20begging%20cartoon%20style%20white%20background&image_size=square_hd',
+  dead: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cute%20orange%20tabby%20cat%20angel%20floating%20in%20clouds%20with%20white%20wings%20and%20golden%20halo%20peaceful%20gentle%20expression%20cartoon%20style%20heaven%20background&image_size=square_hd',
+  happy: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cute%20orange%20tabby%20cat%20rolling%20on%20back%20with%20joyful%20expression%20paws%20up%20heart%20bubbles%20around%20blushing%20cheeks%20cartoon%20style%20white%20background&image_size=square_hd'
 }
 
 const currentCatImage = computed(() => {
-  if (!pet.value) return catImages.normal
+  if (isPetting.value) return catImages.happy
+  if (!pet.value) return catImages.preview
   return catImages[pet.value.hunger_status as keyof typeof catImages] || catImages.normal
 })
 
@@ -283,9 +287,11 @@ const handlePetClick = () => {
   if (pet.value.hunger_status === 'full') {
     triggerLoveEffect()
     petAnimationClass.value = 'happy-state'
+    isPetting.value = true
     setTimeout(() => {
       petAnimationClass.value = 'normal-state'
-    }, 1500)
+      isPetting.value = false
+    }, 2000)
   } else if (pet.value.hunger_status === 'hungry') {
     triggerMeow()
   } else {
