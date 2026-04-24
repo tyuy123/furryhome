@@ -293,6 +293,12 @@ export const zhCN: LocaleMessages = {
     link: '链接',
     copy: '复制',
     copied: '已复制',
-    weChatTip: '请点击右上角菜单分享给微信好友或朋友圈'
+    weChatTip: '请点击右上角菜单分享给微信好友或朋友圈',
+    scanQRCode: '微信扫码分享',
+    qrcode: '二维码',
+    generating: '生成中...',
+    scanWithWeChat: '用微信扫描二维码打开页面',
+    otherShareOptions: '其他分享方式',
+    mobileTip: '手机访问请使用局域网IP地址'
   }
 }

@@ -293,6 +293,12 @@ export const enUS: LocaleMessages = {
     link: 'Link',
     copy: 'Copy',
     copied: 'Copied',
-    weChatTip: 'Please click the menu in the top right corner to share with WeChat friends or Moments'
+    weChatTip: 'Please click the menu in the top right corner to share with WeChat friends or Moments',
+    scanQRCode: 'Scan QR Code',
+    qrcode: 'QR Code',
+    generating: 'Generating...',
+    scanWithWeChat: 'Scan with WeChat to open the page',
+    otherShareOptions: 'Other Share Options',
+    mobileTip: 'Use LAN IP address for mobile access'
   }
 }
