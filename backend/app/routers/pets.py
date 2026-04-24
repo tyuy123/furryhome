@@ -215,25 +215,42 @@ def delete_comment(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    comment = db.query(PetComment).filter(PetComment.id == comment_id).first()
-    if not comment:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="评论不存在"
-        )
+    pet_service.delete_comment(
+        db,
+        comment_id=comment_id,
+        user_id=current_user.id,
+        is_admin=current_user.is_admin
+    )
+
+
+@router.post("/comments/{comment_id}/like")
+def like_pet_comment(
+    comment_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    result = pet_service.toggle_comment_like(db, comment_id, current_user.id)
     
-    if comment.user_id != current_user.id and not current_user.is_admin:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="权限不足"
-        )
+    return {
+        "success": True,
+        "data": result,
+        "message": "操作成功"
+    }
+
+
+@router.post("/comments/{comment_id}/dislike")
+def dislike_pet_comment(
+    comment_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    result = pet_service.toggle_comment_dislike(db, comment_id, current_user.id)
     
-    pet = db.query(Pet).filter(Pet.id == comment.pet_id).first()
-    if pet:
-        pet.comments_count = max(0, pet.comments_count - 1)
-    
-    db.delete(comment)
-    db.commit()
+    return {
+        "success": True,
+        "data": result,
+        "message": "操作成功"
+    }
 
 
 @router.post("/{pet_id}/feature")

@@ -75,6 +75,21 @@ class VideoView(Base):
         return f"<VideoView video_id={self.video_id}, user_id={self.user_id}>"
 
 
+class VideoCommentLike(Base):
+    __tablename__ = "video_comment_likes"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    comment_id = Column(Integer, ForeignKey("video_comments.id"), nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    is_like = Column(Integer, default=1)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    comment = relationship("VideoComment", back_populates="comment_likes")
+
+    def __repr__(self):
+        return f"<VideoCommentLike comment_id={self.comment_id}, user_id={self.user_id}>"
+
+
 class VideoComment(Base):
     __tablename__ = "video_comments"
 
@@ -84,11 +99,14 @@ class VideoComment(Base):
     parent_id = Column(Integer, ForeignKey("video_comments.id"), nullable=True)
     reply_to_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
     content = Column(Text, nullable=False)
+    likes_count = Column(Integer, default=0)
+    dislikes_count = Column(Integer, default=0)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
     video = relationship("PetVideo", back_populates="comments")
     user = relationship("User", back_populates="video_comments", foreign_keys=[user_id])
+    comment_likes = relationship("VideoCommentLike", back_populates="comment", cascade="all, delete-orphan")
 
     def __repr__(self):
         return f"<VideoComment video_id={self.video_id}>"

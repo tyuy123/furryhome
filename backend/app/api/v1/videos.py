@@ -342,3 +342,35 @@ def delete_video_comment(
         message="删除评论成功",
         status_code=204
     )
+
+
+@router.post("/comments/{comment_id}/like")
+@limiter.limit("30/minute")
+def like_video_comment(
+    request: Request,
+    comment_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    result = video_service.toggle_comment_like(db, comment_id, current_user.id)
+    
+    return success_response(
+        data=result,
+        message="操作成功"
+    )
+
+
+@router.post("/comments/{comment_id}/dislike")
+@limiter.limit("30/minute")
+def dislike_video_comment(
+    request: Request,
+    comment_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    result = video_service.toggle_comment_dislike(db, comment_id, current_user.id)
+    
+    return success_response(
+        data=result,
+        message="操作成功"
+    )

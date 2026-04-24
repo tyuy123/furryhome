@@ -137,11 +137,34 @@
                 <p class="comment-text">{{ comment.content }}</p>
                 <div class="comment-footer" v-if="userStore.isLoggedIn">
                   <button 
+                    class="btn-like" 
+                    :class="{ 'btn-liked': comment.is_liked }"
+                    @click="handleLikeComment(comment)"
+                  >
+                    <span class="like-icon">{{ comment.is_liked ? '❤️' : '🤍' }}</span>
+                    <span class="like-count">{{ comment.likes_count || 0 }}</span>
+                  </button>
+                  <button 
+                    class="btn-dislike" 
+                    :class="{ 'btn-disliked': comment.is_disliked }"
+                    @click="handleDislikeComment(comment)"
+                  >
+                    <span class="dislike-icon">{{ comment.is_disliked ? '💔' : '🤍' }}</span>
+                    <span class="dislike-count">{{ comment.dislikes_count || 0 }}</span>
+                  </button>
+                  <button 
                     class="btn-reply" 
                     @click="toggleReply(comment)"
                     :class="{ 'btn-replying': replyingTo?.id === comment.id }"
                   >
                     回复
+                  </button>
+                  <button 
+                    v-if="canDeleteComment(comment)"
+                    class="btn-delete" 
+                    @click="handleDeleteComment(comment)"
+                  >
+                    删除
                   </button>
                 </div>
                 
@@ -196,10 +219,33 @@
                   <p class="comment-text">{{ reply.content }}</p>
                   <div class="comment-footer" v-if="userStore.isLoggedIn">
                     <button 
+                      class="btn-like" 
+                      :class="{ 'btn-liked': reply.is_liked }"
+                      @click="handleLikeComment(reply)"
+                    >
+                      <span class="like-icon">{{ reply.is_liked ? '❤️' : '🤍' }}</span>
+                      <span class="like-count">{{ reply.likes_count || 0 }}</span>
+                    </button>
+                    <button 
+                      class="btn-dislike" 
+                      :class="{ 'btn-disliked': reply.is_disliked }"
+                      @click="handleDislikeComment(reply)"
+                    >
+                      <span class="dislike-icon">{{ reply.is_disliked ? '💔' : '🤍' }}</span>
+                      <span class="dislike-count">{{ reply.dislikes_count || 0 }}</span>
+                    </button>
+                    <button 
                       class="btn-reply" 
                       @click="toggleReplyToReply(comment, reply)"
                     >
                       回复
+                    </button>
+                    <button 
+                      v-if="canDeleteComment(reply)"
+                      class="btn-delete" 
+                      @click="handleDeleteComment(reply)"
+                    >
+                      删除
                     </button>
                   </div>
                 </div>
@@ -268,7 +314,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useUserStore } from '@/stores/user'
-import { getVideoById, likeVideo, unlikeVideo, getVideoComments, addVideoComment } from '@/api/video'
+import { getVideoById, likeVideo, unlikeVideo, getVideoComments, addVideoComment, deleteVideoComment, likeVideoComment, dislikeVideoComment } from '@/api/video'
 import type { Video, VideoComment, UserPublic } from '@/types'
 import { getImageUrl } from '@/utils'
 import ShareModal from '@/components/ShareModal.vue'
@@ -534,6 +580,68 @@ const nextPage = () => {
   if (currentPage.value < totalPages.value) {
     currentPage.value++
     fetchComments()
+  }
+}
+
+const canDeleteComment = (comment: VideoComment) => {
+  if (!userStore.isLoggedIn) return false
+  if (userStore.user?.is_admin) return true
+  return comment.user_id === userStore.user?.id
+}
+
+const handleLikeComment = async (comment: VideoComment) => {
+  if (!userStore.isLoggedIn) {
+    alert(t('error.unauthorized'))
+    router.push('/login')
+    return
+  }
+  
+  try {
+    const response = await likeVideoComment(comment.id)
+    
+    comment.is_liked = response.is_liked
+    comment.is_disliked = response.is_disliked
+    comment.likes_count = response.likes_count
+    comment.dislikes_count = response.dislikes_count
+  } catch (error) {
+    console.error('Failed to like comment:', error)
+  }
+}
+
+const handleDislikeComment = async (comment: VideoComment) => {
+  if (!userStore.isLoggedIn) {
+    alert(t('error.unauthorized'))
+    router.push('/login')
+    return
+  }
+  
+  try {
+    const response = await dislikeVideoComment(comment.id)
+    
+    comment.is_liked = response.is_liked
+    comment.is_disliked = response.is_disliked
+    comment.likes_count = response.likes_count
+    comment.dislikes_count = response.dislikes_count
+  } catch (error) {
+    console.error('Failed to dislike comment:', error)
+  }
+}
+
+const handleDeleteComment = async (comment: VideoComment) => {
+  if (!confirm('确定要删除这条评论吗？')) return
+  
+  try {
+    await deleteVideoComment(comment.id)
+    
+    totalComments.value--
+    if (video.value) {
+      video.value.comments_count = Math.max(0, (video.value.comments_count || 0) - 1)
+    }
+    
+    fetchComments()
+  } catch (error) {
+    console.error('Failed to delete comment:', error)
+    alert('删除评论失败')
   }
 }
 
@@ -1082,6 +1190,46 @@ onMounted(() => {
 .btn-replying {
   background-color: #e6f3f7;
   color: #6bb3d9;
+}
+
+.btn-like,
+.btn-dislike {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.85rem;
+  color: #8b7355;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.btn-like:hover,
+.btn-dislike:hover {
+  background-color: #f5deb3;
+}
+
+.btn-like.btn-liked,
+.btn-dislike.btn-disliked {
+  color: #e74c3c;
+}
+
+.btn-delete {
+  font-size: 0.85rem;
+  color: #e74c3c;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.btn-delete:hover {
+  background-color: #ffebee;
 }
 
 .reply-input-section {

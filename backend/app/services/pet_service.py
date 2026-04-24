@@ -286,9 +286,42 @@ class PetService:
         self,
         db: Session,
         comment_id: int,
-        current_user: User
-    ) -> None:
-        pet_service.delete_comment(db, comment_id, current_user.id, current_user.is_admin)
+        user_id: int,
+        is_admin: bool = False
+    ) -> bool:
+        return pet_repository.delete_comment(db, comment_id, user_id, is_admin)
+
+    def toggle_comment_like(
+        self,
+        db: Session,
+        comment_id: int,
+        user_id: int
+    ) -> Dict[str, Any]:
+        from app.core.exceptions import NotFoundException
+        try:
+            return pet_repository.toggle_comment_like(db, comment_id, user_id)
+        except ValueError as e:
+            raise NotFoundException(str(e))
+
+    def toggle_comment_dislike(
+        self,
+        db: Session,
+        comment_id: int,
+        user_id: int
+    ) -> Dict[str, Any]:
+        from app.core.exceptions import NotFoundException
+        try:
+            return pet_repository.toggle_comment_dislike(db, comment_id, user_id)
+        except ValueError as e:
+            raise NotFoundException(str(e))
+
+    def get_comment_like_status(
+        self,
+        db: Session,
+        comment_id: int,
+        user_id: int
+    ) -> Dict[str, Any]:
+        return pet_repository.get_comment_like_status(db, comment_id, user_id)
 
     def toggle_featured(
         self,

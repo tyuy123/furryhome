@@ -1,5 +1,5 @@
 import request from '@/utils/request'
-import type { Pet, PetComment, LikeResponse, PetParams, PetCommentParams } from '@/types'
+import type { Pet, PetComment, LikeResponse, PetParams, PetCommentParams, CommentLikeResponse } from '@/types'
 
 export const getPets = (params: PetParams = {}): Promise<Pet[]> => {
   return request({
@@ -78,5 +78,26 @@ export const uploadImage = (file: File): Promise<{ url: string }> => {
       'Content-Type': 'multipart/form-data'
     },
     data: formData
+  })
+}
+
+export const deletePetComment = (commentId: number | string): Promise<void> => {
+  return request({
+    url: `/pets/comments/${commentId}`,
+    method: 'delete'
+  })
+}
+
+export const likePetComment = (commentId: number | string): Promise<CommentLikeResponse> => {
+  return request({
+    url: `/pets/comments/${commentId}/like`,
+    method: 'post'
+  })
+}
+
+export const dislikePetComment = (commentId: number | string): Promise<CommentLikeResponse> => {
+  return request({
+    url: `/pets/comments/${commentId}/dislike`,
+    method: 'post'
   })
 }

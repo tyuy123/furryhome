@@ -1,5 +1,5 @@
 import request from '@/utils/request'
-import type { Video, VideoParams, VideoUploadParams, VideoReviewParams, VideoComment, VideoCommentParams, LikeResponse } from '@/types'
+import type { Video, VideoParams, VideoUploadParams, VideoReviewParams, VideoComment, VideoCommentParams, LikeResponse, CommentLikeResponse } from '@/types'
 
 export const getVideos = (params: VideoParams = {}): Promise<Video[]> => {
   return request({
@@ -147,5 +147,19 @@ export const deleteVideoComment = (commentId: number | string): Promise<void> =>
   return request({
     url: `/videos/comments/${commentId}`,
     method: 'delete'
+  })
+}
+
+export const likeVideoComment = (commentId: number | string): Promise<CommentLikeResponse> => {
+  return request({
+    url: `/videos/comments/${commentId}/like`,
+    method: 'post'
+  })
+}
+
+export const dislikeVideoComment = (commentId: number | string): Promise<CommentLikeResponse> => {
+  return request({
+    url: `/videos/comments/${commentId}/dislike`,
+    method: 'post'
   })
 }

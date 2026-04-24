@@ -316,5 +316,37 @@ class VideoService:
     ) -> bool:
         return video_repository.delete_comment(db, comment_id, user_id, is_admin)
 
+    def toggle_comment_like(
+        self,
+        db: Session,
+        comment_id: int,
+        user_id: int
+    ) -> Dict[str, Any]:
+        from app.core.exceptions import NotFoundException
+        try:
+            return video_repository.toggle_comment_like(db, comment_id, user_id)
+        except ValueError as e:
+            raise NotFoundException(str(e))
+
+    def toggle_comment_dislike(
+        self,
+        db: Session,
+        comment_id: int,
+        user_id: int
+    ) -> Dict[str, Any]:
+        from app.core.exceptions import NotFoundException
+        try:
+            return video_repository.toggle_comment_dislike(db, comment_id, user_id)
+        except ValueError as e:
+            raise NotFoundException(str(e))
+
+    def get_comment_like_status(
+        self,
+        db: Session,
+        comment_id: int,
+        user_id: int
+    ) -> Dict[str, Any]:
+        return video_repository.get_comment_like_status(db, comment_id, user_id)
+
 
 video_service = VideoService()

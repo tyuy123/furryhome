@@ -117,9 +117,13 @@ export interface PetComment {
   parent_id: number | null
   reply_to_user_id: number | null
   content: string
+  likes_count: number
+  dislikes_count: number
   user?: UserPublic
   reply_to_user?: UserPublic
   replies?: PetComment[]
+  is_liked?: boolean
+  is_disliked?: boolean
   created_at?: string
 }
 
@@ -261,9 +265,13 @@ export interface VideoComment {
   parent_id: number | null
   reply_to_user_id: number | null
   content: string
+  likes_count: number
+  dislikes_count: number
   user?: UserPublic
   reply_to_user?: UserPublic
   replies?: VideoComment[]
+  is_liked?: boolean
+  is_disliked?: boolean
   created_at?: string
 }
 
@@ -271,6 +279,13 @@ export interface VideoCommentParams {
   content: string
   parent_id?: number
   reply_to_user_id?: number
+}
+
+export interface CommentLikeResponse {
+  is_liked: boolean
+  is_disliked: boolean
+  likes_count: number
+  dislikes_count: number
 }
 
 export interface VideoParams {

@@ -60,6 +60,21 @@ class PetView(Base):
         return f"<PetView pet_id={self.pet_id}, user_id={self.user_id}>"
 
 
+class PetCommentLike(Base):
+    __tablename__ = "pet_comment_likes"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    comment_id = Column(Integer, ForeignKey("pet_comments.id"), nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    is_like = Column(Integer, default=1)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    comment = relationship("PetComment", back_populates="comment_likes")
+
+    def __repr__(self):
+        return f"<PetCommentLike comment_id={self.comment_id}, user_id={self.user_id}>"
+
+
 class PetComment(Base):
     __tablename__ = "pet_comments"
 
@@ -69,11 +84,14 @@ class PetComment(Base):
     parent_id = Column(Integer, ForeignKey("pet_comments.id"), nullable=True)
     reply_to_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
     content = Column(Text, nullable=False)
+    likes_count = Column(Integer, default=0)
+    dislikes_count = Column(Integer, default=0)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
     pet = relationship("Pet", back_populates="comments")
     user = relationship("User", back_populates="comments", foreign_keys=[user_id])
+    comment_likes = relationship("PetCommentLike", back_populates="comment", cascade="all, delete-orphan")
 
     def __repr__(self):
         return f"<PetComment pet_id={self.pet_id}>"

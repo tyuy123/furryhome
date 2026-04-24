@@ -388,5 +388,117 @@ class VideoRepository(BaseRepository[PetVideo, None, None]):
         db.commit()
         return True
 
+    def toggle_comment_like(
+        self,
+        db: Session,
+        comment_id: int,
+        user_id: int
+    ) -> dict:
+        from app.models.video import VideoCommentLike
+        
+        comment = db.query(VideoComment).filter(VideoComment.id == comment_id).first()
+        if not comment:
+            raise ValueError("评论不存在")
+        
+        existing_like = db.query(VideoCommentLike).filter(
+            VideoCommentLike.comment_id == comment_id,
+            VideoCommentLike.user_id == user_id
+        ).first()
+        
+        if existing_like:
+            if existing_like.is_like == 1:
+                db.delete(existing_like)
+                comment.likes_count = max(0, comment.likes_count - 1)
+                is_liked = False
+            else:
+                existing_like.is_like = 1
+                comment.dislikes_count = max(0, comment.dislikes_count - 1)
+                comment.likes_count = comment.likes_count + 1
+                is_liked = True
+        else:
+            new_like = VideoCommentLike(
+                comment_id=comment_id,
+                user_id=user_id,
+                is_like=1
+            )
+            db.add(new_like)
+            comment.likes_count = comment.likes_count + 1
+            is_liked = True
+        
+        db.commit()
+        db.refresh(comment)
+        
+        return {
+            "is_liked": is_liked,
+            "is_disliked": False,
+            "likes_count": comment.likes_count,
+            "dislikes_count": comment.dislikes_count
+        }
+
+    def toggle_comment_dislike(
+        self,
+        db: Session,
+        comment_id: int,
+        user_id: int
+    ) -> dict:
+        from app.models.video import VideoCommentLike
+        
+        comment = db.query(VideoComment).filter(VideoComment.id == comment_id).first()
+        if not comment:
+            raise ValueError("评论不存在")
+        
+        existing_like = db.query(VideoCommentLike).filter(
+            VideoCommentLike.comment_id == comment_id,
+            VideoCommentLike.user_id == user_id
+        ).first()
+        
+        if existing_like:
+            if existing_like.is_like == 0:
+                db.delete(existing_like)
+                comment.dislikes_count = max(0, comment.dislikes_count - 1)
+                is_disliked = False
+            else:
+                existing_like.is_like = 0
+                comment.likes_count = max(0, comment.likes_count - 1)
+                comment.dislikes_count = comment.dislikes_count + 1
+                is_disliked = True
+        else:
+            new_like = VideoCommentLike(
+                comment_id=comment_id,
+                user_id=user_id,
+                is_like=0
+            )
+            db.add(new_like)
+            comment.dislikes_count = comment.dislikes_count + 1
+            is_disliked = True
+        
+        db.commit()
+        db.refresh(comment)
+        
+        return {
+            "is_liked": False,
+            "is_disliked": is_disliked,
+            "likes_count": comment.likes_count,
+            "dislikes_count": comment.dislikes_count
+        }
+
+    def get_comment_like_status(
+        self,
+        db: Session,
+        comment_id: int,
+        user_id: int
+    ) -> dict:
+        from app.models.video import VideoCommentLike
+        
+        like = db.query(VideoCommentLike).filter(
+            VideoCommentLike.comment_id == comment_id,
+            VideoCommentLike.user_id == user_id
+        ).first()
+        
+        return {
+            "is_liked": like.is_like == 1 if like else False,
+            "is_disliked": like.is_like == 0 if like else False
+        }
+
 
 video_repository = VideoRepository()
