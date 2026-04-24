@@ -169,34 +169,35 @@
                   :key="reply.id" 
                   class="reply-item"
                 >
-                <div class="comment-avatar">
-                  <img 
-                    :src="getAvatarUrl(reply.user?.avatar_url)" 
-                    :alt="getUsername(reply.user)" 
-                    class="avatar-img"
-                    v-if="reply.user?.avatar_url"
-                  />
-                  <div class="avatar-placeholder" v-else>
-                    <span class="avatar-text">{{ getUsername(reply.user)[0].toUpperCase() }}</span>
+                  <div class="comment-avatar">
+                    <img 
+                      :src="getAvatarUrl(reply.user?.avatar_url)" 
+                      :alt="getUsername(reply.user)" 
+                      class="avatar-img"
+                      v-if="reply.user?.avatar_url"
+                    />
+                    <div class="avatar-placeholder" v-else>
+                      <span class="avatar-text">{{ getUsername(reply.user)[0].toUpperCase() }}</span>
+                    </div>
                   </div>
-                </div>
-                <div class="comment-content">
-                  <div class="comment-header">
-                    <span class="comment-user">{{ getUsername(reply.user) }}</span>
-                    <span v-if="reply.reply_to_user" class="reply-indicator">
-                      回复
-                      <span class="reply-target-user">{{ getUsername(reply.reply_to_user) }}</span>
-                    </span>
-                    <span class="comment-time">{{ formatDate(reply.created_at) }}</span>
-                  </div>
-                  <p class="comment-text">{{ reply.content }}</p>
-                  <div class="comment-footer" v-if="userStore.isLoggedIn">
-                    <button 
-                      class="btn-reply" 
-                      @click="toggleReplyToReply(comment, reply)"
-                    >
-                      回复
-                    </button>
+                  <div class="comment-content">
+                    <div class="comment-header">
+                      <span class="comment-user">{{ getUsername(reply.user) }}</span>
+                      <span v-if="reply.reply_to_user" class="reply-indicator">
+                        回复
+                        <span class="reply-target-user">{{ getUsername(reply.reply_to_user) }}</span>
+                      </span>
+                      <span class="comment-time">{{ formatDate(reply.created_at) }}</span>
+                    </div>
+                    <p class="comment-text">{{ reply.content }}</p>
+                    <div class="comment-footer" v-if="userStore.isLoggedIn">
+                      <button 
+                        class="btn-reply" 
+                        @click="toggleReplyToReply(comment, reply)"
+                      >
+                        回复
+                      </button>
+                    </div>
                   </div>
                 </div>
                 
