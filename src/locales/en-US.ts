@@ -299,6 +299,14 @@ export const enUS: LocaleMessages = {
     generating: 'Generating...',
     scanWithWeChat: 'Scan with WeChat to open the page',
     otherShareOptions: 'Other Share Options',
-    mobileTip: 'Use LAN IP address for mobile access'
+    mobileTip: 'Use LAN IP address for mobile access',
+    qrcodeGenerateFailed: 'Failed to generate QR code',
+    lanAccessRequired: 'LAN IP Access Required',
+    lanAccessDesc: 'You are accessing via localhost. Shared links cannot be opened on other devices. Please follow these steps:',
+    step1: 'Open Command Prompt on your computer (Press Win+R, type cmd, press Enter)',
+    step2: 'Type ipconfig command, find "IPv4 Address" (e.g., 192.168.1.100)',
+    step3: 'Replace localhost with this IP address, then access the page again before sharing',
+    example: 'Example',
+    replaceIP: 'Replace 192.168.1.100 with your actual IP address'
   }
 }

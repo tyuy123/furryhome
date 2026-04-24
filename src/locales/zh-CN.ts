@@ -299,6 +299,14 @@ export const zhCN: LocaleMessages = {
     generating: '生成中...',
     scanWithWeChat: '用微信扫描二维码打开页面',
     otherShareOptions: '其他分享方式',
-    mobileTip: '手机访问请使用局域网IP地址'
+    mobileTip: '手机访问请使用局域网IP地址',
+    qrcodeGenerateFailed: '二维码生成失败',
+    lanAccessRequired: '需要使用局域网IP访问',
+    lanAccessDesc: '当前您通过 localhost 访问页面，分享的链接无法在其他设备上打开。请按照以下步骤操作：',
+    step1: '在电脑上打开命令提示符（按 Win+R，输入 cmd，回车）',
+    step2: '输入 ipconfig 命令，找到「IPv4 地址」（例如：192.168.1.100）',
+    step3: '用这个 IP 地址替换 localhost，重新访问页面后再分享',
+    example: '示例',
+    replaceIP: '请将 192.168.1.100 替换为您的实际 IP 地址'
   }
 }

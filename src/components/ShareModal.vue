@@ -9,62 +9,94 @@
           </button>
         </div>
         
-        <div v-if="!isWeChatBrowser && showQRCode" class="qrcode-section">
-          <div class="qrcode-title">{{ t('share.scanQRCode') }}</div>
-          <div class="qrcode-image-wrapper">
-            <img :src="qrCodeUrl" :alt="t('share.qrcode')" class="qrcode-image" @load="onQRCodeLoad" @error="onQRCodeError" />
-            <div v-if="qrcodeLoading" class="qrcode-loading">
-              <div class="loading-spinner"></div>
-              <span>{{ t('share.generating') }}</span>
+        <div v-if="isLocalhost" class="lan-warning-section">
+          <div class="warning-icon">⚠️</div>
+          <div class="warning-title">{{ t('share.lanAccessRequired') }}</div>
+          <div class="warning-desc">{{ t('share.lanAccessDesc') }}</div>
+          
+          <div class="steps-section">
+            <div class="step-item">
+              <span class="step-number">1</span>
+              <span class="step-text">{{ t('share.step1') }}</span>
+            </div>
+            <div class="step-item">
+              <span class="step-number">2</span>
+              <span class="step-text">{{ t('share.step2') }}</span>
+            </div>
+            <div class="step-item">
+              <span class="step-number">3</span>
+              <span class="step-text">{{ t('share.step3') }}</span>
             </div>
           </div>
-          <div class="qrcode-tip">{{ t('share.scanWithWeChat') }}</div>
-          <button class="btn-toggle-qrcode" @click="showQRCode = false">
-            {{ t('share.otherShareOptions') }}
+          
+          <div class="ip-hint-box">
+            <div class="hint-label">{{ t('share.example') }}：</div>
+            <div class="hint-ip">http://192.168.1.100:3000</div>
+            <div class="hint-note">{{ t('share.replaceIP') }}</div>
+          </div>
+          
+          <button class="btn-ok" @click="close">
+            {{ t('common.ok') }}
           </button>
         </div>
         
         <template v-else>
-          <div class="share-options">
-            <button class="share-option share-wechat" @click="handleWeChatShare">
-              <span class="share-icon share-icon-wechat">
-                <svg viewBox="0 0 1024 1024" class="wechat-icon">
-                  <path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64z m224 544c0 17.7-14.3 32-32 32H320c-17.7 0-32-14.3-32-32s14.3-32 32-32h384c17.7 0 32 14.3 32 32z m-32-128c0 17.7-14.3 32-32 32H352c-17.7 0-32-14.3-32-32s14.3-32 32-32h320c17.7 0 32 14.3 32 32z" fill="#07C160"></path>
-                </svg>
-              </span>
-              <span class="share-label">{{ t('share.weChat') }}</span>
-            </button>
-            
-            <button class="share-option share-qq" @click="shareToQQ">
-              <span class="share-icon share-icon-qq">🐧</span>
-              <span class="share-label">{{ t('share.qq') }}</span>
-            </button>
-            
-            <button class="share-option share-link" @click="copyLink">
-              <span class="share-icon share-icon-link">🔗</span>
-              <span class="share-label">{{ t('share.copyLink') }}</span>
+          <div v-if="!isWeChatBrowser && showQRCode" class="qrcode-section">
+            <div class="qrcode-title">{{ t('share.scanQRCode') }}</div>
+            <div class="qrcode-image-wrapper">
+              <img :src="qrCodeUrl" :alt="t('share.qrcode')" class="qrcode-image" @load="onQRCodeLoad" @error="onQRCodeError" />
+              <div v-if="qrcodeLoading" class="qrcode-loading">
+                <div class="loading-spinner"></div>
+                <span>{{ t('share.generating') }}</span>
+              </div>
+              <div v-if="qrcodeError" class="qrcode-error">
+                <span class="error-icon">❌</span>
+                <span>{{ t('share.qrcodeGenerateFailed') }}</span>
+              </div>
+            </div>
+            <div class="qrcode-tip">{{ t('share.scanWithWeChat') }}</div>
+            <button class="btn-toggle-qrcode" @click="showQRCode = false">
+              {{ t('share.otherShareOptions') }}
             </button>
           </div>
           
-          <div class="share-link-section" v-if="shareUrl">
-            <div class="share-link-label">{{ t('share.link') }}：</div>
-            <div class="share-link-input-wrapper">
-              <input type="text" :value="displayShareUrl" readonly class="share-link-input" />
-              <button class="btn-copy" @click="copyLink">
-                {{ copied ? t('share.copied') : t('share.copy') }}
+          <template v-else>
+            <div class="share-options">
+              <button class="share-option share-wechat" @click="handleWeChatShare">
+                <span class="share-icon share-icon-wechat">
+                  <svg viewBox="0 0 1024 1024" class="wechat-icon">
+                    <path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64z m224 544c0 17.7-14.3 32-32 32H320c-17.7 0-32-14.3-32-32s14.3-32 32-32h384c17.7 0 32 14.3 32 32z m-32-128c0 17.7-14.3 32-32 32H352c-17.7 0-32-14.3-32-32s14.3-32 32-32h320c17.7 0 32 14.3 32 32z" fill="#07C160"></path>
+                  </svg>
+                </span>
+                <span class="share-label">{{ t('share.weChat') }}</span>
+              </button>
+              
+              <button class="share-option share-qq" @click="shareToQQ">
+                <span class="share-icon share-icon-qq">🐧</span>
+                <span class="share-label">{{ t('share.qq') }}</span>
+              </button>
+              
+              <button class="share-option share-link" @click="copyLink">
+                <span class="share-icon share-icon-link">🔗</span>
+                <span class="share-label">{{ t('share.copyLink') }}</span>
               </button>
             </div>
-          </div>
-          
-          <div class="share-tip" v-if="isWeChatBrowser">
-            <span class="tip-icon">💡</span>
-            <span class="tip-text">{{ t('share.weChatTip') }}</span>
-          </div>
-          
-          <div class="share-tip" v-else>
-            <span class="tip-icon">📱</span>
-            <span class="tip-text">{{ t('share.mobileTip') }}</span>
-          </div>
+            
+            <div class="share-link-section" v-if="shareUrl">
+              <div class="share-link-label">{{ t('share.link') }}：</div>
+              <div class="share-link-input-wrapper">
+                <input type="text" :value="shareUrl" readonly class="share-link-input" />
+                <button class="btn-copy" @click="copyLink">
+                  {{ copied ? t('share.copied') : t('share.copy') }}
+                </button>
+              </div>
+            </div>
+            
+            <div class="share-tip" v-if="isWeChatBrowser">
+              <span class="tip-icon">💡</span>
+              <span class="tip-text">{{ t('share.weChatTip') }}</span>
+            </div>
+          </template>
         </template>
       </div>
     </div>
@@ -98,47 +130,13 @@ const showQRCode = ref(false)
 const qrcodeLoading = ref(true)
 const qrcodeError = ref(false)
 
-const localIP = ref<string>('')
-
-const getLocalIP = async () => {
-  try {
-    const pc = new RTCPeerConnection({
-      iceServers: []
-    })
-    
-    pc.createDataChannel('')
-    
-    pc.onicecandidate = (e) => {
-      if (e.candidate && e.candidate.candidate) {
-        const ipRegex = /([0-9]{1,3}(\.[0-9]{1,3}){3})/
-        const match = ipRegex.exec(e.candidate.candidate)
-        if (match && !match[1].startsWith('127.')) {
-          localIP.value = match[1]
-        }
-      }
-    }
-    
-    const offer = await pc.createOffer()
-    await pc.setLocalDescription(offer)
-    
-    setTimeout(() => {
-      pc.close()
-    }, 1000)
-  } catch {
-    // Ignore errors
-  }
-}
-
-const displayShareUrl = computed(() => {
-  const url = props.shareUrl || window.location.href
-  if (url.includes('localhost') && localIP.value) {
-    return url.replace('localhost', localIP.value)
-  }
-  return url
+const isLocalhost = computed(() => {
+  const hostname = window.location.hostname
+  return hostname === 'localhost' || hostname === '127.0.0.1'
 })
 
 const shareUrl = computed(() => {
-  return displayShareUrl.value
+  return props.shareUrl || window.location.href
 })
 
 const shareTitle = computed(() => {
@@ -165,7 +163,6 @@ const onQRCodeError = () => {
 
 onMounted(() => {
   checkWeChatBrowser()
-  getLocalIP()
 })
 
 const checkWeChatBrowser = () => {
@@ -341,6 +338,114 @@ watch(() => props.isOpen, (newVal) => {
 
 .btn-close:hover .close-icon {
   color: #666;
+}
+
+.lan-warning-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 20px;
+  gap: 16px;
+}
+
+.warning-icon {
+  font-size: 48px;
+}
+
+.warning-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #f57c00;
+  text-align: center;
+}
+
+.warning-desc {
+  font-size: 14px;
+  color: #666;
+  text-align: center;
+  line-height: 1.6;
+}
+
+.steps-section {
+  width: 100%;
+  background-color: #f9f9f9;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.step-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.step-number {
+  width: 24px;
+  height: 24px;
+  background-color: #ff6b6b;
+  color: #fff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.step-text {
+  font-size: 14px;
+  color: #333;
+  line-height: 1.5;
+}
+
+.ip-hint-box {
+  width: 100%;
+  background-color: #e3f2fd;
+  border: 1px solid #bbdefb;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.hint-label {
+  font-size: 12px;
+  color: #666;
+  margin-bottom: 4px;
+}
+
+.hint-ip {
+  font-size: 14px;
+  color: #1976d2;
+  font-family: monospace;
+  background-color: #fff;
+  padding: 4px 8px;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+.hint-note {
+  font-size: 12px;
+  color: #666;
+  margin-top: 4px;
+}
+
+.btn-ok {
+  padding: 12px 48px;
+  background-color: #ff6b6b;
+  color: #fff;
+  border: none;
+  border-radius: 25px;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 8px;
+}
+
+.btn-ok:hover {
+  background-color: #ff5252;
+  transform: translateY(-1px);
 }
 
 .share-options {
@@ -523,6 +628,25 @@ watch(() => props.isOpen, (newVal) => {
 
 @keyframes spin {
   to { transform: rotate(360deg); }
+}
+
+.qrcode-error {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: #fff;
+  border-radius: 8px;
+  gap: 8px;
+}
+
+.error-icon {
+  font-size: 32px;
 }
 
 .qrcode-tip {
