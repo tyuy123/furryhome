@@ -311,7 +311,9 @@ def create_video_comment(
         db,
         video_id=video_id,
         user_id=current_user.id,
-        content=comment_data.content
+        content=comment_data.content,
+        parent_id=comment_data.parent_id,
+        reply_to_user_id=comment_data.reply_to_user_id
     )
     
     return success_response(

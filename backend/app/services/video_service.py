@@ -269,28 +269,41 @@ class VideoService:
         db: Session,
         video_id: int,
         user_id: int,
-        content: str
+        content: str,
+        parent_id: Optional[int] = None,
+        reply_to_user_id: Optional[int] = None
     ) -> Dict[str, Any]:
         from app.models.video import VideoComment
         from sqlalchemy.orm import joinedload
         
-        comment = video_repository.create_comment(db, video_id, user_id, content)
-        
-        comment_with_user = db.query(VideoComment).options(
-            joinedload(VideoComment.user)
-        ).filter(VideoComment.id == comment.id).first()
+        comment = video_repository.create_comment(
+            db, 
+            video_id=video_id, 
+            user_id=user_id, 
+            content=content,
+            parent_id=parent_id,
+            reply_to_user_id=reply_to_user_id
+        )
         
         return {
-            "id": comment_with_user.id,
-            "video_id": comment_with_user.video_id,
-            "content": comment_with_user.content,
-            "created_at": comment_with_user.created_at,
+            "id": comment.id,
+            "video_id": comment.video_id,
+            "parent_id": comment.parent_id,
+            "reply_to_user_id": comment.reply_to_user_id,
+            "content": comment.content,
+            "created_at": comment.created_at,
             "user": {
-                "id": comment_with_user.user.id,
-                "username": comment_with_user.user.username,
-                "nickname": comment_with_user.user.nickname,
-                "avatar_url": comment_with_user.user.avatar_url
-            } if comment_with_user.user else None
+                "id": comment.user.id,
+                "username": comment.user.username,
+                "nickname": comment.user.nickname,
+                "avatar_url": comment.user.avatar_url
+            } if comment.user else None,
+            "reply_to_user": {
+                "id": comment.reply_to_user.id,
+                "username": comment.reply_to_user.username,
+                "nickname": comment.reply_to_user.nickname,
+                "avatar_url": comment.reply_to_user.avatar_url
+            } if comment.reply_to_user else None
         }
 
     def delete_comment(

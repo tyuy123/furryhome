@@ -90,7 +90,7 @@
       </div>
       
       <div class="comments-section">
-        <h3 class="section-title">评论 ({{ comments.length }})</h3>
+        <h3 class="section-title">评论 ({{ totalComments }})</h3>
         
         <div class="comment-input-section" v-if="userStore.isLoggedIn">
           <textarea 
@@ -112,30 +112,96 @@
         </div>
         
         <div v-else class="comments-list">
-          <div 
-            v-for="comment in comments" 
-            :key="comment.id" 
-            class="comment-item"
-          >
-            <div class="comment-avatar">
-              <img 
-                :src="getAvatarUrl(comment.user?.avatar_url)" 
-                :alt="getUsername(comment.user)" 
-                class="avatar-img"
-                v-if="comment.user?.avatar_url"
-              />
-              <div class="avatar-placeholder" v-else>
-                <span class="avatar-text">{{ getUsername(comment.user)[0].toUpperCase() }}</span>
+          <template v-for="comment in comments" :key="comment.id">
+            <div class="comment-item">
+              <div class="comment-avatar">
+                <img 
+                  :src="getAvatarUrl(comment.user?.avatar_url)" 
+                  :alt="getUsername(comment.user)" 
+                  class="avatar-img"
+                  v-if="comment.user?.avatar_url"
+                />
+                <div class="avatar-placeholder" v-else>
+                  <span class="avatar-text">{{ getUsername(comment.user)[0].toUpperCase() }}</span>
+                </div>
+              </div>
+              <div class="comment-content">
+                <div class="comment-header">
+                  <span class="comment-user">{{ getUsername(comment.user) }}</span>
+                  <span class="comment-time">{{ formatDate(comment.created_at) }}</span>
+                </div>
+                <p class="comment-text">{{ comment.content }}</p>
+                <div class="comment-footer" v-if="userStore.isLoggedIn">
+                  <button 
+                    class="btn-reply" 
+                    @click="toggleReply(comment)"
+                    :class="{ 'btn-replying': replyingTo?.id === comment.id }"
+                  >
+                    回复
+                  </button>
+                </div>
+                
+                <div v-if="replyingTo?.id === comment.id" class="reply-input-section">
+                  <div class="reply-hint">
+                    回复
+                    <span class="reply-target">{{ getUsername(comment.user) }}</span>
+                    <button class="btn-cancel-reply" @click="cancelReply">取消</button>
+                  </div>
+                  <textarea 
+                    v-model="replyContent" 
+                    :placeholder="`回复 ${getUsername(comment.user)}...`" 
+                    class="reply-input"
+                    rows="2"
+                    @keyup.enter.prevent="handleSubmitReply"
+                  ></textarea>
+                  <div class="reply-actions">
+                    <button class="btn-submit-reply" @click="handleSubmitReply" :disabled="!replyContent.trim()">
+                      发送
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
-            <div class="comment-content">
-              <div class="comment-header">
-                <span class="comment-user">{{ getUsername(comment.user) }}</span>
-                <span class="comment-time">{{ formatDate(comment.created_at) }}</span>
+            
+            <div v-if="comment.replies && comment.replies.length > 0" class="replies-section">
+              <div 
+                v-for="reply in comment.replies" 
+                :key="reply.id" 
+                class="reply-item"
+              >
+                <div class="comment-avatar">
+                  <img 
+                    :src="getAvatarUrl(reply.user?.avatar_url)" 
+                    :alt="getUsername(reply.user)" 
+                    class="avatar-img"
+                    v-if="reply.user?.avatar_url"
+                  />
+                  <div class="avatar-placeholder" v-else>
+                    <span class="avatar-text">{{ getUsername(reply.user)[0].toUpperCase() }}</span>
+                  </div>
+                </div>
+                <div class="comment-content">
+                  <div class="comment-header">
+                    <span class="comment-user">{{ getUsername(reply.user) }}</span>
+                    <span v-if="reply.reply_to_user" class="reply-indicator">
+                      回复
+                      <span class="reply-target-user">{{ getUsername(reply.reply_to_user) }}</span>
+                    </span>
+                    <span class="comment-time">{{ formatDate(reply.created_at) }}</span>
+                  </div>
+                  <p class="comment-text">{{ reply.content }}</p>
+                  <div class="comment-footer" v-if="userStore.isLoggedIn">
+                    <button 
+                      class="btn-reply" 
+                      @click="toggleReplyToReply(comment, reply)"
+                    >
+                      回复
+                    </button>
+                  </div>
+                </div>
               </div>
-              <p class="comment-text">{{ comment.content }}</p>
             </div>
-          </div>
+          </template>
           
           <div v-if="comments.length === 0" class="no-comments">
             <p>暂无评论，快来发表第一条评论吧！</p>
@@ -166,7 +232,22 @@ const newComment = ref('')
 const loading = ref(true)
 const commentsLoading = ref(false)
 
+const replyingTo = ref<VideoComment | null>(null)
+const replyingParentId = ref<number | null>(null)
+const replyingToUserId = ref<number | null>(null)
+const replyContent = ref('')
+
 const videoId = computed(() => parseInt(route.params.id as string))
+
+const totalComments = computed(() => {
+  let count = comments.value.length
+  comments.value.forEach(c => {
+    if (c.replies) {
+      count += c.replies.length
+    }
+  })
+  return count
+})
 
 const goBack = () => {
   router.back()
@@ -265,6 +346,56 @@ const handleAddComment = async () => {
     fetchComments()
   } catch (error) {
     console.error('Failed to add comment:', error)
+  }
+}
+
+const toggleReply = (comment: VideoComment) => {
+  if (replyingTo.value?.id === comment.id) {
+    cancelReply()
+    return
+  }
+  replyingTo.value = comment
+  replyingParentId.value = comment.id
+  replyingToUserId.value = comment.user?.id || null
+  replyContent.value = ''
+}
+
+const toggleReplyToReply = (parentComment: VideoComment, replyComment: VideoComment) => {
+  replyingTo.value = parentComment
+  replyingParentId.value = parentComment.id
+  replyingToUserId.value = replyComment.user?.id || null
+  replyContent.value = ''
+}
+
+const cancelReply = () => {
+  replyingTo.value = null
+  replyingParentId.value = null
+  replyingToUserId.value = null
+  replyContent.value = ''
+}
+
+const handleSubmitReply = async () => {
+  if (!replyContent.value.trim()) return
+  if (!userStore.isLoggedIn) {
+    alert(t('error.unauthorized'))
+    router.push('/login')
+    return
+  }
+  if (!replyingParentId.value) return
+  
+  try {
+    await addVideoComment(videoId.value, {
+      content: replyContent.value.trim(),
+      parent_id: replyingParentId.value,
+      reply_to_user_id: replyingToUserId.value || undefined
+    })
+    cancelReply()
+    if (video.value) {
+      video.value.comments_count = (video.value.comments_count || 0) + 1
+    }
+    fetchComments()
+  } catch (error) {
+    console.error('Failed to add reply:', error)
   }
 }
 
@@ -651,6 +782,24 @@ onMounted(() => {
   border: 1px solid #f5deb3;
 }
 
+.replies-section {
+  margin-left: 50px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: -10px;
+}
+
+.reply-item {
+  display: flex;
+  gap: 10px;
+  padding: 12px;
+  background: #f0f8ff;
+  border-radius: 10px;
+  border: 1px solid #add8e6;
+  margin-top: 5px;
+}
+
 .comment-avatar {
   width: 40px;
   height: 40px;
@@ -660,6 +809,11 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.reply-item .comment-avatar {
+  width: 32px;
+  height: 32px;
 }
 
 .comment-avatar .avatar-img {
@@ -683,6 +837,10 @@ onMounted(() => {
   font-size: 1rem;
 }
 
+.reply-item .comment-avatar .avatar-text {
+  font-size: 0.85rem;
+}
+
 .comment-content {
   flex: 1;
   min-width: 0;
@@ -690,9 +848,10 @@ onMounted(() => {
 
 .comment-header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   margin-bottom: 8px;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .comment-user {
@@ -701,9 +860,20 @@ onMounted(() => {
   font-weight: 600;
 }
 
+.reply-indicator {
+  font-size: 0.85rem;
+  color: #8b7355;
+}
+
+.reply-target-user {
+  font-weight: 600;
+  color: #6bb3d9;
+}
+
 .comment-time {
   font-size: 0.8rem;
   color: #8b7355;
+  margin-left: auto;
 }
 
 .comment-text {
@@ -711,6 +881,117 @@ onMounted(() => {
   color: #5c3a21;
   line-height: 1.5;
   margin: 0;
+}
+
+.comment-footer {
+  margin-top: 8px;
+}
+
+.btn-reply {
+  font-size: 0.85rem;
+  color: #87ceeb;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.btn-reply:hover {
+  background-color: #e6f3f7;
+  color: #6bb3d9;
+}
+
+.btn-replying {
+  background-color: #e6f3f7;
+  color: #6bb3d9;
+}
+
+.reply-input-section {
+  margin-top: 12px;
+  padding: 12px;
+  background: #f0f8ff;
+  border-radius: 8px;
+  border: 1px solid #add8e6;
+}
+
+.reply-hint {
+  font-size: 0.85rem;
+  color: #8b7355;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.reply-target {
+  font-weight: 600;
+  color: #6bb3d9;
+}
+
+.btn-cancel-reply {
+  font-size: 0.8rem;
+  color: #999;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+  margin-left: auto;
+}
+
+.btn-cancel-reply:hover {
+  background-color: #e0e0e0;
+  color: #666;
+}
+
+.reply-input {
+  width: 100%;
+  padding: 8px 12px;
+  font-size: 0.9rem;
+  border: 1px solid #add8e6;
+  border-radius: 8px;
+  background-color: white;
+  color: #5c3a21;
+  transition: all 0.3s ease;
+  outline: none;
+  resize: none;
+  font-family: inherit;
+  margin-bottom: 8px;
+}
+
+.reply-input:focus {
+  border-color: #87ceeb;
+  box-shadow: 0 0 0 2px rgba(135, 206, 235, 0.3);
+}
+
+.reply-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.btn-submit-reply {
+  padding: 6px 16px;
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: white;
+  background: linear-gradient(135deg, #87ceeb 0%, #6bb3d9 100%);
+  border: none;
+  border-radius: 15px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-submit-reply:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(135, 206, 235, 0.4);
+}
+
+.btn-submit-reply:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .no-comments {
@@ -743,6 +1024,10 @@ onMounted(() => {
   
   .video-player {
     min-height: 250px;
+  }
+  
+  .replies-section {
+    margin-left: 30px;
   }
 }
 </style>

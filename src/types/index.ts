@@ -248,13 +248,19 @@ export interface VideoComment {
   id: number
   video_id: number
   user_id: number
+  parent_id: number | null
+  reply_to_user_id: number | null
   content: string
   user?: UserPublic
+  reply_to_user?: UserPublic
+  replies?: VideoComment[]
   created_at?: string
 }
 
 export interface VideoCommentParams {
   content: string
+  parent_id?: number
+  reply_to_user_id?: number
 }
 
 export interface VideoParams {

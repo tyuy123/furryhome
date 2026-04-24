@@ -265,14 +265,26 @@ class VideoRepository(BaseRepository[PetVideo, None, None]):
         skip: int = 0,
         limit: int = 20
     ) -> Tuple[List[VideoComment], int]:
-        from sqlalchemy.orm import joinedload
+        from sqlalchemy.orm import joinedload, selectinload
         
         query = db.query(VideoComment).options(
-            joinedload(VideoComment.user)
-        ).filter(VideoComment.video_id == video_id)
+            joinedload(VideoComment.user),
+            joinedload(VideoComment.reply_to_user),
+            selectinload(VideoComment.replies).options(
+                joinedload(VideoComment.user),
+                joinedload(VideoComment.reply_to_user)
+            )
+        ).filter(
+            VideoComment.video_id == video_id,
+            VideoComment.parent_id.is_(None)
+        )
         
         total = query.count()
         comments = query.order_by(desc(VideoComment.created_at)).offset(skip).limit(limit).all()
+        
+        for comment in comments:
+            if comment.replies:
+                comment.replies.sort(key=lambda x: x.created_at)
         
         return comments, total
 
@@ -281,15 +293,28 @@ class VideoRepository(BaseRepository[PetVideo, None, None]):
         db: Session,
         video_id: int,
         user_id: int,
-        content: str
+        content: str,
+        parent_id: Optional[int] = None,
+        reply_to_user_id: Optional[int] = None
     ) -> VideoComment:
         video = db.query(PetVideo).filter(PetVideo.id == video_id).first()
         if not video:
             raise ValueError("视频不存在")
         
+        if parent_id:
+            parent_comment = db.query(VideoComment).filter(
+                VideoComment.id == parent_id
+            ).first()
+            if not parent_comment:
+                raise ValueError("父评论不存在")
+            if parent_comment.video_id != video_id:
+                raise ValueError("父评论不属于该视频")
+        
         new_comment = VideoComment(
             video_id=video_id,
             user_id=user_id,
+            parent_id=parent_id,
+            reply_to_user_id=reply_to_user_id,
             content=content
         )
         
@@ -298,7 +323,13 @@ class VideoRepository(BaseRepository[PetVideo, None, None]):
         db.commit()
         db.refresh(new_comment)
         
-        return new_comment
+        from sqlalchemy.orm import joinedload
+        comment_with_user = db.query(VideoComment).options(
+            joinedload(VideoComment.user),
+            joinedload(VideoComment.reply_to_user)
+        ).filter(VideoComment.id == new_comment.id).first()
+        
+        return comment_with_user
 
     def delete_comment(
         self,
