@@ -14,11 +14,25 @@
       <div class="pet-preview">
         <div class="pet-image-container">
           <div class="cat-preview idle-animation">
-            <img 
-              :src="catImages.normal" 
-              alt="可爱的小猫" 
-              class="cat-preview-img"
-            />
+            <div class="css-cat css-cat-preview">
+              <div class="cat-body">
+                <div class="cat-ear cat-ear-left"></div>
+                <div class="cat-ear cat-ear-right"></div>
+                <div class="cat-face">
+                  <div class="cat-eye cat-eye-left"></div>
+                  <div class="cat-eye cat-eye-right"></div>
+                  <div class="cat-nose"></div>
+                  <div class="cat-mouth cat-mouth-happy"></div>
+                </div>
+                <div class="cat-whisker cat-whisker-left-top"></div>
+                <div class="cat-whisker cat-whisker-left-middle"></div>
+                <div class="cat-whisker cat-whisker-left-bottom"></div>
+                <div class="cat-whisker cat-whisker-right-top"></div>
+                <div class="cat-whisker cat-whisker-right-middle"></div>
+                <div class="cat-whisker cat-whisker-right-bottom"></div>
+              </div>
+              <div class="cat-tail"></div>
+            </div>
           </div>
         </div>
         <div class="pet-info-preview">
@@ -105,12 +119,42 @@
             :class="petAnimationClass"
             @click="handlePetClick"
           >
-            <div class="pet-image-wrapper">
-              <img 
-                :src="currentCatImage" 
-                :alt="pet.name" 
-                class="pet-image"
-              />
+            <div class="pet-image-wrapper" :class="`pet-status-${pet.hunger_status}`">
+              <div class="css-cat" :class="`cat-${pet.hunger_status} ${isPetting ? 'cat-happy' : ''}`">
+                <div class="cat-body">
+                  <div class="cat-ear cat-ear-left"></div>
+                  <div class="cat-ear cat-ear-right"></div>
+                  <div class="cat-face">
+                    <div v-if="pet.is_dead" class="cat-dead-eye cat-eye-left">✖</div>
+                    <div v-else class="cat-eye cat-eye-left"></div>
+                    <div v-if="pet.is_dead" class="cat-dead-eye cat-eye-right">✖</div>
+                    <div v-else class="cat-eye cat-eye-right"></div>
+                    <div class="cat-nose"></div>
+                    <div v-if="pet.hunger_status === 'hungry' && !pet.is_dead" class="cat-mouth cat-mouth-sad"></div>
+                    <div v-else-if="pet.hunger_status === 'full' && !pet.is_dead" class="cat-mouth cat-mouth-happy"></div>
+                    <div v-else-if="pet.is_dead" class="cat-mouth cat-mouth-sad"></div>
+                    <div v-else class="cat-mouth cat-mouth-normal"></div>
+                    <div v-if="isPetting" class="cat-blush cat-blush-left"></div>
+                    <div v-if="isPetting" class="cat-blush cat-blush-right"></div>
+                  </div>
+                  <div class="cat-whisker cat-whisker-left-top"></div>
+                  <div class="cat-whisker cat-whisker-left-middle"></div>
+                  <div class="cat-whisker cat-whisker-left-bottom"></div>
+                  <div class="cat-whisker cat-whisker-right-top"></div>
+                  <div class="cat-whisker cat-whisker-right-middle"></div>
+                  <div class="cat-whisker cat-whisker-right-bottom"></div>
+                </div>
+                <div class="cat-tail"></div>
+                
+                <div v-if="pet.hunger_status === 'full' && !pet.is_dead" class="cat-zzz">
+                  <span class="zzz zzz-1">Z</span>
+                  <span class="zzz zzz-2">z</span>
+                  <span class="zzz zzz-3">z</span>
+                </div>
+                <div v-if="pet.hunger_status === 'hungry' && !pet.is_dead" class="cat-hungry-bubble">
+                  💔
+                </div>
+              </div>
               
               <div v-if="showMeowBubble" class="speech-bubble meow">
                 喵~
@@ -237,21 +281,6 @@ const isPetting = ref(false)
 
 let hungerTimer: number | null = null
 let meowTimer: number | null = null
-
-const catImages = {
-  preview: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cute%20orange%20tabby%20cat%20kitten%20sitting%20with%20big%20sparkling%20eyes%20waving%20paw%20cartoon%20style%20soft%20pastel%20colors%20white%20background&image_size=square_hd',
-  full: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cute%20orange%20tabby%20cat%20sleeping%20peacefully%20on%20back%20with%20round%20full%20belly%20purring%20happy%20smile%20cartoon%20style%20soft%20warm%20colors&image_size=square_hd',
-  normal: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cute%20orange%20tabby%20cat%20sitting%20calmly%20watching%20curiously%20tail%20curled%20friendly%20expression%20cartoon%20style%20soft%20colors%20white%20background&image_size=square_hd',
-  hungry: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cute%20orange%20tabby%20cat%20looking%20very%20hungry%20with%20huge%20sad%20eyes%20tears%20holding%20empty%20food%20bowl%20begging%20cartoon%20style%20white%20background&image_size=square_hd',
-  dead: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cute%20orange%20tabby%20cat%20angel%20floating%20in%20clouds%20with%20white%20wings%20and%20golden%20halo%20peaceful%20gentle%20expression%20cartoon%20style%20heaven%20background&image_size=square_hd',
-  happy: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cute%20orange%20tabby%20cat%20rolling%20on%20back%20with%20joyful%20expression%20paws%20up%20heart%20bubbles%20around%20blushing%20cheeks%20cartoon%20style%20white%20background&image_size=square_hd'
-}
-
-const currentCatImage = computed(() => {
-  if (isPetting.value) return catImages.happy
-  if (!pet.value) return catImages.preview
-  return catImages[pet.value.hunger_status as keyof typeof catImages] || catImages.normal
-})
 
 const getStatusText = (status: string) => {
   const statusMap: Record<string, string> = {
@@ -539,12 +568,6 @@ onUnmounted(() => {
   justify-content: center;
 }
 
-.cat-preview-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
 .pet-info-preview {
   flex: 1;
   display: flex;
@@ -808,18 +831,12 @@ onUnmounted(() => {
   width: 250px;
   height: 250px;
   border-radius: 50%;
-  overflow: hidden;
+  overflow: visible;
   background: #fffaf0;
   border: 5px solid #ffdab9;
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.pet-image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 
 .normal-state .pet-image-wrapper {
@@ -1065,6 +1082,360 @@ onUnmounted(() => {
 
 .idle-animation {
   animation: idle-bounce 2s ease-in-out infinite;
+}
+
+/* CSS Cat Styles */
+.css-cat {
+  position: relative;
+  width: 120px;
+  height: 120px;
+}
+
+.css-cat-preview {
+  width: 150px;
+  height: 150px;
+}
+
+.cat-body {
+  position: absolute;
+  width: 90px;
+  height: 80px;
+  background: linear-gradient(135deg, #ff9a56 0%, #ff7c48 100%);
+  border-radius: 50% 50% 45% 45%;
+  top: 30px;
+  left: 15px;
+  box-shadow: 0 4px 10px rgba(255, 124, 72, 0.3);
+}
+
+.cat-ear {
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-left: 12px solid transparent;
+  border-right: 12px solid transparent;
+  border-bottom: 25px solid #ff9a56;
+  top: 8px;
+}
+
+.cat-ear::after {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-bottom: 14px solid #ffcccc;
+  top: 11px;
+  left: -6px;
+}
+
+.cat-ear-left {
+  left: 18px;
+  transform: rotate(-15deg);
+}
+
+.cat-ear-right {
+  right: 18px;
+  transform: rotate(15deg);
+}
+
+.cat-face {
+  position: absolute;
+  width: 70px;
+  height: 50px;
+  top: 40px;
+  left: 25px;
+}
+
+.cat-eye {
+  position: absolute;
+  width: 14px;
+  height: 16px;
+  background: #333;
+  border-radius: 50%;
+  top: 5px;
+  animation: blink 4s ease-in-out infinite;
+}
+
+.cat-eye::before {
+  content: '';
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  background: white;
+  border-radius: 50%;
+  top: 3px;
+  right: 2px;
+}
+
+.cat-eye-left {
+  left: 10px;
+}
+
+.cat-eye-right {
+  right: 10px;
+}
+
+@keyframes blink {
+  0%, 96%, 100% { transform: scaleY(1); }
+  98% { transform: scaleY(0.1); }
+}
+
+.cat-dead-eye {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: bold;
+  color: #666;
+}
+
+.cat-dead-eye.cat-eye-left {
+  left: 10px;
+}
+
+.cat-dead-eye.cat-eye-right {
+  right: 10px;
+}
+
+.cat-nose {
+  position: absolute;
+  width: 12px;
+  height: 10px;
+  background: #ff8fab;
+  border-radius: 50% 50% 50% 50%;
+  top: 25px;
+  left: 29px;
+}
+
+.cat-mouth {
+  position: absolute;
+  top: 32px;
+  left: 25px;
+  width: 20px;
+  height: 12px;
+}
+
+.cat-mouth-normal {
+  border-bottom: 3px solid #666;
+  border-radius: 0 0 10px 10px;
+}
+
+.cat-mouth-happy {
+  border-bottom: 3px solid #666;
+  border-radius: 0 0 15px 15px;
+  height: 15px;
+}
+
+.cat-mouth-sad {
+  border-top: 3px solid #666;
+  border-radius: 10px 10px 0 0;
+  top: 38px;
+  height: 0;
+}
+
+.cat-blush {
+  position: absolute;
+  width: 18px;
+  height: 10px;
+  background: rgba(255, 143, 171, 0.5);
+  border-radius: 50%;
+  top: 20px;
+}
+
+.cat-blush-left {
+  left: 0;
+}
+
+.cat-blush-right {
+  right: 0;
+}
+
+.cat-whisker {
+  position: absolute;
+  width: 25px;
+  height: 2px;
+  background: #cc8866;
+}
+
+.cat-whisker-left-top {
+  top: 20px;
+  left: -15px;
+  transform: rotate(-10deg);
+}
+
+.cat-whisker-left-middle {
+  top: 28px;
+  left: -18px;
+  transform: rotate(0deg);
+}
+
+.cat-whisker-left-bottom {
+  top: 36px;
+  left: -15px;
+  transform: rotate(10deg);
+}
+
+.cat-whisker-right-top {
+  top: 20px;
+  right: -15px;
+  transform: rotate(10deg);
+}
+
+.cat-whisker-right-middle {
+  top: 28px;
+  right: -18px;
+  transform: rotate(0deg);
+}
+
+.cat-whisker-right-bottom {
+  top: 36px;
+  right: -15px;
+  transform: rotate(-10deg);
+}
+
+.cat-tail {
+  position: absolute;
+  width: 12px;
+  height: 50px;
+  background: linear-gradient(to top, #ff9a56, #ff7c48);
+  border-radius: 50% 50% 30% 30%;
+  bottom: 5px;
+  right: 0;
+  transform-origin: bottom center;
+  transform: rotate(25deg);
+  animation: tail-wag 1.5s ease-in-out infinite;
+}
+
+@keyframes tail-wag {
+  0%, 100% { transform: rotate(25deg); }
+  50% { transform: rotate(35deg); }
+}
+
+/* Sleeping cat (full) */
+.cat-full .cat-eye {
+  background: transparent;
+  border-top: 3px solid #666;
+  border-radius: 0;
+  height: 0;
+  top: 12px;
+  animation: none;
+}
+
+.cat-full .cat-eye::before {
+  display: none;
+}
+
+.cat-zzz {
+  position: absolute;
+  top: -10px;
+  right: 0;
+  z-index: 5;
+}
+
+.zzz {
+  position: absolute;
+  color: #87ceeb;
+  font-weight: bold;
+  animation: zzz-float 2s ease-in-out infinite;
+}
+
+.zzz-1 {
+  top: 0;
+  right: 0;
+  font-size: 14px;
+  animation-delay: 0s;
+}
+
+.zzz-2 {
+  top: -15px;
+  right: 15px;
+  font-size: 12px;
+  animation-delay: 0.3s;
+}
+
+.zzz-3 {
+  top: -25px;
+  right: 30px;
+  font-size: 10px;
+  animation-delay: 0.6s;
+}
+
+@keyframes zzz-float {
+  0%, 100% { transform: translateY(0); opacity: 1; }
+  50% { transform: translateY(-5px); opacity: 0.7; }
+}
+
+/* Hungry cat */
+.cat-hungry .cat-eye {
+  width: 16px;
+  height: 18px;
+}
+
+.cat-hungry .cat-body {
+  animation: hungry-body 1s ease-in-out infinite;
+}
+
+@keyframes hungry-body {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(0.98); }
+}
+
+.cat-hungry-bubble {
+  position: absolute;
+  top: -5px;
+  right: -10px;
+  font-size: 20px;
+  animation: broken-heart 1.5s ease-in-out infinite;
+}
+
+@keyframes broken-heart {
+  0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  50% { transform: scale(1.1) rotate(10deg); opacity: 0.7; }
+}
+
+/* Dead cat */
+.cat-dead .cat-body {
+  background: linear-gradient(135deg, #d4d4d4 0%, #b8b8b8 100%);
+  opacity: 0.8;
+}
+
+.cat-dead .cat-ear {
+  border-bottom-color: #d4d4d4;
+}
+
+.cat-dead .cat-ear::after {
+  border-bottom-color: #e8e8e8;
+}
+
+.cat-dead .cat-tail {
+  background: linear-gradient(to top, #d4d4d4, #b8b8b8);
+  animation: none;
+  transform: rotate(45deg);
+}
+
+/* Happy cat (petting) */
+.cat-happy .cat-body {
+  background: linear-gradient(135deg, #ffb380 0%, #ff9a66 100%);
+  animation: purr 0.3s ease-in-out infinite alternate;
+}
+
+@keyframes purr {
+  0% { transform: scale(1) rotate(-2deg); }
+  100% { transform: scale(1.02) rotate(2deg); }
+}
+
+.cat-happy .cat-tail {
+  animation: tail-frenzy 0.3s ease-in-out infinite;
+}
+
+@keyframes tail-frenzy {
+  0% { transform: rotate(15deg); }
+  100% { transform: rotate(45deg); }
 }
 
 @media (max-width: 768px) {
