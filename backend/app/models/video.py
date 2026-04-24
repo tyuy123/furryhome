@@ -89,8 +89,6 @@ class VideoComment(Base):
 
     video = relationship("PetVideo", back_populates="comments")
     user = relationship("User", back_populates="video_comments", foreign_keys=[user_id])
-    reply_to_user = relationship("User", foreign_keys=[reply_to_user_id])
-    parent = relationship("VideoComment", remote_side=[id], backref="replies")
 
     def __repr__(self):
         return f"<VideoComment video_id={self.video_id}>"

@@ -265,15 +265,11 @@ class VideoRepository(BaseRepository[PetVideo, None, None]):
         skip: int = 0,
         limit: int = 20
     ) -> Tuple[List[VideoComment], int]:
-        from sqlalchemy.orm import joinedload, selectinload
+        from sqlalchemy.orm import joinedload
+        from app.models.user import User
         
         query = db.query(VideoComment).options(
-            joinedload(VideoComment.user),
-            joinedload(VideoComment.reply_to_user),
-            selectinload(VideoComment.replies).options(
-                joinedload(VideoComment.user),
-                joinedload(VideoComment.reply_to_user)
-            )
+            joinedload(VideoComment.user)
         ).filter(
             VideoComment.video_id == video_id,
             VideoComment.parent_id.is_(None)
@@ -281,6 +277,36 @@ class VideoRepository(BaseRepository[PetVideo, None, None]):
         
         total = query.count()
         comments = query.order_by(desc(VideoComment.created_at)).offset(skip).limit(limit).all()
+        
+        all_comments = db.query(VideoComment).options(
+            joinedload(VideoComment.user)
+        ).filter(
+            VideoComment.video_id == video_id
+        ).all()
+        
+        parent_comments_dict = {c.id: c for c in comments}
+        for comment in comments:
+            comment.replies = []
+        
+        for comment in all_comments:
+            if comment.parent_id and comment.parent_id in parent_comments_dict:
+                parent_comments_dict[comment.parent_id].replies.append(comment)
+        
+        user_ids = set()
+        for comment in all_comments:
+            if comment.reply_to_user_id:
+                user_ids.add(comment.reply_to_user_id)
+        
+        users_dict = {}
+        if user_ids:
+            users = db.query(User).filter(User.id.in_(user_ids)).all()
+            users_dict = {u.id: u for u in users}
+        
+        for comment in all_comments:
+            if comment.reply_to_user_id and comment.reply_to_user_id in users_dict:
+                comment.reply_to_user = users_dict[comment.reply_to_user_id]
+            else:
+                comment.reply_to_user = None
         
         for comment in comments:
             if comment.replies:
@@ -297,6 +323,9 @@ class VideoRepository(BaseRepository[PetVideo, None, None]):
         parent_id: Optional[int] = None,
         reply_to_user_id: Optional[int] = None
     ) -> VideoComment:
+        from sqlalchemy.orm import joinedload
+        from app.models.user import User
+        
         video = db.query(PetVideo).filter(PetVideo.id == video_id).first()
         if not video:
             raise ValueError("视频不存在")
@@ -323,11 +352,17 @@ class VideoRepository(BaseRepository[PetVideo, None, None]):
         db.commit()
         db.refresh(new_comment)
         
-        from sqlalchemy.orm import joinedload
         comment_with_user = db.query(VideoComment).options(
-            joinedload(VideoComment.user),
-            joinedload(VideoComment.reply_to_user)
+            joinedload(VideoComment.user)
         ).filter(VideoComment.id == new_comment.id).first()
+        
+        if comment_with_user.reply_to_user_id:
+            reply_to_user = db.query(User).filter(
+                User.id == comment_with_user.reply_to_user_id
+            ).first()
+            comment_with_user.reply_to_user = reply_to_user
+        else:
+            comment_with_user.reply_to_user = None
         
         return comment_with_user
 
