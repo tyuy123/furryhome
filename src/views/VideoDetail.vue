@@ -164,88 +164,87 @@
             </div>
             
             <div v-if="comment.replies && comment.replies.length > 0" class="replies-section">
-                <div 
-                  v-for="(reply, index) in visibleReplies(comment)" 
-                  :key="reply.id" 
-                  class="reply-item"
-                >
-                  <div class="comment-avatar">
-                    <img 
-                      :src="getAvatarUrl(reply.user?.avatar_url)" 
-                      :alt="getUsername(reply.user)" 
-                      class="avatar-img"
-                      v-if="reply.user?.avatar_url"
-                    />
-                    <div class="avatar-placeholder" v-else>
-                      <span class="avatar-text">{{ getUsername(reply.user)[0].toUpperCase() }}</span>
-                    </div>
-                  </div>
-                  <div class="comment-content">
-                    <div class="comment-header">
-                      <span class="comment-user">{{ getUsername(reply.user) }}</span>
-                      <span v-if="reply.reply_to_user" class="reply-indicator">
-                        回复
-                        <span class="reply-target-user">{{ getUsername(reply.reply_to_user) }}</span>
-                      </span>
-                      <span class="comment-time">{{ formatDate(reply.created_at) }}</span>
-                    </div>
-                    <p class="comment-text">{{ reply.content }}</p>
-                    <div class="comment-footer" v-if="userStore.isLoggedIn">
-                      <button 
-                        class="btn-reply" 
-                        @click="toggleReplyToReply(comment, reply)"
-                      >
-                        回复
-                      </button>
-                    </div>
+              <div 
+                v-for="(reply, index) in visibleReplies(comment)" 
+                :key="reply.id" 
+                class="reply-item"
+              >
+                <div class="comment-avatar">
+                  <img 
+                    :src="getAvatarUrl(reply.user?.avatar_url)" 
+                    :alt="getUsername(reply.user)" 
+                    class="avatar-img"
+                    v-if="reply.user?.avatar_url"
+                  />
+                  <div class="avatar-placeholder" v-else>
+                    <span class="avatar-text">{{ getUsername(reply.user)[0].toUpperCase() }}</span>
                   </div>
                 </div>
-                
-                <div class="reply-expand-section" v-if="shouldShowExpand(comment)">
-                  <button 
-                    v-if="!isExpanded(comment)" 
-                    class="btn-expand-replies" 
-                    @click="expandReplies(comment)"
-                  >
-                    查看更多回复 ({{ comment.replies!.length - visibleReplyCount(comment) }})
-                  </button>
-                  <button 
-                    v-else 
-                    class="btn-collapse-replies" 
-                    @click="collapseReplies(comment)"
-                  >
-                    收起回复
-                  </button>
+                <div class="comment-content">
+                  <div class="comment-header">
+                    <span class="comment-user">{{ getUsername(reply.user) }}</span>
+                    <span v-if="reply.reply_to_user" class="reply-indicator">
+                      回复
+                      <span class="reply-target-user">{{ getUsername(reply.reply_to_user) }}</span>
+                    </span>
+                    <span class="comment-time">{{ formatDate(reply.created_at) }}</span>
+                  </div>
+                  <p class="comment-text">{{ reply.content }}</p>
+                  <div class="comment-footer" v-if="userStore.isLoggedIn">
+                    <button 
+                      class="btn-reply" 
+                      @click="toggleReplyToReply(comment, reply)"
+                    >
+                      回复
+                    </button>
+                  </div>
                 </div>
               </div>
-            </template>
-            
-            <div v-if="comments.length === 0 && !commentsLoading" class="no-comments">
-              <p>暂无评论，快来发表第一条评论吧！</p>
+              
+              <div class="reply-expand-section" v-if="shouldShowExpand(comment)">
+                <button 
+                  v-if="!isExpanded(comment)" 
+                  class="btn-expand-replies" 
+                  @click="expandReplies(comment)"
+                >
+                  查看更多回复 ({{ comment.replies!.length - visibleReplyCount(comment) }})
+                </button>
+                <button 
+                  v-else 
+                  class="btn-collapse-replies" 
+                  @click="collapseReplies(comment)"
+                >
+                  收起回复
+                </button>
+              </div>
             </div>
-          </div>
+          </template>
           
-          <div class="pagination-section" v-if="totalPages > 1">
-            <button 
-              class="btn-page" 
-              @click="prevPage" 
-              :disabled="currentPage === 1"
-            >
-              上一页
-            </button>
-            <div class="page-info">
-              <span class="page-current">{{ currentPage }}</span>
-              <span class="page-separator">/</span>
-              <span class="page-total">{{ totalPages }}</span>
-            </div>
-            <button 
-              class="btn-page" 
-              @click="nextPage" 
-              :disabled="currentPage >= totalPages"
-            >
-              下一页
-            </button>
+          <div v-if="comments.length === 0 && !commentsLoading" class="no-comments">
+            <p>暂无评论，快来发表第一条评论吧！</p>
           </div>
+        </div>
+        
+        <div class="pagination-section" v-if="totalPages > 1">
+          <button 
+            class="btn-page" 
+            @click="prevPage" 
+            :disabled="currentPage === 1"
+          >
+            上一页
+          </button>
+          <div class="page-info">
+            <span class="page-current">{{ currentPage }}</span>
+            <span class="page-separator">/</span>
+            <span class="page-total">{{ totalPages }}</span>
+          </div>
+          <button 
+            class="btn-page" 
+            @click="nextPage" 
+            :disabled="currentPage >= totalPages"
+          >
+            下一页
+          </button>
         </div>
       </div>
     </div>
