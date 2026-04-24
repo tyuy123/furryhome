@@ -2,8 +2,8 @@ from typing import Optional, Dict, Any
 from sqlalchemy.orm import Session
 
 
-DEFAULT_LOG_INFO_ENABLED: bool = True
-DEFAULT_LOG_REQUEST_ENABLED: bool = True
+DEFAULT_LOG_INFO_ENABLED: bool = False
+DEFAULT_LOG_REQUEST_ENABLED: bool = False
 
 
 class SettingManager:

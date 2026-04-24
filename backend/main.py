@@ -8,7 +8,7 @@ import os
 from slowapi.errors import RateLimitExceeded
 
 from app.config import settings
-from app.database import Base, engine
+from app.database import Base, engine, SessionLocal
 from app.models import *
 from app.routers import auth_router, pets_router, categories_router, products_router, upload_router, users_router, orders_router, stats_router
 from app.api.v1 import api_router as v1_router
@@ -17,6 +17,8 @@ from app.core.response import error_response
 from app.core.logger import logger, log_info
 from app.core.limiter import limiter, rate_limit_exceeded_handler
 from app.middleware.logging_middleware import RequestLoggingMiddleware
+from app.core.setting_manager import setting_manager
+from app.services import system_setting_service
 
 
 def create_tables():
@@ -35,6 +37,16 @@ ensure_upload_dir()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     create_tables()
+    
+    db = SessionLocal()
+    try:
+        system_setting_service.init_default_settings(db)
+        setting_manager.refresh_from_db(db)
+    except Exception as e:
+        print(f"Warning: Failed to refresh settings from database: {e}")
+    finally:
+        db.close()
+    
     log_info(f"{settings.PROJECT_NAME} v{settings.VERSION} 启动成功")
     log_info(f"API 文档: http://localhost:8000/docs")
     yield

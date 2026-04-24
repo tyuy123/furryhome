@@ -8,11 +8,11 @@ from app.repositories import system_setting_repository
 
 DEFAULT_SETTINGS: Dict[str, Dict[str, Any]] = {
     "log_info_enabled": {
-        "value": "true",
+        "value": "false",
         "description": "是否开启 info.log 日志记录"
     },
     "log_request_enabled": {
-        "value": "true",
+        "value": "false",
         "description": "是否开启 request.log 请求日志记录"
     }
 }
