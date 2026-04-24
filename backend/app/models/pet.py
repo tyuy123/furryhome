@@ -66,12 +66,14 @@ class PetComment(Base):
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)
     pet_id = Column(Integer, ForeignKey("pets.id"), nullable=False)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    parent_id = Column(Integer, ForeignKey("pet_comments.id"), nullable=True)
+    reply_to_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
     content = Column(Text, nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
     pet = relationship("Pet", back_populates="comments")
-    user = relationship("User", back_populates="comments")
+    user = relationship("User", back_populates="comments", foreign_keys=[user_id])
 
     def __repr__(self):
         return f"<PetComment pet_id={self.pet_id}>"

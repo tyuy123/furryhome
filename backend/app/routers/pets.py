@@ -10,6 +10,8 @@ from app.schemas import (
     CommentCreate, CommentResponse
 )
 from app.routers.auth import get_current_user, get_current_active_admin
+from app.repositories import pet_repository
+from app.services import pet_service
 
 router = APIRouter(prefix="/pets", tags=["宠物"], redirect_slashes=False)
 
@@ -170,7 +172,7 @@ def toggle_like(
 def get_comments(
     pet_id: int,
     skip: int = Query(0, ge=0),
-    limit: int = Query(20, ge=1, le=100),
+    limit: int = Query(10, ge=1, le=100),
     db: Session = Depends(get_db)
 ):
     pet = db.query(Pet).filter(Pet.id == pet_id).first()
@@ -180,9 +182,12 @@ def get_comments(
             detail="宠物不存在"
         )
     
-    comments = db.query(PetComment).filter(
-        PetComment.pet_id == pet_id
-    ).order_by(desc(PetComment.created_at)).offset(skip).limit(limit).all()
+    comments, _ = pet_repository.get_comments(
+        db,
+        pet_id=pet_id,
+        skip=skip,
+        limit=limit
+    )
     
     return comments
 
@@ -194,25 +199,14 @@ def create_comment(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    pet = db.query(Pet).filter(Pet.id == pet_id).first()
-    if not pet:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="宠物不存在"
-        )
-    
-    new_comment = PetComment(
+    result = pet_service.create_comment(
+        db,
         pet_id=pet_id,
-        user_id=current_user.id,
-        content=comment_data.content
+        comment_data=comment_data,
+        user_id=current_user.id
     )
     
-    db.add(new_comment)
-    pet.comments_count += 1
-    db.commit()
-    db.refresh(new_comment)
-    
-    return new_comment
+    return result
 
 
 @router.delete("/comments/{comment_id}", status_code=status.HTTP_204_NO_CONTENT)

@@ -204,16 +204,54 @@ class PetRepository(BaseRepository[Pet, None, None]):
         db: Session,
         pet_id: int,
         skip: int = 0,
-        limit: int = 20
+        limit: int = 10
     ) -> Tuple[List[PetComment], int]:
         from sqlalchemy.orm import joinedload
+        from app.models.user import User
         
         query = db.query(PetComment).options(
             joinedload(PetComment.user)
-        ).filter(PetComment.pet_id == pet_id)
+        ).filter(
+            PetComment.pet_id == pet_id,
+            PetComment.parent_id.is_(None)
+        )
         
         total = query.count()
         comments = query.order_by(desc(PetComment.created_at)).offset(skip).limit(limit).all()
+        
+        all_comments = db.query(PetComment).options(
+            joinedload(PetComment.user)
+        ).filter(
+            PetComment.pet_id == pet_id
+        ).all()
+        
+        parent_comments_dict = {c.id: c for c in comments}
+        for comment in comments:
+            comment.replies = []
+        
+        for comment in all_comments:
+            if comment.parent_id and comment.parent_id in parent_comments_dict:
+                parent_comments_dict[comment.parent_id].replies.append(comment)
+        
+        user_ids = set()
+        for comment in all_comments:
+            if comment.reply_to_user_id:
+                user_ids.add(comment.reply_to_user_id)
+        
+        users_dict = {}
+        if user_ids:
+            users = db.query(User).filter(User.id.in_(user_ids)).all()
+            users_dict = {u.id: u for u in users}
+        
+        for comment in all_comments:
+            if comment.reply_to_user_id and comment.reply_to_user_id in users_dict:
+                comment.reply_to_user = users_dict[comment.reply_to_user_id]
+            else:
+                comment.reply_to_user = None
+        
+        for comment in comments:
+            if comment.replies:
+                comment.replies.sort(key=lambda x: x.created_at)
         
         return comments, total
 
@@ -222,15 +260,31 @@ class PetRepository(BaseRepository[Pet, None, None]):
         db: Session,
         pet_id: int,
         user_id: int,
-        content: str
+        content: str,
+        parent_id: Optional[int] = None,
+        reply_to_user_id: Optional[int] = None
     ) -> PetComment:
+        from sqlalchemy.orm import joinedload
+        from app.models.user import User
+        
         pet = db.query(Pet).filter(Pet.id == pet_id).first()
         if not pet:
             raise ValueError("宠物不存在")
         
+        if parent_id:
+            parent_comment = db.query(PetComment).filter(
+                PetComment.id == parent_id
+            ).first()
+            if not parent_comment:
+                raise ValueError("父评论不存在")
+            if parent_comment.pet_id != pet_id:
+                raise ValueError("父评论不属于该宠物")
+        
         new_comment = PetComment(
             pet_id=pet_id,
             user_id=user_id,
+            parent_id=parent_id,
+            reply_to_user_id=reply_to_user_id,
             content=content
         )
         
@@ -239,7 +293,19 @@ class PetRepository(BaseRepository[Pet, None, None]):
         db.commit()
         db.refresh(new_comment)
         
-        return new_comment
+        comment_with_user = db.query(PetComment).options(
+            joinedload(PetComment.user)
+        ).filter(PetComment.id == new_comment.id).first()
+        
+        if comment_with_user.reply_to_user_id:
+            reply_to_user = db.query(User).filter(
+                User.id == comment_with_user.reply_to_user_id
+            ).first()
+            comment_with_user.reply_to_user = reply_to_user
+        else:
+            comment_with_user.reply_to_user = None
+        
+        return comment_with_user
 
     def delete_comment(
         self,

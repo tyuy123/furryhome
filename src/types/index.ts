@@ -114,9 +114,19 @@ export interface PetComment {
   id: number
   pet_id: number
   user_id: number
+  parent_id: number | null
+  reply_to_user_id: number | null
   content: string
   user?: UserPublic
+  reply_to_user?: UserPublic
+  replies?: PetComment[]
   created_at?: string
+}
+
+export interface PetCommentParams {
+  content: string
+  parent_id?: number
+  reply_to_user_id?: number
 }
 
 export interface CartItem {

@@ -57,7 +57,7 @@
         </div>
         
         <div class="comments-section">
-          <h3 class="section-title">{{ t('pet.comments') }} ({{ comments.length }})</h3>
+          <h3 class="section-title">{{ t('pet.comments') }} ({{ totalComments }})</h3>
           
           <div class="comment-input-section" v-if="userStore.isLoggedIn">
             <textarea 
@@ -79,26 +79,139 @@
           </div>
           
           <div v-else class="comments-list">
-            <div 
-              v-for="comment in comments" 
-              :key="comment.id" 
-              class="comment-item"
-            >
-              <div class="comment-avatar">
-                <span class="avatar-placeholder">🐾</span>
-              </div>
-              <div class="comment-content">
-                <div class="comment-header">
-                  <span class="comment-user">{{ comment.user_name || t('pet.unknownUser') }}</span>
-                  <span class="comment-time">{{ formatDate(comment.created_at) }}</span>
+            <template v-for="comment in comments" :key="comment.id">
+              <div class="comment-item">
+                <div class="comment-avatar">
+                  <img 
+                    :src="getAvatarUrl(comment.user?.avatar_url)" 
+                    :alt="getUsername(comment.user)" 
+                    class="avatar-img"
+                    v-if="comment.user?.avatar_url"
+                  />
+                  <div class="avatar-placeholder" v-else>
+                    <span class="avatar-text">{{ getUsername(comment.user)[0].toUpperCase() }}</span>
+                  </div>
                 </div>
-                <p class="comment-text">{{ comment.content }}</p>
+                <div class="comment-content">
+                  <div class="comment-header">
+                    <span class="comment-user">{{ getUsername(comment.user) }}</span>
+                    <span class="comment-time">{{ formatDate(comment.created_at) }}</span>
+                  </div>
+                  <p class="comment-text">{{ comment.content }}</p>
+                  <div class="comment-footer" v-if="userStore.isLoggedIn">
+                    <button 
+                      class="btn-reply" 
+                      @click="toggleReply(comment)"
+                      :class="{ 'btn-replying': replyingTo?.id === comment.id }"
+                    >
+                      回复
+                    </button>
+                  </div>
+                  
+                  <div v-if="replyingTo?.id === comment.id" class="reply-input-section">
+                    <div class="reply-hint">
+                      回复
+                      <span class="reply-target">{{ getUsername(comment.user) }}</span>
+                      <button class="btn-cancel-reply" @click="cancelReply">取消</button>
+                    </div>
+                    <textarea 
+                      v-model="replyContent" 
+                      :placeholder="`回复 ${getUsername(comment.user)}...`" 
+                      class="reply-input"
+                      rows="2"
+                      @keyup.enter.prevent="handleSubmitReply"
+                    ></textarea>
+                    <div class="reply-actions">
+                      <button class="btn-submit-reply" @click="handleSubmitReply" :disabled="!replyContent.trim()">
+                        发送
+                      </button>
+                    </div>
+                  </div>
+                </div>
               </div>
-            </div>
+              
+              <div v-if="comment.replies && comment.replies.length > 0" class="replies-section">
+                <div 
+                  v-for="(reply, index) in visibleReplies(comment)" 
+                  :key="reply.id" 
+                  class="reply-item"
+                >
+                  <div class="comment-avatar">
+                    <img 
+                      :src="getAvatarUrl(reply.user?.avatar_url)" 
+                      :alt="getUsername(reply.user)" 
+                      class="avatar-img"
+                      v-if="reply.user?.avatar_url"
+                    />
+                    <div class="avatar-placeholder" v-else>
+                      <span class="avatar-text">{{ getUsername(reply.user)[0].toUpperCase() }}</span>
+                    </div>
+                  </div>
+                  <div class="comment-content">
+                    <div class="comment-header">
+                      <span class="comment-user">{{ getUsername(reply.user) }}</span>
+                      <span v-if="reply.reply_to_user" class="reply-indicator">
+                        回复
+                        <span class="reply-target-user">{{ getUsername(reply.reply_to_user) }}</span>
+                      </span>
+                      <span class="comment-time">{{ formatDate(reply.created_at) }}</span>
+                    </div>
+                    <p class="comment-text">{{ reply.content }}</p>
+                    <div class="comment-footer" v-if="userStore.isLoggedIn">
+                      <button 
+                        class="btn-reply" 
+                        @click="toggleReplyToReply(comment, reply)"
+                      >
+                        回复
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="reply-expand-section" v-if="shouldShowExpand(comment)">
+                  <button 
+                    v-if="!isExpanded(comment)" 
+                    class="btn-expand-replies" 
+                    @click="expandReplies(comment)"
+                  >
+                    查看更多回复 ({{ comment.replies!.length - visibleReplyCount(comment) }})
+                  </button>
+                  <button 
+                    v-else 
+                    class="btn-collapse-replies" 
+                    @click="collapseReplies(comment)"
+                  >
+                    收起回复
+                  </button>
+                </div>
+              </div>
+            </template>
             
-            <div v-if="comments.length === 0" class="no-comments">
+            <div v-if="comments.length === 0 && !commentsLoading" class="no-comments">
               <p>{{ t('pet.noComments') }}</p>
             </div>
+          </div>
+          
+          <div class="pagination-section" v-if="totalPages > 1">
+            <button 
+              class="btn-page" 
+              @click="prevPage" 
+              :disabled="currentPage === 1"
+            >
+              上一页
+            </button>
+            <div class="page-info">
+              <span class="page-current">{{ currentPage }}</span>
+              <span class="page-separator">/</span>
+              <span class="page-total">{{ totalPages }}</span>
+            </div>
+            <button 
+              class="btn-page" 
+              @click="nextPage" 
+              :disabled="currentPage >= totalPages"
+            >
+              下一页
+            </button>
           </div>
         </div>
       </div>
@@ -119,19 +232,86 @@ import { useI18n } from 'vue-i18n'
 import { useUserStore } from '@/stores/user'
 import { getPetById, likePet, unlikePet, getPetComments, addComment } from '@/api/pet'
 import { getImageUrl, formatDate } from '@/utils'
+import type { PetComment, UserPublic } from '@/types'
 
 const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
 const userStore = useUserStore()
 
+const PAGE_SIZE = 10
+const DEFAULT_VISIBLE_REPLIES = 1
+const EXPAND_INCREMENT = 5
+
 const petId = computed(() => parseInt(route.params.id as string) || 0)
 const pet = ref<any>({})
-const comments = ref<any[]>([])
+const comments = ref<PetComment[]>([])
 const loading = ref(false)
 const commentsLoading = ref(false)
 const isLiked = ref(false)
 const newComment = ref('')
+const totalComments = ref(0)
+const currentPage = ref(1)
+
+const replyingTo = ref<PetComment | null>(null)
+const replyingParentId = ref<number | null>(null)
+const replyingToUserId = ref<number | null>(null)
+const replyContent = ref('')
+
+const expandedComments = ref<Set<number>>(new Set())
+const visibleReplyCounts = ref<Map<number, number>>(new Map())
+
+const totalPages = computed(() => {
+  return Math.ceil(totalComments.value / PAGE_SIZE)
+})
+
+const getUsername = (user?: UserPublic) => {
+  if (!user) return '未知用户'
+  return user.nickname || user.username || '未知用户'
+}
+
+const getAvatarUrl = (url?: string) => {
+  if (!url) return ''
+  return getImageUrl(url)
+}
+
+const visibleReplies = (comment: PetComment) => {
+  if (!comment.replies || comment.replies.length === 0) return []
+  
+  const visibleCount = visibleReplyCounts.value.get(comment.id) ?? DEFAULT_VISIBLE_REPLIES
+  return comment.replies.slice(0, visibleCount)
+}
+
+const visibleReplyCount = (comment: PetComment) => {
+  return visibleReplyCounts.value.get(comment.id) ?? DEFAULT_VISIBLE_REPLIES
+}
+
+const shouldShowExpand = (comment: PetComment) => {
+  if (!comment.replies || comment.replies.length === 0) return false
+  return comment.replies.length > DEFAULT_VISIBLE_REPLIES
+}
+
+const isExpanded = (comment: PetComment) => {
+  return expandedComments.value.has(comment.id)
+}
+
+const expandReplies = (comment: PetComment) => {
+  if (!comment.replies) return
+  
+  const currentVisible = visibleReplyCounts.value.get(comment.id) ?? DEFAULT_VISIBLE_REPLIES
+  const newVisible = Math.min(currentVisible + EXPAND_INCREMENT, comment.replies.length)
+  
+  visibleReplyCounts.value.set(comment.id, newVisible)
+  
+  if (newVisible >= comment.replies.length) {
+    expandedComments.value.add(comment.id)
+  }
+}
+
+const collapseReplies = (comment: PetComment) => {
+  expandedComments.value.delete(comment.id)
+  visibleReplyCounts.value.set(comment.id, DEFAULT_VISIBLE_REPLIES)
+}
 
 const fetchPet = async () => {
   if (!petId.value) return
@@ -151,6 +331,7 @@ const fetchPet = async () => {
       comments: data.comments_count || 0,
       is_liked: !!data.is_liked
     }
+    totalComments.value = data.comments_count || 0
     isLiked.value = !!data.is_liked
     fetchComments()
   } catch (error) {
@@ -166,11 +347,18 @@ const fetchComments = async () => {
   
   commentsLoading.value = true
   try {
-    const data = await getPetComments(petId.value, { limit: 20 })
+    const data = await getPetComments(petId.value, { 
+      skip: (currentPage.value - 1) * PAGE_SIZE, 
+      limit: PAGE_SIZE 
+    })
     comments.value = (data || []).map(comment => ({
       ...comment,
-      user_name: comment.user?.nickname || comment.user?.username || t('pet.unknownUser')
+      user_name: getUsername(comment.user)
     }))
+    
+    visibleReplyCounts.value.clear()
+    expandedComments.value.clear()
+    
   } catch (error) {
     console.error('Failed to fetch comments:', error)
     comments.value = []
@@ -215,9 +403,73 @@ const handleAddComment = async () => {
     await addComment(petId.value, { content: newComment.value.trim() })
     newComment.value = ''
     pet.value.comments++
+    totalComments.value++
+    currentPage.value = 1
     fetchComments()
   } catch (error) {
     console.error('Failed to add comment:', error)
+  }
+}
+
+const toggleReply = (comment: PetComment) => {
+  if (replyingTo.value?.id === comment.id) {
+    cancelReply()
+    return
+  }
+  replyingTo.value = comment
+  replyingParentId.value = comment.id
+  replyingToUserId.value = comment.user?.id || null
+  replyContent.value = ''
+}
+
+const toggleReplyToReply = (parentComment: PetComment, replyComment: PetComment) => {
+  replyingTo.value = parentComment
+  replyingParentId.value = parentComment.id
+  replyingToUserId.value = replyComment.user?.id || null
+  replyContent.value = ''
+}
+
+const cancelReply = () => {
+  replyingTo.value = null
+  replyingParentId.value = null
+  replyingToUserId.value = null
+  replyContent.value = ''
+}
+
+const handleSubmitReply = async () => {
+  if (!replyContent.value.trim()) return
+  if (!userStore.isLoggedIn) {
+    router.push('/login')
+    return
+  }
+  if (!replyingParentId.value) return
+  
+  try {
+    await addComment(petId.value, {
+      content: replyContent.value.trim(),
+      parent_id: replyingParentId.value,
+      reply_to_user_id: replyingToUserId.value || undefined
+    })
+    cancelReply()
+    pet.value.comments++
+    totalComments.value++
+    fetchComments()
+  } catch (error) {
+    console.error('Failed to add reply:', error)
+  }
+}
+
+const prevPage = () => {
+  if (currentPage.value > 1) {
+    currentPage.value--
+    fetchComments()
+  }
+}
+
+const nextPage = () => {
+  if (currentPage.value < totalPages.value) {
+    currentPage.value++
+    fetchComments()
   }
 }
 
@@ -570,16 +822,63 @@ onMounted(() => {
   border: 1px solid #f5deb3;
 }
 
+.replies-section {
+  margin-left: 50px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: -10px;
+}
+
+.reply-item {
+  display: flex;
+  gap: 10px;
+  padding: 12px;
+  background: #f0f8ff;
+  border-radius: 10px;
+  border: 1px solid #add8e6;
+  margin-top: 5px;
+}
+
 .comment-avatar {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #add8e6 0%, #87ceeb 100%);
+  overflow: hidden;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.2rem;
-  flex-shrink: 0;
+}
+
+.reply-item .comment-avatar {
+  width: 32px;
+  height: 32px;
+}
+
+.comment-avatar .avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.comment-avatar .avatar-placeholder {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #add8e6, #87ceeb);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.comment-avatar .avatar-text {
+  color: #5c3a21;
+  font-weight: bold;
+  font-size: 1rem;
+}
+
+.reply-item .comment-avatar .avatar-text {
+  font-size: 0.85rem;
 }
 
 .comment-content {
@@ -589,9 +888,10 @@ onMounted(() => {
 
 .comment-header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   margin-bottom: 8px;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .comment-user {
@@ -600,9 +900,20 @@ onMounted(() => {
   font-weight: 600;
 }
 
+.reply-indicator {
+  font-size: 0.85rem;
+  color: #8b7355;
+}
+
+.reply-target-user {
+  font-weight: 600;
+  color: #6bb3d9;
+}
+
 .comment-time {
   font-size: 0.8rem;
   color: #8b7355;
+  margin-left: auto;
 }
 
 .comment-text {
@@ -612,9 +923,196 @@ onMounted(() => {
   margin: 0;
 }
 
+.comment-footer {
+  margin-top: 8px;
+}
+
+.btn-reply {
+  font-size: 0.85rem;
+  color: #87ceeb;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.btn-reply:hover {
+  background-color: #e6f3f7;
+  color: #6bb3d9;
+}
+
+.btn-replying {
+  background-color: #e6f3f7;
+  color: #6bb3d9;
+}
+
+.reply-input-section {
+  margin-top: 12px;
+  padding: 12px;
+  background: #f0f8ff;
+  border-radius: 8px;
+  border: 1px solid #add8e6;
+}
+
+.reply-hint {
+  font-size: 0.85rem;
+  color: #8b7355;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.reply-target {
+  font-weight: 600;
+  color: #6bb3d9;
+}
+
+.btn-cancel-reply {
+  font-size: 0.8rem;
+  color: #999;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+  margin-left: auto;
+}
+
+.btn-cancel-reply:hover {
+  background-color: #e0e0e0;
+  color: #666;
+}
+
+.reply-input {
+  width: 100%;
+  padding: 8px 12px;
+  font-size: 0.9rem;
+  border: 1px solid #add8e6;
+  border-radius: 8px;
+  background-color: white;
+  color: #5c3a21;
+  transition: all 0.3s ease;
+  outline: none;
+  resize: none;
+  font-family: inherit;
+  margin-bottom: 8px;
+}
+
+.reply-input:focus {
+  border-color: #87ceeb;
+  box-shadow: 0 0 0 2px rgba(135, 206, 235, 0.3);
+}
+
+.reply-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.btn-submit-reply {
+  padding: 6px 16px;
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: white;
+  background: linear-gradient(135deg, #87ceeb 0%, #6bb3d9 100%);
+  border: none;
+  border-radius: 15px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-submit-reply:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(135, 206, 235, 0.4);
+}
+
+.btn-submit-reply:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.reply-expand-section {
+  margin-top: 5px;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.btn-expand-replies,
+.btn-collapse-replies {
+  font-size: 0.85rem;
+  color: #6bb3d9;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px 10px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.btn-expand-replies:hover,
+.btn-collapse-replies:hover {
+  background-color: #e6f3f7;
+}
+
 .no-comments {
   text-align: center;
   padding: 20px;
+  color: #8b7355;
+}
+
+.pagination-section {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  margin-top: 25px;
+  padding-top: 20px;
+  border-top: 1px dashed #f5deb3;
+}
+
+.btn-page {
+  padding: 8px 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #5c3a21;
+  background: #fffaf0;
+  border: 2px solid #f5deb3;
+  border-radius: 15px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-page:hover:not(:disabled) {
+  background: #ffe4b5;
+  border-color: #87ceeb;
+}
+
+.btn-page:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.page-info {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 1rem;
+  color: #5c3a21;
+}
+
+.page-current {
+  font-weight: bold;
+  font-size: 1.1rem;
+}
+
+.page-separator {
+  color: #8b7355;
+}
+
+.page-total {
   color: #8b7355;
 }
 

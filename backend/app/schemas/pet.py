@@ -59,15 +59,23 @@ class CommentBase(BaseModel):
 
 
 class CommentCreate(CommentBase):
-    pass
+    parent_id: Optional[int] = Field(None, description="父评论ID，用于二级评论")
+    reply_to_user_id: Optional[int] = Field(None, description="回复的用户ID")
 
 
 class CommentResponse(CommentBase):
     id: int
     pet_id: int
     user_id: int
+    parent_id: Optional[int] = None
+    reply_to_user_id: Optional[int] = None
     created_at: datetime
     user: Optional[UserPublic] = None
+    reply_to_user: Optional[UserPublic] = None
+    replies: Optional[list['CommentResponse']] = None
 
     class Config:
         from_attributes = True
+
+
+CommentResponse.model_rebuild()

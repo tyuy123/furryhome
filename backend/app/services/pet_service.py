@@ -244,15 +244,42 @@ class PetService:
         pet_id: int,
         comment_data: CommentCreate,
         user_id: int
-    ) -> PetComment:
+    ) -> Dict[str, Any]:
+        from sqlalchemy.orm import joinedload
+        from app.models.user import User
+        from app.models.pet import PetComment
+        
         pet = self.get_by_id(db, pet_id)
         
-        return pet_repository.create_comment(
+        comment = pet_repository.create_comment(
             db,
             pet_id=pet_id,
             user_id=user_id,
-            content=comment_data.content
+            content=comment_data.content,
+            parent_id=comment_data.parent_id,
+            reply_to_user_id=comment_data.reply_to_user_id
         )
+        
+        return {
+            "id": comment.id,
+            "pet_id": comment.pet_id,
+            "parent_id": comment.parent_id,
+            "reply_to_user_id": comment.reply_to_user_id,
+            "content": comment.content,
+            "created_at": comment.created_at,
+            "user": {
+                "id": comment.user.id,
+                "username": comment.user.username,
+                "nickname": comment.user.nickname,
+                "avatar_url": comment.user.avatar_url
+            } if comment.user else None,
+            "reply_to_user": {
+                "id": comment.reply_to_user.id,
+                "username": comment.reply_to_user.username,
+                "nickname": comment.reply_to_user.nickname,
+                "avatar_url": comment.reply_to_user.avatar_url
+            } if comment.reply_to_user else None
+        }
 
     def delete_comment(
         self,

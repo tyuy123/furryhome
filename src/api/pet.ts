@@ -1,5 +1,5 @@
 import request from '@/utils/request'
-import type { Pet, PetComment, LikeResponse, PetParams } from '@/types'
+import type { Pet, PetComment, LikeResponse, PetParams, PetCommentParams } from '@/types'
 
 export const getPets = (params: PetParams = {}): Promise<Pet[]> => {
   return request({
@@ -46,12 +46,12 @@ export const unlikePet = (petId: number | string): Promise<LikeResponse> => {
   })
 }
 
-interface PetCommentParams {
+interface GetPetCommentsParams {
   skip?: number
   limit?: number
 }
 
-export const getPetComments = (petId: number | string, params: PetCommentParams = {}): Promise<PetComment[]> => {
+export const getPetComments = (petId: number | string, params: GetPetCommentsParams = {}): Promise<PetComment[]> => {
   return request({
     url: `/pets/${petId}/comments`,
     method: 'get',
@@ -59,7 +59,7 @@ export const getPetComments = (petId: number | string, params: PetCommentParams 
   })
 }
 
-export const addComment = (petId: number | string, data: { content: string }): Promise<PetComment> => {
+export const addComment = (petId: number | string, data: PetCommentParams): Promise<PetComment> => {
   return request({
     url: `/pets/${petId}/comments`,
     method: 'post',

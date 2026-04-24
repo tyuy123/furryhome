@@ -164,11 +164,11 @@
             </div>
             
             <div v-if="comment.replies && comment.replies.length > 0" class="replies-section">
-              <div 
-                v-for="reply in comment.replies" 
-                :key="reply.id" 
-                class="reply-item"
-              >
+                <div 
+                  v-for="(reply, index) in visibleReplies(comment)" 
+                  :key="reply.id" 
+                  class="reply-item"
+                >
                 <div class="comment-avatar">
                   <img 
                     :src="getAvatarUrl(reply.user?.avatar_url)" 
@@ -199,12 +199,51 @@
                     </button>
                   </div>
                 </div>
+                
+                <div class="reply-expand-section" v-if="shouldShowExpand(comment)">
+                  <button 
+                    v-if="!isExpanded(comment)" 
+                    class="btn-expand-replies" 
+                    @click="expandReplies(comment)"
+                  >
+                    查看更多回复 ({{ comment.replies!.length - visibleReplyCount(comment) }})
+                  </button>
+                  <button 
+                    v-else 
+                    class="btn-collapse-replies" 
+                    @click="collapseReplies(comment)"
+                  >
+                    收起回复
+                  </button>
+                </div>
               </div>
+            </template>
+            
+            <div v-if="comments.length === 0 && !commentsLoading" class="no-comments">
+              <p>暂无评论，快来发表第一条评论吧！</p>
             </div>
-          </template>
+          </div>
           
-          <div v-if="comments.length === 0" class="no-comments">
-            <p>暂无评论，快来发表第一条评论吧！</p>
+          <div class="pagination-section" v-if="totalPages > 1">
+            <button 
+              class="btn-page" 
+              @click="prevPage" 
+              :disabled="currentPage === 1"
+            >
+              上一页
+            </button>
+            <div class="page-info">
+              <span class="page-current">{{ currentPage }}</span>
+              <span class="page-separator">/</span>
+              <span class="page-total">{{ totalPages }}</span>
+            </div>
+            <button 
+              class="btn-page" 
+              @click="nextPage" 
+              :disabled="currentPage >= totalPages"
+            >
+              下一页
+            </button>
           </div>
         </div>
       </div>
@@ -226,27 +265,30 @@ const route = useRoute()
 const { t } = useI18n()
 const userStore = useUserStore()
 
+const PAGE_SIZE = 10
+const DEFAULT_VISIBLE_REPLIES = 1
+const EXPAND_INCREMENT = 5
+
 const video = ref<Video | null>(null)
 const comments = ref<VideoComment[]>([])
 const newComment = ref('')
 const loading = ref(true)
 const commentsLoading = ref(false)
+const totalComments = ref(0)
+const currentPage = ref(1)
 
 const replyingTo = ref<VideoComment | null>(null)
 const replyingParentId = ref<number | null>(null)
 const replyingToUserId = ref<number | null>(null)
 const replyContent = ref('')
 
+const expandedComments = ref<Set<number>>(new Set())
+const visibleReplyCounts = ref<Map<number, number>>(new Map())
+
 const videoId = computed(() => parseInt(route.params.id as string))
 
-const totalComments = computed(() => {
-  let count = comments.value.length
-  comments.value.forEach(c => {
-    if (c.replies) {
-      count += c.replies.length
-    }
-  })
-  return count
+const totalPages = computed(() => {
+  return Math.ceil(totalComments.value / PAGE_SIZE)
 })
 
 const goBack = () => {
@@ -316,11 +358,59 @@ const getUsername = (user?: UserPublic) => {
   return user.nickname || user.username || '未知用户'
 }
 
+const visibleReplies = (comment: VideoComment) => {
+  if (!comment.replies || comment.replies.length === 0) return []
+  
+  const visibleCount = visibleReplyCounts.value.get(comment.id) ?? DEFAULT_VISIBLE_REPLIES
+  return comment.replies.slice(0, visibleCount)
+}
+
+const visibleReplyCount = (comment: VideoComment) => {
+  return visibleReplyCounts.value.get(comment.id) ?? DEFAULT_VISIBLE_REPLIES
+}
+
+const shouldShowExpand = (comment: VideoComment) => {
+  if (!comment.replies || comment.replies.length === 0) return false
+  return comment.replies.length > DEFAULT_VISIBLE_REPLIES
+}
+
+const isExpanded = (comment: VideoComment) => {
+  return expandedComments.value.has(comment.id)
+}
+
+const expandReplies = (comment: VideoComment) => {
+  if (!comment.replies) return
+  
+  const currentVisible = visibleReplyCounts.value.get(comment.id) ?? DEFAULT_VISIBLE_REPLIES
+  const newVisible = Math.min(currentVisible + EXPAND_INCREMENT, comment.replies.length)
+  
+  visibleReplyCounts.value.set(comment.id, newVisible)
+  
+  if (newVisible >= comment.replies.length) {
+    expandedComments.value.add(comment.id)
+  }
+}
+
+const collapseReplies = (comment: VideoComment) => {
+  expandedComments.value.delete(comment.id)
+  visibleReplyCounts.value.set(comment.id, DEFAULT_VISIBLE_REPLIES)
+}
+
 const fetchComments = async () => {
   commentsLoading.value = true
   try {
-    const data = await getVideoComments(videoId.value, { limit: 50 })
-    comments.value = data || []
+    const data = await getVideoComments(videoId.value, { 
+      skip: (currentPage.value - 1) * PAGE_SIZE, 
+      limit: PAGE_SIZE 
+    })
+    
+    comments.value = (data || []).map(comment => ({
+      ...comment,
+      user_name: getUsername(comment.user)
+    }))
+    
+    visibleReplyCounts.value.clear()
+    expandedComments.value.clear()
   } catch (error) {
     console.error('Failed to fetch comments:', error)
     comments.value = []
@@ -343,6 +433,8 @@ const handleAddComment = async () => {
     if (video.value) {
       video.value.comments_count = (video.value.comments_count || 0) + 1
     }
+    totalComments.value++
+    currentPage.value = 1
     fetchComments()
   } catch (error) {
     console.error('Failed to add comment:', error)
@@ -393,9 +485,24 @@ const handleSubmitReply = async () => {
     if (video.value) {
       video.value.comments_count = (video.value.comments_count || 0) + 1
     }
+    totalComments.value++
     fetchComments()
   } catch (error) {
     console.error('Failed to add reply:', error)
+  }
+}
+
+const prevPage = () => {
+  if (currentPage.value > 1) {
+    currentPage.value--
+    fetchComments()
+  }
+}
+
+const nextPage = () => {
+  if (currentPage.value < totalPages.value) {
+    currentPage.value++
+    fetchComments()
   }
 }
 
@@ -405,6 +512,9 @@ const fetchVideoDetail = async () => {
   try {
     const data = await getVideoById(videoId.value)
     video.value = data as unknown as Video
+    if (video.value && video.value.comments_count) {
+      totalComments.value = video.value.comments_count
+    }
     fetchComments()
   } catch (error) {
     console.error('Failed to fetch video:', error)
@@ -997,6 +1107,82 @@ onMounted(() => {
 .no-comments {
   text-align: center;
   padding: 20px;
+  color: #8b7355;
+}
+
+.reply-expand-section {
+  margin-top: 5px;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.btn-expand-replies,
+.btn-collapse-replies {
+  font-size: 0.85rem;
+  color: #6bb3d9;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px 10px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.btn-expand-replies:hover,
+.btn-collapse-replies:hover {
+  background-color: #e6f3f7;
+}
+
+.pagination-section {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  margin-top: 25px;
+  padding-top: 20px;
+  border-top: 1px dashed #f5deb3;
+}
+
+.btn-page {
+  padding: 8px 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #5c3a21;
+  background: #fffaf0;
+  border: 2px solid #f5deb3;
+  border-radius: 15px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-page:hover:not(:disabled) {
+  background: #ffe4b5;
+  border-color: #87ceeb;
+}
+
+.btn-page:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.page-info {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 1rem;
+  color: #5c3a21;
+}
+
+.page-current {
+  font-weight: bold;
+  font-size: 1.1rem;
+}
+
+.page-separator {
+  color: #8b7355;
+}
+
+.page-total {
   color: #8b7355;
 }
 
