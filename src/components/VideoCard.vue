@@ -6,25 +6,28 @@
     @mouseleave="handleMouseLeave"
   >
     <div class="video-thumbnail">
+      <template v-if="hasVideo">
+        <video
+          ref="videoRef"
+          :src="getVideoUrl(video.video_url)"
+          class="preview-video"
+          muted
+          playsinline
+          preload="metadata"
+          @timeupdate="handleTimeUpdate"
+          @loadeddata="handleVideoLoaded"
+          :class="{ 'video-visible': true }"
+        >
+          您的浏览器不支持视频播放。
+        </video>
+      </template>
       <img 
+        v-else
         :src="getThumbnail()" 
         :alt="video.title" 
         class="thumbnail-img"
-        :class="{ 'thumbnail-hidden': isPlaying }"
       />
-      <video
-        v-if="video.video_url"
-        ref="videoRef"
-        :src="getVideoUrl(video.video_url)"
-        class="preview-video"
-        :class="{ 'video-visible': isPlaying }"
-        muted
-        playsinline
-        @timeupdate="handleTimeUpdate"
-      >
-        您的浏览器不支持视频播放。
-      </video>
-      <div class="video-overlay" :class="{ 'overlay-hidden': isPlaying }">
+      <div class="video-overlay" :class="{ 'overlay-hidden': isPlaying || (hasVideo && !hasThumbnailUrl) }">
         <span class="play-icon">▶</span>
       </div>
       <div v-if="video.duration > 0" class="video-duration">
@@ -34,7 +37,7 @@
         <span class="heat-icon">🔥</span>
         <span class="heat-value">{{ video.heat_score }}</span>
       </div>
-      <div v-if="isPlaying && showProgress" class="progress-bar">
+      <div v-if="hasVideo && isPlaying && showProgress" class="progress-bar">
         <div class="progress-fill" :style="{ width: progressPercent + '%' }"></div>
       </div>
     </div>
@@ -61,7 +64,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onUnmounted } from 'vue'
+import { ref, computed, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { Video } from '@/types'
 import { getImageUrl } from '@/utils'
@@ -80,9 +83,16 @@ const videoRef = ref<HTMLVideoElement | null>(null)
 const isPlaying = ref(false)
 const showProgress = ref(false)
 const progressPercent = ref(0)
-const playTimer = ref<number | null>(null)
-const currentPlayTime = ref(0)
+const isVideoLoaded = ref(false)
 const MAX_PLAY_SECONDS = 5
+
+const hasVideo = computed(() => {
+  return !!props.video.video_url
+})
+
+const hasThumbnailUrl = computed(() => {
+  return !!props.video.thumbnail_url
+})
 
 const getVideoUrl = (url: string): string => {
   if (url.startsWith('http')) {
@@ -117,12 +127,15 @@ const formatDuration = (seconds: number): string => {
   return `${mins}:${secs.toString().padStart(2, '0')}`
 }
 
+const handleVideoLoaded = () => {
+  isVideoLoaded.value = true
+}
+
 const handleMouseEnter = async () => {
-  if (!videoRef.value || !props.video.video_url) return
+  if (!videoRef.value || !hasVideo.value) return
   
   isPlaying.value = true
   showProgress.value = true
-  currentPlayTime.value = 0
   progressPercent.value = 0
   
   try {
@@ -134,11 +147,6 @@ const handleMouseEnter = async () => {
 }
 
 const handleMouseLeave = () => {
-  if (playTimer.value) {
-    clearTimeout(playTimer.value)
-    playTimer.value = null
-  }
-  
   stopPlayback()
 }
 
@@ -150,17 +158,16 @@ const stopPlayback = () => {
   
   isPlaying.value = false
   showProgress.value = false
-  currentPlayTime.value = 0
   progressPercent.value = 0
 }
 
 const handleTimeUpdate = () => {
   if (!videoRef.value || !isPlaying.value) return
   
-  currentPlayTime.value = videoRef.value.currentTime
-  progressPercent.value = Math.min((currentPlayTime.value / MAX_PLAY_SECONDS) * 100, 100)
+  const currentTime = videoRef.value.currentTime
+  progressPercent.value = Math.min((currentTime / MAX_PLAY_SECONDS) * 100, 100)
   
-  if (currentPlayTime.value >= MAX_PLAY_SECONDS) {
+  if (currentTime >= MAX_PLAY_SECONDS) {
     stopPlayback()
   }
 }
@@ -170,9 +177,6 @@ const handleClick = () => {
 }
 
 onUnmounted(() => {
-  if (playTimer.value) {
-    clearTimeout(playTimer.value)
-  }
   if (videoRef.value) {
     videoRef.value.pause()
   }
@@ -216,10 +220,6 @@ onUnmounted(() => {
   transition: opacity 0.3s ease;
 }
 
-.thumbnail-img.thumbnail-hidden {
-  opacity: 0;
-}
-
 .preview-video {
   position: absolute;
   top: 0;
@@ -227,7 +227,7 @@ onUnmounted(() => {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  opacity: 0;
+  opacity: 1;
   transition: opacity 0.3s ease;
 }
 

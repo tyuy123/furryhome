@@ -32,25 +32,27 @@
           @mouseleave="handleMouseLeave(video.id)"
         >
           <div class="video-thumbnail">
+            <template v-if="hasVideo(video)">
+              <video
+                :ref="el => setVideoRef(el, video.id)"
+                :src="getVideoUrl(video.video_url)"
+                class="preview-video"
+                muted
+                playsinline
+                preload="metadata"
+                @timeupdate="handleTimeUpdate($event, video.id)"
+                class="video-visible"
+              >
+                您的浏览器不支持视频播放。
+              </video>
+            </template>
             <img 
+              v-else
               :src="getThumbnail(video)" 
               :alt="video.title" 
               class="thumbnail-img"
-              :class="{ 'thumbnail-hidden': isPlaying(video.id) }"
             />
-            <video
-              v-if="video.video_url"
-              :ref="el => setVideoRef(el, video.id)"
-              :src="getVideoUrl(video.video_url)"
-              class="preview-video"
-              :class="{ 'video-visible': isPlaying(video.id) }"
-              muted
-              playsinline
-              @timeupdate="handleTimeUpdate($event, video.id)"
-            >
-              您的浏览器不支持视频播放。
-            </video>
-            <div class="video-overlay" :class="{ 'overlay-hidden': isPlaying(video.id) }">
+            <div class="video-overlay" :class="{ 'overlay-hidden': isPlaying(video.id) || (hasVideo(video) && !video.thumbnail_url) }">
               <span class="play-icon">▶</span>
             </div>
             <div class="video-status" :class="video.status">
@@ -60,7 +62,7 @@
               <span class="heat-icon">🔥</span>
               <span class="heat-value">{{ video.heat_score }}</span>
             </div>
-            <div v-if="isPlaying(video.id) && showProgress(video.id)" class="progress-bar">
+            <div v-if="hasVideo(video) && isPlaying(video.id) && showProgress(video.id)" class="progress-bar">
               <div class="progress-fill" :style="{ width: getProgress(video.id) + '%' }"></div>
             </div>
           </div>
@@ -135,6 +137,22 @@ const getVideoUrl = (url: string): string => {
   return url
 }
 
+const hasVideo = (video: Video): boolean => {
+  return !!video.video_url
+}
+
+const isPlaying = (videoId: number): boolean => {
+  return playingVideos.value.has(videoId)
+}
+
+const showProgress = (videoId: number): boolean => {
+  return progressVideos.value.has(videoId)
+}
+
+const getProgress = (videoId: number): number => {
+  return progressVideos.value.get(videoId) || 0
+}
+
 const getThumbnail = (video: Video) => {
   if (video.thumbnail_url) {
     return getImageUrl(video.thumbnail_url)
@@ -173,18 +191,6 @@ const setVideoRef = (el: unknown, videoId: number) => {
   if (el instanceof HTMLVideoElement) {
     videoRefs.value.set(videoId, el)
   }
-}
-
-const isPlaying = (videoId: number): boolean => {
-  return playingVideos.value.has(videoId)
-}
-
-const showProgress = (videoId: number): boolean => {
-  return progressVideos.value.has(videoId)
-}
-
-const getProgress = (videoId: number): number => {
-  return progressVideos.value.get(videoId) || 0
 }
 
 const handleMouseEnter = async (videoId: number) => {
@@ -415,10 +421,6 @@ onUnmounted(() => {
   transition: opacity 0.3s ease;
 }
 
-.thumbnail-img.thumbnail-hidden {
-  opacity: 0;
-}
-
 .preview-video {
   position: absolute;
   top: 0;
@@ -426,7 +428,7 @@ onUnmounted(() => {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  opacity: 0;
+  opacity: 1;
   transition: opacity 0.3s ease;
 }
 
