@@ -263,6 +263,7 @@ class PetService:
         return {
             "id": comment.id,
             "pet_id": comment.pet_id,
+            "user_id": comment.user_id,
             "parent_id": comment.parent_id,
             "reply_to_user_id": comment.reply_to_user_id,
             "content": comment.content,

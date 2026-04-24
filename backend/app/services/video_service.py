@@ -288,6 +288,7 @@ class VideoService:
         return {
             "id": comment.id,
             "video_id": comment.video_id,
+            "user_id": comment.user_id,
             "parent_id": comment.parent_id,
             "reply_to_user_id": comment.reply_to_user_id,
             "content": comment.content,
