@@ -28,14 +28,29 @@
           :key="video.id" 
           class="video-card"
           @click="goDetail(video.id)"
+          @mouseenter="handleMouseEnter(video.id)"
+          @mouseleave="handleMouseLeave(video.id)"
         >
           <div class="video-thumbnail">
             <img 
               :src="getThumbnail(video)" 
               :alt="video.title" 
               class="thumbnail-img"
+              :class="{ 'thumbnail-hidden': isPlaying(video.id) }"
             />
-            <div class="video-overlay">
+            <video
+              v-if="video.video_url"
+              :ref="el => setVideoRef(el, video.id)"
+              :src="getVideoUrl(video.video_url)"
+              class="preview-video"
+              :class="{ 'video-visible': isPlaying(video.id) }"
+              muted
+              playsinline
+              @timeupdate="handleTimeUpdate($event, video.id)"
+            >
+              您的浏览器不支持视频播放。
+            </video>
+            <div class="video-overlay" :class="{ 'overlay-hidden': isPlaying(video.id) }">
               <span class="play-icon">▶</span>
             </div>
             <div class="video-status" :class="video.status">
@@ -44,6 +59,9 @@
             <div class="heat-badge">
               <span class="heat-icon">🔥</span>
               <span class="heat-value">{{ video.heat_score }}</span>
+            </div>
+            <div v-if="isPlaying(video.id) && showProgress(video.id)" class="progress-bar">
+              <div class="progress-fill" :style="{ width: getProgress(video.id) + '%' }"></div>
             </div>
           </div>
           
@@ -84,7 +102,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useUserStore } from '@/stores/user'
@@ -103,7 +121,19 @@ const skip = ref(0)
 const limit = ref(12)
 const total = ref(0)
 
+const videoRefs = ref<Map<number, HTMLVideoElement>>(new Map())
+const playingVideos = ref<Set<number>>(new Set())
+const progressVideos = ref<Map<number, number>>(new Map())
+const MAX_PLAY_SECONDS = 5
+
 const hasMore = computed(() => skip.value < total.value)
+
+const getVideoUrl = (url: string): string => {
+  if (url.startsWith('http')) {
+    return url
+  }
+  return url
+}
 
 const getThumbnail = (video: Video) => {
   if (video.thumbnail_url) {
@@ -137,6 +167,67 @@ const getStatusText = (status: string) => {
 const truncateText = (text: string, maxLength: number) => {
   if (text.length <= maxLength) return text
   return text.substring(0, maxLength) + '...'
+}
+
+const setVideoRef = (el: unknown, videoId: number) => {
+  if (el instanceof HTMLVideoElement) {
+    videoRefs.value.set(videoId, el)
+  }
+}
+
+const isPlaying = (videoId: number): boolean => {
+  return playingVideos.value.has(videoId)
+}
+
+const showProgress = (videoId: number): boolean => {
+  return progressVideos.value.has(videoId)
+}
+
+const getProgress = (videoId: number): number => {
+  return progressVideos.value.get(videoId) || 0
+}
+
+const handleMouseEnter = async (videoId: number) => {
+  const videoEl = videoRefs.value.get(videoId)
+  if (!videoEl) return
+  
+  playingVideos.value.add(videoId)
+  progressVideos.value.set(videoId, 0)
+  
+  try {
+    videoEl.currentTime = 0
+    await videoEl.play()
+  } catch (error) {
+    console.warn('Failed to play video preview:', error)
+  }
+}
+
+const handleMouseLeave = (videoId: number) => {
+  stopPlayback(videoId)
+}
+
+const stopPlayback = (videoId: number) => {
+  const videoEl = videoRefs.value.get(videoId)
+  if (videoEl) {
+    videoEl.pause()
+    videoEl.currentTime = 0
+  }
+  
+  playingVideos.value.delete(videoId)
+  progressVideos.value.delete(videoId)
+}
+
+const handleTimeUpdate = (event: Event, videoId: number) => {
+  const videoEl = event.target as HTMLVideoElement
+  if (!playingVideos.value.has(videoId)) return
+  
+  const currentTime = videoEl.currentTime
+  const progress = Math.min((currentTime / MAX_PLAY_SECONDS) * 100, 100)
+  progressVideos.value.set(videoId, progress)
+  
+  if (currentTime >= MAX_PLAY_SECONDS) {
+    stopPlayback(videoId)
+  }
 }
 
 const fetchVideos = async (isLoadMore = false) => {
@@ -186,6 +277,12 @@ const goUpload = () => {
 
 onMounted(() => {
   fetchVideos()
+})
+
+onUnmounted(() => {
+  videoRefs.value.forEach((video) => {
+    video.pause()
+  })
 })
 </script>
 
@@ -305,6 +402,7 @@ onMounted(() => {
   width: 100%;
   padding-top: 56.25%;
   background-color: #1a1a2e;
+  overflow: hidden;
 }
 
 .thumbnail-img {
@@ -314,6 +412,26 @@ onMounted(() => {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  transition: opacity 0.3s ease;
+}
+
+.thumbnail-img.thumbnail-hidden {
+  opacity: 0;
+}
+
+.preview-video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.preview-video.video-visible {
+  opacity: 1;
 }
 
 .video-overlay {
@@ -328,6 +446,10 @@ onMounted(() => {
   justify-content: center;
   opacity: 0;
   transition: opacity 0.3s ease;
+}
+
+.video-overlay.overlay-hidden {
+  opacity: 0 !important;
 }
 
 .video-card:hover .video-overlay {
@@ -348,6 +470,7 @@ onMounted(() => {
   font-size: 0.85rem;
   font-weight: bold;
   color: white;
+  z-index: 2;
 }
 
 .video-status.pending {
@@ -376,10 +499,27 @@ onMounted(() => {
   font-size: 0.8rem;
   font-weight: bold;
   box-shadow: 0 2px 6px rgba(255, 107, 107, 0.4);
+  z-index: 2;
 }
 
 .heat-icon {
   font-size: 0.9rem;
+}
+
+.progress-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background-color: rgba(0, 0, 0, 0.3);
+  z-index: 2;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(135deg, #87ceeb, #add8e6);
+  transition: width 0.1s linear;
 }
 
 .video-info {

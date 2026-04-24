@@ -1,8 +1,30 @@
 <template>
-  <div class="video-card" @click="handleClick">
+  <div 
+    class="video-card" 
+    @click="handleClick"
+    @mouseenter="handleMouseEnter"
+    @mouseleave="handleMouseLeave"
+  >
     <div class="video-thumbnail">
-      <img :src="getThumbnail()" :alt="video.title" class="thumbnail-img" />
-      <div class="video-overlay">
+      <img 
+        :src="getThumbnail()" 
+        :alt="video.title" 
+        class="thumbnail-img"
+        :class="{ 'thumbnail-hidden': isPlaying }"
+      />
+      <video
+        v-if="video.video_url"
+        ref="videoRef"
+        :src="getVideoUrl(video.video_url)"
+        class="preview-video"
+        :class="{ 'video-visible': isPlaying }"
+        muted
+        playsinline
+        @timeupdate="handleTimeUpdate"
+      >
+        您的浏览器不支持视频播放。
+      </video>
+      <div class="video-overlay" :class="{ 'overlay-hidden': isPlaying }">
         <span class="play-icon">▶</span>
       </div>
       <div v-if="video.duration > 0" class="video-duration">
@@ -11,6 +33,9 @@
       <div class="heat-badge">
         <span class="heat-icon">🔥</span>
         <span class="heat-value">{{ video.heat_score }}</span>
+      </div>
+      <div v-if="isPlaying && showProgress" class="progress-bar">
+        <div class="progress-fill" :style="{ width: progressPercent + '%' }"></div>
       </div>
     </div>
     <div class="video-info">
@@ -36,6 +61,7 @@
 </template>
 
 <script setup lang="ts">
+import { ref, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { Video } from '@/types'
 import { getImageUrl } from '@/utils'
@@ -49,6 +75,21 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+
+const videoRef = ref<HTMLVideoElement | null>(null)
+const isPlaying = ref(false)
+const showProgress = ref(false)
+const progressPercent = ref(0)
+const playTimer = ref<number | null>(null)
+const currentPlayTime = ref(0)
+const MAX_PLAY_SECONDS = 5
+
+const getVideoUrl = (url: string): string => {
+  if (url.startsWith('http')) {
+    return url
+  }
+  return url
+}
 
 const getThumbnail = (): string => {
   if (props.video.thumbnail_url) {
@@ -76,9 +117,66 @@ const formatDuration = (seconds: number): string => {
   return `${mins}:${secs.toString().padStart(2, '0')}`
 }
 
+const handleMouseEnter = async () => {
+  if (!videoRef.value || !props.video.video_url) return
+  
+  isPlaying.value = true
+  showProgress.value = true
+  currentPlayTime.value = 0
+  progressPercent.value = 0
+  
+  try {
+    videoRef.value.currentTime = 0
+    await videoRef.value.play()
+  } catch (error) {
+    console.warn('Failed to play video preview:', error)
+  }
+}
+
+const handleMouseLeave = () => {
+  if (playTimer.value) {
+    clearTimeout(playTimer.value)
+    playTimer.value = null
+  }
+  
+  stopPlayback()
+}
+
+const stopPlayback = () => {
+  if (videoRef.value) {
+    videoRef.value.pause()
+    videoRef.value.currentTime = 0
+  }
+  
+  isPlaying.value = false
+  showProgress.value = false
+  currentPlayTime.value = 0
+  progressPercent.value = 0
+}
+
+const handleTimeUpdate = () => {
+  if (!videoRef.value || !isPlaying.value) return
+  
+  currentPlayTime.value = videoRef.value.currentTime
+  progressPercent.value = Math.min((currentPlayTime.value / MAX_PLAY_SECONDS) * 100, 100)
+  
+  if (currentPlayTime.value >= MAX_PLAY_SECONDS) {
+    stopPlayback()
+  }
+}
+
 const handleClick = () => {
   emit('view-detail', props.video.id)
 }
+
+onUnmounted(() => {
+  if (playTimer.value) {
+    clearTimeout(playTimer.value)
+  }
+  if (videoRef.value) {
+    videoRef.value.pause()
+  }
+})
 </script>
 
 <style scoped>
@@ -115,6 +213,26 @@ const handleClick = () => {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  transition: opacity 0.3s ease;
+}
+
+.thumbnail-img.thumbnail-hidden {
+  opacity: 0;
+}
+
+.preview-video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.preview-video.video-visible {
+  opacity: 1;
 }
 
 .video-overlay {
@@ -129,6 +247,10 @@ const handleClick = () => {
   justify-content: center;
   opacity: 0;
   transition: opacity 0.3s ease;
+}
+
+.video-overlay.overlay-hidden {
+  opacity: 0 !important;
 }
 
 .video-card:hover .video-overlay {
@@ -166,10 +288,27 @@ const handleClick = () => {
   font-size: 0.8rem;
   font-weight: bold;
   box-shadow: 0 2px 6px rgba(255, 107, 107, 0.4);
+  z-index: 2;
 }
 
 .heat-icon {
   font-size: 0.9rem;
+}
+
+.progress-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background-color: rgba(0, 0, 0, 0.3);
+  z-index: 2;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(135deg, #87ceeb, #add8e6);
+  transition: width 0.1s linear;
 }
 
 .video-info {
