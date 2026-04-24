@@ -35,6 +35,10 @@
       <div class="video-info-section">
         <div class="video-header">
           <h1 class="video-title">{{ video.title }}</h1>
+          <button class="btn-share" @click="openShareModal">
+            <span class="share-icon">🔗</span>
+            <span class="share-text">{{ t('common.share') }}</span>
+          </button>
           
           <div class="video-stats">
             <div class="stat-item">
@@ -248,6 +252,14 @@
         </div>
       </div>
     </div>
+    
+    <ShareModal
+      v-model:is-open="showShareModal"
+      :title="shareTitle"
+      :description="shareDescription"
+      :image-url="shareImageUrl"
+      :share-url="shareUrl"
+    />
   </div>
 </template>
 
@@ -259,6 +271,7 @@ import { useUserStore } from '@/stores/user'
 import { getVideoById, likeVideo, unlikeVideo, getVideoComments, addVideoComment } from '@/api/video'
 import type { Video, VideoComment, UserPublic } from '@/types'
 import { getImageUrl } from '@/utils'
+import ShareModal from '@/components/ShareModal.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -285,10 +298,28 @@ const replyContent = ref('')
 const expandedComments = ref<Set<number>>(new Set())
 const visibleReplyCounts = ref<Map<number, number>>(new Map())
 
+const showShareModal = ref(false)
+
 const videoId = computed(() => parseInt(route.params.id as string))
 
 const totalPages = computed(() => {
   return Math.ceil(totalComments.value / PAGE_SIZE)
+})
+
+const shareTitle = computed(() => {
+  return video.value?.title || '视频详情'
+})
+
+const shareDescription = computed(() => {
+  return video.value?.description || ''
+})
+
+const shareImageUrl = computed(() => {
+  return video.value?.thumbnail_url || ''
+})
+
+const shareUrl = computed(() => {
+  return window.location.href
 })
 
 const goBack = () => {
@@ -524,6 +555,10 @@ const fetchVideoDetail = async () => {
   }
 }
 
+const openShareModal = () => {
+  showShareModal.value = true
+}
+
 onMounted(() => {
   fetchVideoDetail()
 })
@@ -708,6 +743,37 @@ onMounted(() => {
   100% {
     transform: scale(1);
   }
+}
+
+.btn-share {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 16px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #5c3a21;
+  background: linear-gradient(135deg, #fff8e1 0%, #ffecb3 100%);
+  border: 2px solid #ffe082;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-left: 10px;
+}
+
+.btn-share:hover {
+  background: linear-gradient(135deg, #ffecb3 0%, #ffe082 100%);
+  border-color: #ffd54f;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(255, 204, 0, 0.3);
+}
+
+.share-icon {
+  font-size: 1rem;
+}
+
+.share-text {
+  line-height: 1;
 }
 
 .video-meta {

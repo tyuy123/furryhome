@@ -21,7 +21,8 @@ export const enUS: LocaleMessages = {
     all: 'All',
     none: 'None',
     unknown: 'Unknown',
-    and: 'and'
+    and: 'and',
+    share: 'Share'
   },
   nav: {
     home: 'Home',
@@ -274,7 +275,7 @@ export const enUS: LocaleMessages = {
   },
   admin: {
     videoReview: 'Video Review',
-    pendingReview: 'Pending Review Videos',
+    pendingReview: 'Pending Review',
     reviewResult: 'Review Result',
     reviewComment: 'Review Comment',
     approve: 'Approve',
@@ -284,5 +285,14 @@ export const enUS: LocaleMessages = {
     reviewSuccess: 'Review completed',
     allVideos: 'All Videos',
     videoStatus: 'Video Status'
+  },
+  share: {
+    weChat: 'WeChat',
+    qq: 'QQ',
+    copyLink: 'Copy Link',
+    link: 'Link',
+    copy: 'Copy',
+    copied: 'Copied',
+    weChatTip: 'Please click the menu in the top right corner to share with WeChat friends or Moments'
   }
 }

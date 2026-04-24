@@ -21,7 +21,8 @@ export const zhCN: LocaleMessages = {
     all: '全部',
     none: '无',
     unknown: '未知',
-    and: '和'
+    and: '和',
+    share: '分享'
   },
   nav: {
     home: '首页',
@@ -284,5 +285,14 @@ export const zhCN: LocaleMessages = {
     reviewSuccess: '审核成功',
     allVideos: '全部视频',
     videoStatus: '视频状态'
+  },
+  share: {
+    weChat: '微信',
+    qq: 'QQ',
+    copyLink: '复制链接',
+    link: '链接',
+    copy: '复制',
+    copied: '已复制',
+    weChatTip: '请点击右上角菜单分享给微信好友或朋友圈'
   }
 }

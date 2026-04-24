@@ -23,6 +23,10 @@
                 <span class="owner-label">{{ t('pet.ownerLabel') }}</span>
                 <span class="owner-name">{{ pet.username }}</span>
               </div>
+              <button class="btn-share" @click="openShareModal">
+                <span class="share-icon">🔗</span>
+                <span class="share-text">{{ t('common.share') }}</span>
+              </button>
             </div>
             
             <div class="pet-stats">
@@ -222,6 +226,14 @@
         <button class="btn-go-back" @click="goBack">{{ t('pet.backToHome') }}</button>
       </div>
     </template>
+    
+    <ShareModal
+      v-model:is-open="showShareModal"
+      :title="shareTitle"
+      :description="shareDescription"
+      :image-url="shareImageUrl"
+      :share-url="shareUrl"
+    />
   </div>
 </template>
 
@@ -233,6 +245,7 @@ import { useUserStore } from '@/stores/user'
 import { getPetById, likePet, unlikePet, getPetComments, addComment } from '@/api/pet'
 import { getImageUrl, formatDate } from '@/utils'
 import type { PetComment, UserPublic } from '@/types'
+import ShareModal from '@/components/ShareModal.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -261,8 +274,26 @@ const replyContent = ref('')
 const expandedComments = ref<Set<number>>(new Set())
 const visibleReplyCounts = ref<Map<number, number>>(new Map())
 
+const showShareModal = ref(false)
+
 const totalPages = computed(() => {
   return Math.ceil(totalComments.value / PAGE_SIZE)
+})
+
+const shareTitle = computed(() => {
+  return pet.value.name || '宠物详情'
+})
+
+const shareDescription = computed(() => {
+  return pet.value.description || ''
+})
+
+const shareImageUrl = computed(() => {
+  return pet.value.image || ''
+})
+
+const shareUrl = computed(() => {
+  return window.location.href
 })
 
 const getUsername = (user?: UserPublic) => {
@@ -481,6 +512,10 @@ const goLogin = () => {
   router.push('/login')
 }
 
+const openShareModal = () => {
+  showShareModal.value = true
+}
+
 onMounted(() => {
   fetchPet()
 })
@@ -649,6 +684,36 @@ onMounted(() => {
   background: #fffaf0;
   border-radius: 15px;
   border: 1px solid #f5deb3;
+}
+
+.btn-share {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 16px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #5c3a21;
+  background: linear-gradient(135deg, #fff8e1 0%, #ffecb3 100%);
+  border: 2px solid #ffe082;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-share:hover {
+  background: linear-gradient(135deg, #ffecb3 0%, #ffe082 100%);
+  border-color: #ffd54f;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(255, 204, 0, 0.3);
+}
+
+.share-icon {
+  font-size: 1rem;
+}
+
+.share-text {
+  line-height: 1;
 }
 
 .pet-stats {
