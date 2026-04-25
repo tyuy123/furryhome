@@ -6,6 +6,7 @@ from app.repositories.order_repository import order_repository
 from app.repositories.category_repository import category_repository
 from app.repositories.system_setting_repository import system_setting_repository
 from app.repositories.video_repository import video_repository
+from app.repositories.message_repository import message_repository
 
 __all__ = [
     "BaseRepository",
@@ -15,5 +16,6 @@ __all__ = [
     "order_repository",
     "category_repository",
     "system_setting_repository",
-    "video_repository"
+    "video_repository",
+    "message_repository"
 ]

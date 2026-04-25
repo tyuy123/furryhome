@@ -7,6 +7,7 @@ from app.services.category_service import category_service
 from app.services.stats_service import stats_service
 from app.services.system_setting_service import system_setting_service
 from app.services.video_service import video_service
+from app.services.message_service import message_service
 
 __all__ = [
     "auth_service",
@@ -17,5 +18,6 @@ __all__ = [
     "category_service",
     "stats_service",
     "system_setting_service",
-    "video_service"
+    "video_service",
+    "message_service"
 ]
