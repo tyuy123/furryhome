@@ -35,6 +35,7 @@ class OrderResponse(BaseModel):
     quantity: int
     total_amount: Decimal
     status: str
+    is_reviewed: bool = False
     receiver_name: Optional[str]
     receiver_phone: Optional[str]
     receiver_address: Optional[str]
