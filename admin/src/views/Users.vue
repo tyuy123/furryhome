@@ -20,6 +20,10 @@
               <el-icon><Search /></el-icon>
               搜索
             </el-button>
+            <el-button @click="fetchUserList" style="margin-left: 10px;">
+              <el-icon><Refresh /></el-icon>
+              刷新
+            </el-button>
           </div>
         </div>
       </template>
@@ -162,7 +166,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
 import { user } from '@/api'
-import { Search } from '@element-plus/icons-vue'
+import { Search, Refresh } from '@element-plus/icons-vue'
 
 const loading = ref(false)
 const submitLoading = ref(false)

@@ -60,21 +60,21 @@
         </div>
         
         <div class="video-meta">
-          <div class="author-info" v-if="video.user">
-            <div class="author-avatar" @click="goUserProfile(video.user?.id)">
+          <div class="author-info" v-if="video.user_id">
+            <div class="author-avatar" @click="goUserProfile(video.user_id)">
               <img 
-                v-if="video.user.avatar_url" 
+                v-if="video.user?.avatar_url" 
                 :src="getAvatarUrl(video.user.avatar_url)" 
-                :alt="video.user.nickname || video.user.username" 
+                :alt="video.user?.nickname || video.user?.username || 'U'" 
                 class="author-avatar-img"
               />
               <template v-else>
-                {{ (video.user.nickname || video.user.username || 'U')[0].toUpperCase() }}
+                {{ (video.user?.nickname || video.user?.username || 'U')[0].toUpperCase() }}
               </template>
             </div>
             <div class="author-detail">
-              <span class="author-name" @click="goUserProfile(video.user?.id)">
-                {{ video.user.nickname || video.user.username }}
+              <span class="author-name" @click="goUserProfile(video.user_id)">
+                {{ video.user?.nickname || video.user?.username || '用户' }}
               </span>
               <span class="upload-time">
                 {{ formatDate(video.created_at) }}
@@ -372,7 +372,7 @@ const followingLoading = ref(false)
 const videoId = computed(() => parseInt(route.params.id as string))
 
 const isOwnVideo = computed(() => {
-  return userStore.isLoggedIn && userStore.userId === video.value?.user?.id
+  return userStore.isLoggedIn && userStore.userId === video.value?.user_id
 })
 
 const totalPages = computed(() => {
@@ -688,9 +688,9 @@ const fetchVideoDetail = async () => {
       totalComments.value = video.value.comments_count
     }
     
-    if (userStore.isLoggedIn && video.value?.user?.id && !isOwnVideo.value) {
+    if (userStore.isLoggedIn && video.value?.user_id && !isOwnVideo.value) {
       try {
-        const status = await getFollowStatus(video.value.user.id)
+        const status = await getFollowStatus(video.value.user_id)
         isOwnerFollowed.value = status.is_following
       } catch (e) {
         console.error('Failed to get follow status:', e)
@@ -716,15 +716,15 @@ const toggleOwnerFollow = async () => {
     router.push('/login')
     return
   }
-  if (!video.value?.user?.id || isOwnVideo.value) return
+  if (!video.value?.user_id || isOwnVideo.value) return
   
   followingLoading.value = true
   try {
     if (isOwnerFollowed.value) {
-      await unfollowUser(video.value.user.id)
+      await unfollowUser(video.value.user_id)
       isOwnerFollowed.value = false
     } else {
-      await followUser(video.value.user.id)
+      await followUser(video.value.user_id)
       isOwnerFollowed.value = true
     }
   } catch (error) {

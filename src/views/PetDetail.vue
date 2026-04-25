@@ -429,7 +429,7 @@ const fetchPet = async () => {
       id: data.id,
       name: data.name,
       username: data.owner?.nickname || data.owner?.username || t('pet.unknownUser'),
-      owner_id: data.owner?.id,
+      owner_id: data.owner_id,
       owner_avatar: data.owner?.avatar_url,
       image: getImageUrl(data.image_url),
       description: data.description,
