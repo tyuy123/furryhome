@@ -19,9 +19,31 @@
           <div class="pet-info-section">
             <div class="pet-header">
               <h1 class="pet-name">{{ pet.name }}</h1>
-              <div class="pet-owner" @click="goUserProfile(pet.owner_id)" v-if="pet.owner_id">
-                <span class="owner-label">{{ t('pet.ownerLabel') }}</span>
-                <span class="owner-name">{{ pet.username }}</span>
+              <div class="pet-owner-section" v-if="pet.owner_id">
+                <div class="pet-owner" @click="goUserProfile(pet.owner_id)">
+                  <div class="owner-avatar" v-if="pet.owner_avatar">
+                    <img :src="getAvatarUrl(pet.owner_avatar)" :alt="pet.username" class="avatar-img" />
+                  </div>
+                  <div class="owner-avatar-placeholder" v-else>
+                    <span class="avatar-text">{{ pet.username?.charAt(0)?.toUpperCase() || 'U' }}</span>
+                  </div>
+                  <div class="owner-info">
+                    <span class="owner-label">{{ t('pet.ownerLabel') }}</span>
+                    <span class="owner-name">{{ pet.username }}</span>
+                  </div>
+                </div>
+                <button 
+                  class="btn-follow"
+                  :class="{ 'btn-following': isOwnerFollowed }"
+                  @click.stop="toggleOwnerFollow"
+                  :disabled="followingLoading || isOwnPet"
+                  v-if="userStore.isLoggedIn"
+                >
+                  <span v-if="followingLoading">...</span>
+                  <span v-else-if="isOwnPet">自己</span>
+                  <span v-else-if="isOwnerFollowed">已关注</span>
+                  <span v-else>+ 关注</span>
+                </button>
               </div>
               <button class="btn-share" @click="openShareModal">
                 <span class="share-icon">🔗</span>
@@ -289,6 +311,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useUserStore } from '@/stores/user'
 import { getPetById, likePet, unlikePet, getPetComments, addComment, deletePetComment, likePetComment, dislikePetComment } from '@/api/pet'
+import { followUser, unfollowUser, getFollowStatus } from '@/api/auth'
 import { getImageUrl, formatDate } from '@/utils'
 import type { PetComment, UserPublic } from '@/types'
 import ShareModal from '@/components/ShareModal.vue'
@@ -321,6 +344,12 @@ const expandedComments = ref<Set<number>>(new Set())
 const visibleReplyCounts = ref<Map<number, number>>(new Map())
 
 const showShareModal = ref(false)
+const isOwnerFollowed = ref(false)
+const followingLoading = ref(false)
+
+const isOwnPet = computed(() => {
+  return userStore.isLoggedIn && userStore.userId === pet.value.owner_id
+})
 
 const totalPages = computed(() => {
   return Math.ceil(totalComments.value / PAGE_SIZE)
@@ -401,6 +430,7 @@ const fetchPet = async () => {
       name: data.name,
       username: data.owner?.nickname || data.owner?.username || t('pet.unknownUser'),
       owner_id: data.owner?.id,
+      owner_avatar: data.owner?.avatar_url,
       image: getImageUrl(data.image_url),
       description: data.description,
       likes: data.likes_count || 0,
@@ -411,6 +441,16 @@ const fetchPet = async () => {
     }
     totalComments.value = data.comments_count || 0
     isLiked.value = !!data.is_liked
+    
+    if (userStore.isLoggedIn && pet.value.owner_id && !isOwnPet.value) {
+      try {
+        const status = await getFollowStatus(pet.value.owner_id)
+        isOwnerFollowed.value = status.is_following
+      } catch (e) {
+        console.error('Failed to get follow status:', e)
+      }
+    }
+    
     fetchComments()
   } catch (error) {
     console.error('Failed to fetch pet:', error)
@@ -623,6 +663,29 @@ const goUserProfile = (userId?: number) => {
   }
 }
 
+const toggleOwnerFollow = async () => {
+  if (!userStore.isLoggedIn) {
+    router.push('/login')
+    return
+  }
+  if (!pet.value.owner_id || isOwnPet.value) return
+  
+  followingLoading.value = true
+  try {
+    if (isOwnerFollowed.value) {
+      await unfollowUser(pet.value.owner_id)
+      isOwnerFollowed.value = false
+    } else {
+      await followUser(pet.value.owner_id)
+      isOwnerFollowed.value = true
+    }
+  } catch (error) {
+    console.error('Failed to toggle follow:', error)
+  } finally {
+    followingLoading.value = false
+  }
+}
+
 const openShareModal = () => {
   showShareModal.value = true
 }
@@ -775,11 +838,17 @@ onMounted(() => {
   font-weight: bold;
 }
 
-.pet-owner {
+.pet-owner-section {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 5px;
+  gap: 10px;
+}
+
+.pet-owner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   cursor: pointer;
   transition: opacity 0.2s ease;
 }
@@ -788,19 +857,84 @@ onMounted(() => {
   opacity: 0.8;
 }
 
+.owner-avatar {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid #ffe4b5;
+}
+
+.owner-avatar .avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.owner-avatar-placeholder {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #add8e6, #87ceeb);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #ffe4b5;
+}
+
+.owner-avatar-placeholder .avatar-text {
+  color: #5c3a21;
+  font-weight: bold;
+  font-size: 1.2rem;
+}
+
+.owner-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
 .owner-label {
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   color: #8b7355;
 }
 
 .owner-name {
-  font-size: 1rem;
+  font-size: 0.95rem;
   color: #5c3a21;
   font-weight: 600;
-  padding: 5px 15px;
-  background: #fffaf0;
-  border-radius: 15px;
-  border: 1px solid #f5deb3;
+}
+
+.btn-follow {
+  padding: 6px 16px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: white;
+  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+  border: none;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-follow:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(255, 107, 107, 0.4);
+}
+
+.btn-follow:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-following {
+  background: linear-gradient(135deg, #a8e6cf 0%, #88d8b0 100%);
+  color: #2d5a45;
+}
+
+.btn-following:hover:not(:disabled) {
+  background: linear-gradient(135deg, #99d9c0 0%, #77c9a0 100%);
 }
 
 .btn-share {

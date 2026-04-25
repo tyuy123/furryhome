@@ -36,6 +36,21 @@
         <el-table-column prop="username" label="用户名" />
         <el-table-column prop="nickname" label="昵称" />
         <el-table-column prop="email" label="邮箱" />
+        <el-table-column label="关注统计" width="180">
+          <template #default="{ row }">
+            <div class="follow-stats">
+              <span class="stat-item">
+                <span class="stat-value">{{ row.following_count || 0 }}</span>
+                <span class="stat-label">关注</span>
+              </span>
+              <span class="stat-separator">|</span>
+              <span class="stat-item">
+                <span class="stat-value">{{ row.follower_count || 0 }}</span>
+                <span class="stat-label">粉丝</span>
+              </span>
+            </div>
+          </template>
+        </el-table-column>
         <el-table-column label="角色" width="100">
           <template #default="{ row }">
             <el-tag :type="row.is_admin ? 'danger' : 'primary'">
@@ -95,7 +110,7 @@
         ref="formRef"
         :model="formData"
         :rules="formRules"
-        label-width="80px"
+        label-width="100px"
       >
         <el-form-item label="用户名" prop="username">
           <el-input v-model="formData.username" disabled />
@@ -109,6 +124,9 @@
         <el-form-item label="头像URL" prop="avatar_url">
           <el-input v-model="formData.avatar_url" placeholder="请输入头像URL" />
         </el-form-item>
+        <el-form-item label="背景图URL" prop="background_url">
+          <el-input v-model="formData.background_url" placeholder="请输入背景图URL" />
+        </el-form-item>
         <el-form-item label="个人简介" prop="bio">
           <el-input
             v-model="formData.bio"
@@ -116,6 +134,12 @@
             :rows="3"
             placeholder="请输入个人简介"
           />
+        </el-form-item>
+        <el-form-item label="关注统计">
+          <div class="follow-stats-readonly">
+            <span>关注: {{ formData.following_count || 0 }}</span>
+            <span>粉丝: {{ formData.follower_count || 0 }}</span>
+          </div>
         </el-form-item>
         <el-form-item label="状态" prop="is_active">
           <el-radio-group v-model="formData.is_active">
@@ -157,7 +181,10 @@ const formData = reactive({
   nickname: '',
   email: '',
   avatar_url: '',
+  background_url: '',
   bio: '',
+  following_count: 0,
+  follower_count: 0,
   is_active: true
 })
 
@@ -203,7 +230,10 @@ const fetchUserList = async () => {
         nickname: '管理员',
         email: 'admin@furryhome.com',
         avatar_url: '',
+        background_url: '',
         bio: '系统管理员',
+        following_count: 0,
+        follower_count: 10,
         is_admin: true,
         is_active: true,
         created_at: '2024-01-01T00:00:00'
@@ -214,7 +244,10 @@ const fetchUserList = async () => {
         nickname: '花花',
         email: 'user1@example.com',
         avatar_url: '',
+        background_url: '',
         bio: '喜欢小动物的铲屎官',
+        following_count: 5,
+        follower_count: 15,
         is_admin: false,
         is_active: true,
         created_at: '2024-02-01T00:00:00'
@@ -225,7 +258,10 @@ const fetchUserList = async () => {
         nickname: 'Lily',
         email: 'user2@example.com',
         avatar_url: '',
+        background_url: '',
         bio: '热爱分享宠物日常',
+        following_count: 12,
+        follower_count: 28,
         is_admin: false,
         is_active: false,
         created_at: '2024-03-01T00:00:00'
@@ -259,7 +295,10 @@ const handleEdit = (row: any) => {
   formData.nickname = row.nickname || ''
   formData.email = row.email
   formData.avatar_url = row.avatar_url || ''
+  formData.background_url = row.background_url || ''
   formData.bio = row.bio || ''
+  formData.following_count = row.following_count || 0
+  formData.follower_count = row.follower_count || 0
   formData.is_active = row.is_active
   dialogVisible.value = true
 }
@@ -324,6 +363,7 @@ const handleSubmit = async () => {
             nickname: formData.nickname,
             email: formData.email,
             avatar_url: formData.avatar_url,
+            background_url: formData.background_url,
             bio: formData.bio,
             is_active: formData.is_active
           })
@@ -360,5 +400,45 @@ onMounted(() => {
 .header-actions {
   display: flex;
   align-items: center;
+}
+
+.follow-stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.follow-stats .stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.follow-stats .stat-value {
+  font-weight: bold;
+  color: #409eff;
+  font-size: 14px;
+}
+
+.follow-stats .stat-label {
+  color: #909399;
+  font-size: 12px;
+}
+
+.follow-stats .stat-separator {
+  color: #dcdfe6;
+  padding: 0 4px;
+}
+
+.follow-stats-readonly {
+  display: flex;
+  gap: 20px;
+  font-size: 14px;
+  color: #606266;
+  padding: 8px 12px;
+  background-color: #f5f7fa;
+  border-radius: 6px;
 }
 </style>

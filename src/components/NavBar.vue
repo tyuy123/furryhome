@@ -68,41 +68,48 @@
           </div>
         </template>
         
-        <div v-else class="nav-item-dropdown">
-          <div class="nav-item dropdown-toggle" @click="toggleDropdown">
+        <div 
+          v-else 
+          class="nav-item-dropdown"
+          @mouseenter="handleDropdownHover(true)"
+          @mouseleave="handleDropdownHover(false)"
+        >
+          <div class="nav-item dropdown-toggle">
             <div class="nav-icon user-icon">👤</div>
             <div class="user-info">
               <span class="nav-text">{{ userStore.nickname || userStore.username }}</span>
               <span class="dropdown-arrow">{{ isDropdownOpen ? '▲' : '▼' }}</span>
             </div>
           </div>
-          <div v-if="isDropdownOpen" class="dropdown-menu">
-            <div class="dropdown-item" @click="goVirtualPet">
-              <span class="dropdown-icon">🐱</span>
-              <span>我的宠物</span>
+          <transition name="dropdown">
+            <div v-if="isDropdownOpen" class="dropdown-menu">
+              <div class="dropdown-item" @click="goVirtualPet">
+                <span class="dropdown-icon">🐱</span>
+                <span>我的宠物</span>
+              </div>
+              <div class="dropdown-item" @click="goProfile">
+                <span class="dropdown-icon">👤</span>
+                <span>个人中心</span>
+              </div>
+              <div class="dropdown-item" @click="goMyVideos">
+                <span class="dropdown-icon">🎬</span>
+                <span>{{ t('video.myVideos') }}</span>
+              </div>
+              <div class="dropdown-item" @click="goVideoUpload">
+                <span class="dropdown-icon">📤</span>
+                <span>{{ t('video.uploadNew') }}</span>
+              </div>
+              <div class="dropdown-item" @click="goOrders">
+                <span class="dropdown-icon">📦</span>
+                <span>{{ t('nav.orders') }}</span>
+              </div>
+              <div class="dropdown-divider"></div>
+              <div class="dropdown-item logout-item" @click="handleLogout">
+                <span class="dropdown-icon">🚪</span>
+                <span>{{ t('nav.logout') }}</span>
+              </div>
             </div>
-            <div class="dropdown-item" @click="goProfile">
-              <span class="dropdown-icon">👤</span>
-              <span>个人中心</span>
-            </div>
-            <div class="dropdown-item" @click="goMyVideos">
-              <span class="dropdown-icon">🎬</span>
-              <span>{{ t('video.myVideos') }}</span>
-            </div>
-            <div class="dropdown-item" @click="goVideoUpload">
-              <span class="dropdown-icon">📤</span>
-              <span>{{ t('video.uploadNew') }}</span>
-            </div>
-            <div class="dropdown-item" @click="goOrders">
-              <span class="dropdown-icon">📦</span>
-              <span>{{ t('nav.orders') }}</span>
-            </div>
-            <div class="dropdown-divider"></div>
-            <div class="dropdown-item logout-item" @click="handleLogout">
-              <span class="dropdown-icon">🚪</span>
-              <span>{{ t('nav.logout') }}</span>
-            </div>
-          </div>
+          </transition>
         </div>
       </div>
     </div>
@@ -135,6 +142,7 @@ const searchText = ref('')
 const isDropdownOpen = ref(false)
 const showSearchModal = ref(false)
 const searchLoading = ref(false)
+let dropdownTimer: number | null = null
 
 const isActive = (path: string) => {
   return route.path === path
@@ -185,8 +193,19 @@ const goVideoUpload = () => {
   router.push('/video-upload')
 }
 
-const toggleDropdown = () => {
-  isDropdownOpen.value = !isDropdownOpen.value
+const handleDropdownHover = (isEnter: boolean) => {
+  if (dropdownTimer) {
+    clearTimeout(dropdownTimer)
+    dropdownTimer = null
+  }
+  
+  if (isEnter) {
+    isDropdownOpen.value = true
+  } else {
+    dropdownTimer = window.setTimeout(() => {
+      isDropdownOpen.value = false
+    }, 200)
+  }
 }
 
 const handleLogout = () => {
@@ -224,35 +243,40 @@ const handleSearch = async () => {
 <style scoped>
 .navbar {
   background-color: #fff8e6;
-  padding: 20px 40px;
+  padding: 12px 30px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
 }
 
 .nav-container {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  max-width: 1400px;
+  max-width: 1600px;
   margin: 0 auto;
+  gap: 20px;
 }
 
 .logo-section {
   display: flex;
   align-items: center;
-  gap: 15px;
+  gap: 12px;
   cursor: pointer;
+  flex-shrink: 0;
 }
 
 .logo-icon {
-  width: 80px;
-  height: 80px;
+  width: 50px;
+  height: 50px;
   border-radius: 50%;
   background-color: #ffe4b5;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border: 3px solid #d2691e;
+  border: 2px solid #d2691e;
 }
 
 .logo-img {
@@ -262,26 +286,80 @@ const handleSearch = async () => {
 }
 
 .logo-text {
-  font-size: 2.5rem;
+  font-size: 1.5rem;
   color: #5c3a21;
   font-weight: bold;
+  white-space: nowrap;
+}
+
+.search-section {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  max-width: 300px;
+  min-width: 200px;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  background-color: #f5deb3;
+  padding: 10px 16px;
+  border-radius: 25px;
+  gap: 8px;
+  transition: all 0.3s ease;
+  width: 100%;
+}
+
+.search-box:focus-within {
+  background-color: #ffe4b5;
+  box-shadow: 0 0 0 3px rgba(255, 218, 185, 0.5);
+}
+
+.search-icon {
+  font-size: 1.2rem;
+  color: #8b7355;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.search-icon:hover {
+  color: #5c3a21;
+  transform: scale(1.1);
+}
+
+.search-input {
+  border: none;
+  background: transparent;
+  font-size: 0.95rem;
+  color: #5c3a21;
+  width: 100%;
+  outline: none;
+  min-width: 0;
+}
+
+.search-input::placeholder {
+  color: #a0826d;
 }
 
 .nav-menu {
   display: flex;
-  gap: 20px;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: nowrap;
 }
 
 .nav-item {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
-  padding: 10px 20px;
-  border-radius: 15px;
+  gap: 3px;
+  padding: 8px 12px;
+  border-radius: 12px;
   cursor: pointer;
   transition: all 0.3s ease;
   position: relative;
+  min-width: 0;
 }
 
 .nav-item:hover {
@@ -294,14 +372,15 @@ const handleSearch = async () => {
 }
 
 .nav-icon {
-  width: 60px;
-  height: 60px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 2rem;
+  font-size: 1.4rem;
   position: relative;
+  flex-shrink: 0;
 }
 
 .home-icon {
@@ -326,14 +405,14 @@ const handleSearch = async () => {
 
 .cart-badge {
   position: absolute;
-  top: -5px;
-  right: -5px;
+  top: -3px;
+  right: -3px;
   background-color: #ff6b6b;
   color: white;
-  font-size: 0.75rem;
+  font-size: 0.65rem;
   font-weight: bold;
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -346,9 +425,10 @@ const handleSearch = async () => {
 }
 
 .nav-text {
-  font-size: 1.2rem;
-  font-weight: bold;
+  font-size: 0.9rem;
+  font-weight: 600;
   color: #5c3a21;
+  white-space: nowrap;
 }
 
 .nav-item-dropdown {
@@ -359,7 +439,7 @@ const handleSearch = async () => {
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .user-info {
@@ -370,7 +450,7 @@ const handleSearch = async () => {
 }
 
 .dropdown-arrow {
-  font-size: 0.8rem;
+  font-size: 0.7rem;
   color: #8b7355;
 }
 
@@ -378,23 +458,34 @@ const handleSearch = async () => {
   position: absolute;
   top: 100%;
   right: 0;
-  margin-top: 10px;
+  margin-top: 5px;
   background-color: #fffaf0;
-  border-radius: 15px;
+  border-radius: 12px;
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
   min-width: 160px;
-  z-index: 100;
+  z-index: 1001;
   overflow: hidden;
   border: 2px solid #ffe4b5;
+}
+
+.dropdown-enter-active,
+.dropdown-leave-active {
+  transition: all 0.2s ease;
+}
+
+.dropdown-enter-from,
+.dropdown-leave-to {
+  opacity: 0;
+  transform: translateY(-10px);
 }
 
 .dropdown-item {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 18px;
+  gap: 10px;
+  padding: 10px 16px;
   color: #5c3a21;
-  font-size: 1rem;
+  font-size: 0.95rem;
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -404,13 +495,13 @@ const handleSearch = async () => {
 }
 
 .dropdown-icon {
-  font-size: 1.2rem;
+  font-size: 1.1rem;
 }
 
 .dropdown-divider {
   height: 1px;
   background-color: #f5deb3;
-  margin: 5px 0;
+  margin: 4px 0;
 }
 
 .logout-item {
@@ -422,118 +513,74 @@ const handleSearch = async () => {
   color: #fff;
 }
 
-.search-section {
-  display: flex;
-  align-items: center;
-}
-
-.search-box {
-  display: flex;
-  align-items: center;
-  background-color: #f5deb3;
-  padding: 12px 20px;
-  border-radius: 25px;
-  gap: 10px;
-  transition: all 0.3s ease;
-}
-
-.search-box:focus-within {
-  background-color: #ffe4b5;
-  box-shadow: 0 0 0 3px rgba(255, 218, 185, 0.5);
-}
-
-.search-icon {
-  font-size: 1.5rem;
-  color: #8b7355;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.search-icon:hover {
-  color: #5c3a21;
-  transform: scale(1.1);
-}
-
-.search-input {
-  border: none;
-  background: transparent;
-  font-size: 1.1rem;
-  color: #5c3a21;
-  width: 200px;
-  outline: none;
-}
-
-.search-input::placeholder {
-  color: #a0826d;
-}
-
 @media (max-width: 1200px) {
   .nav-container {
     flex-wrap: wrap;
-    gap: 20px;
+    gap: 15px;
+  }
+  
+  .search-section {
+    order: 3;
+    width: 100%;
+    max-width: none;
+    flex: none;
   }
   
   .nav-menu {
-    order: 3;
-    width: 100%;
+    order: 2;
     justify-content: center;
+    flex-wrap: wrap;
   }
   
-  .logo-section,
-  .search-section {
+  .logo-section {
     order: 1;
-  }
-  
-  .search-input {
-    width: 150px;
   }
 }
 
 @media (max-width: 768px) {
   .navbar {
-    padding: 15px 20px;
+    padding: 10px 15px;
   }
   
   .logo-icon {
-    width: 60px;
-    height: 60px;
+    width: 40px;
+    height: 40px;
   }
   
   .logo-text {
-    font-size: 1.8rem;
+    font-size: 1.2rem;
   }
   
   .nav-menu {
-    gap: 10px;
-    flex-wrap: wrap;
+    gap: 5px;
   }
   
   .nav-item {
-    padding: 8px 12px;
+    padding: 6px 8px;
   }
   
   .nav-icon {
-    width: 45px;
-    height: 45px;
-    font-size: 1.5rem;
+    width: 35px;
+    height: 35px;
+    font-size: 1.2rem;
   }
   
   .nav-text {
-    font-size: 0.9rem;
+    font-size: 0.8rem;
   }
   
   .search-input {
-    width: 120px;
+    font-size: 0.85rem;
   }
   
   .search-box {
-    padding: 10px 15px;
+    padding: 8px 12px;
   }
   
   .dropdown-menu {
     position: fixed;
     top: auto;
-    right: 50%;
+    right: 10px;
     transform: translateX(0);
   }
 }

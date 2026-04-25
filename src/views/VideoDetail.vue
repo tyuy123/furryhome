@@ -60,8 +60,8 @@
         </div>
         
         <div class="video-meta">
-          <div class="author-info" v-if="video.user" @click="goUserProfile(video.user?.id)">
-            <div class="author-avatar">
+          <div class="author-info" v-if="video.user">
+            <div class="author-avatar" @click="goUserProfile(video.user?.id)">
               <img 
                 v-if="video.user.avatar_url" 
                 :src="getAvatarUrl(video.user.avatar_url)" 
@@ -73,13 +73,25 @@
               </template>
             </div>
             <div class="author-detail">
-              <span class="author-name">
+              <span class="author-name" @click="goUserProfile(video.user?.id)">
                 {{ video.user.nickname || video.user.username }}
               </span>
               <span class="upload-time">
                 {{ formatDate(video.created_at) }}
               </span>
             </div>
+            <button 
+              class="btn-follow"
+              :class="{ 'btn-following': isOwnerFollowed }"
+              @click.stop="toggleOwnerFollow"
+              :disabled="followingLoading || isOwnVideo"
+              v-if="userStore.isLoggedIn"
+            >
+              <span v-if="followingLoading">...</span>
+              <span v-else-if="isOwnVideo">自己</span>
+              <span v-else-if="isOwnerFollowed">已关注</span>
+              <span v-else>+ 关注</span>
+            </button>
           </div>
         </div>
         
@@ -323,6 +335,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useUserStore } from '@/stores/user'
 import { getVideoById, likeVideo, unlikeVideo, getVideoComments, addVideoComment, deleteVideoComment, likeVideoComment, dislikeVideoComment } from '@/api/video'
+import { followUser, unfollowUser, getFollowStatus } from '@/api/auth'
 import type { Video, VideoComment, UserPublic } from '@/types'
 import { getImageUrl } from '@/utils'
 import ShareModal from '@/components/ShareModal.vue'
@@ -353,8 +366,14 @@ const expandedComments = ref<Set<number>>(new Set())
 const visibleReplyCounts = ref<Map<number, number>>(new Map())
 
 const showShareModal = ref(false)
+const isOwnerFollowed = ref(false)
+const followingLoading = ref(false)
 
 const videoId = computed(() => parseInt(route.params.id as string))
+
+const isOwnVideo = computed(() => {
+  return userStore.isLoggedIn && userStore.userId === video.value?.user?.id
+})
 
 const totalPages = computed(() => {
   return Math.ceil(totalComments.value / PAGE_SIZE)
@@ -668,6 +687,16 @@ const fetchVideoDetail = async () => {
     if (video.value && video.value.comments_count) {
       totalComments.value = video.value.comments_count
     }
+    
+    if (userStore.isLoggedIn && video.value?.user?.id && !isOwnVideo.value) {
+      try {
+        const status = await getFollowStatus(video.value.user.id)
+        isOwnerFollowed.value = status.is_following
+      } catch (e) {
+        console.error('Failed to get follow status:', e)
+      }
+    }
+    
     fetchComments()
   } catch (error) {
     console.error('Failed to fetch video:', error)
@@ -679,6 +708,30 @@ const fetchVideoDetail = async () => {
 
 const openShareModal = () => {
   showShareModal.value = true
+}
+
+const toggleOwnerFollow = async () => {
+  if (!userStore.isLoggedIn) {
+    alert(t('error.unauthorized'))
+    router.push('/login')
+    return
+  }
+  if (!video.value?.user?.id || isOwnVideo.value) return
+  
+  followingLoading.value = true
+  try {
+    if (isOwnerFollowed.value) {
+      await unfollowUser(video.value.user.id)
+      isOwnerFollowed.value = false
+    } else {
+      await followUser(video.value.user.id)
+      isOwnerFollowed.value = true
+    }
+  } catch (error) {
+    console.error('Failed to toggle follow:', error)
+  } finally {
+    followingLoading.value = false
+  }
 }
 
 onMounted(() => {
@@ -908,12 +961,6 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: 12px;
-  cursor: pointer;
-  transition: opacity 0.2s ease;
-}
-
-.author-info:hover {
-  opacity: 0.8;
 }
 
 .author-avatar {
@@ -929,6 +976,12 @@ onMounted(() => {
   font-size: 1.2rem;
   overflow: hidden;
   flex-shrink: 0;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.author-avatar:hover {
+  opacity: 0.8;
 }
 
 .author-avatar-img {
@@ -945,11 +998,49 @@ onMounted(() => {
 .author-name {
   font-weight: 600;
   color: #5c3a21;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.author-name:hover {
+  opacity: 0.8;
 }
 
 .upload-time {
   font-size: 0.85rem;
   color: #999;
+}
+
+.btn-follow {
+  margin-left: 15px;
+  padding: 6px 16px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: white;
+  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+  border: none;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-follow:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(255, 107, 107, 0.4);
+}
+
+.btn-follow:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-following {
+  background: linear-gradient(135deg, #a8e6cf 0%, #88d8b0 100%);
+  color: #2d5a45;
+}
+
+.btn-following:hover:not(:disabled) {
+  background: linear-gradient(135deg, #99d9c0 0%, #77c9a0 100%);
 }
 
 .video-description {
