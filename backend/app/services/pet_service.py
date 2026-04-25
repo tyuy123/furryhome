@@ -28,7 +28,8 @@ class PetService:
         limit: int = 20,
         is_featured: Optional[int] = None,
         search: Optional[str] = None,
-        sort_by: Optional[str] = "heat"
+        sort_by: Optional[str] = "heat",
+        owner_id: Optional[int] = None
     ) -> List[Pet]:
         pets, _ = pet_repository.get_pets(
             db,
@@ -36,7 +37,8 @@ class PetService:
             limit=limit,
             is_featured=is_featured,
             search=search,
-            sort_by=sort_by
+            sort_by=sort_by,
+            owner_id=owner_id
         )
         return pets
 
@@ -47,7 +49,8 @@ class PetService:
         limit: int = 20,
         is_featured: Optional[int] = None,
         search: Optional[str] = None,
-        sort_by: Optional[str] = "heat"
+        sort_by: Optional[str] = "heat",
+        owner_id: Optional[int] = None
     ) -> Tuple[List[Pet], int]:
         return pet_repository.get_pets(
             db,
@@ -55,7 +58,8 @@ class PetService:
             limit=limit,
             is_featured=is_featured,
             search=search,
-            sort_by=sort_by
+            sort_by=sort_by,
+            owner_id=owner_id
         )
 
     def get_featured_pets(

@@ -21,13 +21,17 @@ class VideoRepository(BaseRepository[PetVideo, None, None]):
         skip: int = 0,
         limit: int = 20,
         search: Optional[str] = None,
-        sort_by: Optional[str] = None
+        sort_by: Optional[str] = None,
+        user_id: Optional[int] = None
     ) -> Tuple[List[PetVideo], int]:
         from sqlalchemy.orm import joinedload
         
         query = db.query(PetVideo).options(
             joinedload(PetVideo.user)
         ).filter(PetVideo.status == VideoStatus.APPROVED.value)
+        
+        if user_id is not None:
+            query = query.filter(PetVideo.user_id == user_id)
         
         if search:
             search_term = f"%{search}%"

@@ -163,7 +163,8 @@ import {
   followUser,
   unfollowUser,
 } from '@/api/auth'
-import { getPetList, getVideoList } from '@/api'
+import { getPets } from '@/api/pet'
+import { getVideos } from '@/api/video'
 import { getImageUrl } from '@/utils'
 import type { UserPublicProfile, Pet, Video } from '@/types'
 
@@ -230,7 +231,7 @@ const fetchUserInfo = async () => {
 const fetchUserPets = async () => {
   loadingPets.value = true
   try {
-    const data = await getPetList({
+    const data = await getPets({
       skip: 0,
       limit: 50,
       owner_id: userId.value
@@ -247,11 +248,10 @@ const fetchUserPets = async () => {
 const fetchUserVideos = async () => {
   loadingVideos.value = true
   try {
-    const data = await getVideoList({
+    const data = await getVideos({
       skip: 0,
       limit: 50,
-      user_id: userId.value,
-      status: 'approved'
+      user_id: userId.value
     })
     videos.value = (data as unknown as Video[]) || []
   } catch (error) {

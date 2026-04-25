@@ -40,6 +40,7 @@ def get_pets(
     is_featured: Optional[int] = Query(None, ge=0, le=1),
     search: Optional[str] = Query(None, min_length=1),
     sort_by: Optional[str] = Query("heat", description="排序方式: heat(热度), views(观看数), likes(点赞数), time(时间)"),
+    owner_id: Optional[int] = Query(None, ge=1, description="按用户ID筛选宠物"),
     db: Session = Depends(get_db)
 ):
     sort_map = {
@@ -49,6 +50,23 @@ def get_pets(
         "time": "time"
     }
     sort_param = sort_map.get(sort_by, "heat")
+    
+    if owner_id is not None:
+        pets, total = pet_service.get_pets_with_count(
+            db,
+            skip=skip,
+            limit=limit,
+            is_featured=is_featured,
+            search=search,
+            sort_by=sort_param,
+            owner_id=owner_id
+        )
+        return pagination_response(
+            data=[PetPublic.model_validate(pet) for pet in pets],
+            total=total,
+            page=skip // limit + 1,
+            page_size=limit
+        )
     
     cache_key = cache_manager.build_list_key(
         CACHE_KEY_PETS_LIST,

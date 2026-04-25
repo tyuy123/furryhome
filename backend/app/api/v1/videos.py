@@ -38,6 +38,7 @@ def get_approved_videos(
     limit: int = Query(20, ge=1, le=100),
     search: Optional[str] = Query(None, min_length=1),
     sort_by: Optional[str] = Query("heat", description="排序方式: heat(热度), views(观看数), likes(点赞数), time(时间)"),
+    user_id: Optional[int] = Query(None, ge=1, description="按用户ID筛选视频"),
     current_user: Optional[User] = Depends(get_optional_current_user),
     db: Session = Depends(get_db)
 ):
@@ -54,7 +55,8 @@ def get_approved_videos(
         skip=skip,
         limit=limit,
         search=search,
-        sort_by=sort_param
+        sort_by=sort_param,
+        user_id=user_id
     )
     
     video_list = []

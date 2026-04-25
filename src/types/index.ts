@@ -271,6 +271,7 @@ export interface PetParams {
   limit?: number
   is_featured?: number
   sort_by?: string
+  owner_id?: number
 }
 
 export interface ProductParams {
@@ -360,6 +361,7 @@ export interface VideoParams {
   search?: string
   status?: string
   sort_by?: string
+  user_id?: number
 }
 
 export interface VideoUploadParams {

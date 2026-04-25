@@ -42,7 +42,8 @@ class PetRepository(BaseRepository[Pet, None, None]):
         limit: int = 20,
         is_featured: Optional[int] = None,
         search: Optional[str] = None,
-        sort_by: Optional[str] = "heat"
+        sort_by: Optional[str] = "heat",
+        owner_id: Optional[int] = None
     ) -> Tuple[List[Pet], int]:
         from sqlalchemy.orm import joinedload
         
@@ -59,6 +60,9 @@ class PetRepository(BaseRepository[Pet, None, None]):
                     Pet.description.ilike(search_term)
                 )
             )
+        
+        if owner_id is not None:
+            query = query.filter(Pet.owner_id == owner_id)
         
         total = query.count()
         

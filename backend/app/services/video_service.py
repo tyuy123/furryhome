@@ -27,14 +27,16 @@ class VideoService:
         skip: int = 0,
         limit: int = 20,
         search: Optional[str] = None,
-        sort_by: Optional[str] = None
+        sort_by: Optional[str] = None,
+        user_id: Optional[int] = None
     ) -> Tuple[List[PetVideo], int]:
         return video_repository.get_approved_videos(
             db,
             skip=skip,
             limit=limit,
             search=search,
-            sort_by=sort_by
+            sort_by=sort_by,
+            user_id=user_id
         )
 
     def get_user_videos(
