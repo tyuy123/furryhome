@@ -104,6 +104,36 @@ const routes: RouteRecordRaw[] = [
     name: 'VirtualPet',
     component: () => import('@/views/VirtualPet.vue'),
     meta: { title: '我的虚拟宠物', requiresAuth: true }
+  },
+  {
+    path: '/users/:id',
+    name: 'UserProfile',
+    component: () => import('@/views/UserProfile.vue'),
+    meta: { title: '用户主页', requiresAuth: false }
+  },
+  {
+    path: '/social/me/following',
+    name: 'MyFollowing',
+    component: () => import('@/views/FollowList.vue'),
+    meta: { title: '我的关注', requiresAuth: true }
+  },
+  {
+    path: '/social/me/followers',
+    name: 'MyFollowers',
+    component: () => import('@/views/FollowList.vue'),
+    meta: { title: '我的粉丝', requiresAuth: true }
+  },
+  {
+    path: '/social/users/:id/following',
+    name: 'UserFollowing',
+    component: () => import('@/views/FollowList.vue'),
+    meta: { title: 'TA的关注', requiresAuth: false }
+  },
+  {
+    path: '/social/users/:id/followers',
+    name: 'UserFollowers',
+    component: () => import('@/views/FollowList.vue'),
+    meta: { title: 'TA的粉丝', requiresAuth: false }
   }
 ]
 

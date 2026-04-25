@@ -13,7 +13,7 @@ from app.core import (
     get_current_active_admin,
     limiter
 )
-from app.core.exceptions import BadRequestException, ConflictException
+from app.core.exceptions import BadRequestException, ConflictException, NotFoundException
 from app.services import auth_service, user_service, pet_service, video_service
 from app.services.sms_service import (
     send_verify_code,
@@ -362,4 +362,238 @@ def toggle_user_active(
     return success_response(
         data={"is_active": is_active},
         message="成功更新用户状态"
+    )
+
+
+@router.post("/users/{user_id}/info")
+@limiter.limit("30/minute")
+def get_user_public_profile(
+    request: Request,
+    user_id: int,
+    current_user: Optional[User] = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    user_info = user_service.get_user_public_info(
+        db,
+        user_id=user_id,
+        current_user_id=current_user.id if current_user else None
+    )
+    
+    if not user_info:
+        raise NotFoundException("用户不存在")
+    
+    return success_response(
+        data=user_info,
+        message="获取用户信息成功"
+    )
+
+
+@router.post("/users/{user_id}/follow")
+@limiter.limit("20/minute")
+def follow_user(
+    request: Request,
+    user_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    result = user_service.follow_user(
+        db,
+        follower_id=current_user.id,
+        following_id=user_id
+    )
+    return success_response(
+        data=result,
+        message=result["message"]
+    )
+
+
+@router.post("/users/{user_id}/unfollow")
+@limiter.limit("20/minute")
+def unfollow_user(
+    request: Request,
+    user_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    result = user_service.unfollow_user(
+        db,
+        follower_id=current_user.id,
+        following_id=user_id
+    )
+    return success_response(
+        data=result,
+        message=result["message"]
+    )
+
+
+@router.get("/users/{user_id}/follow-status")
+@limiter.limit("30/minute")
+def get_follow_status(
+    request: Request,
+    user_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    result = user_service.check_follow(
+        db,
+        follower_id=current_user.id,
+        following_id=user_id
+    )
+    return success_response(
+        data=result,
+        message="获取关注状态成功"
+    )
+
+
+@router.get("/me/following")
+@limiter.limit("30/minute")
+def get_my_following(
+    request: Request,
+    skip: int = Query(0, ge=0),
+    limit: int = Query(20, ge=1, le=100),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    users, total = user_service.get_following_list(
+        db,
+        user_id=current_user.id,
+        skip=skip,
+        limit=limit
+    )
+    return pagination_response(
+        data=users,
+        total=total,
+        page=skip // limit + 1,
+        page_size=limit
+    )
+
+
+@router.get("/me/followers")
+@limiter.limit("30/minute")
+def get_my_followers(
+    request: Request,
+    skip: int = Query(0, ge=0),
+    limit: int = Query(20, ge=1, le=100),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    users, total = user_service.get_follower_list(
+        db,
+        user_id=current_user.id,
+        current_user_id=current_user.id,
+        skip=skip,
+        limit=limit
+    )
+    return pagination_response(
+        data=users,
+        total=total,
+        page=skip // limit + 1,
+        page_size=limit
+    )
+
+
+@router.get("/users/{user_id}/following")
+@limiter.limit("30/minute")
+def get_user_following(
+    request: Request,
+    user_id: int,
+    skip: int = Query(0, ge=0),
+    limit: int = Query(20, ge=1, le=100),
+    current_user: Optional[User] = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    users, total = user_service.get_following_list(
+        db,
+        user_id=user_id,
+        skip=skip,
+        limit=limit
+    )
+    return pagination_response(
+        data=users,
+        total=total,
+        page=skip // limit + 1,
+        page_size=limit
+    )
+
+
+@router.get("/users/{user_id}/followers")
+@limiter.limit("30/minute")
+def get_user_followers(
+    request: Request,
+    user_id: int,
+    skip: int = Query(0, ge=0),
+    limit: int = Query(20, ge=1, le=100),
+    current_user: Optional[User] = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    users, total = user_service.get_follower_list(
+        db,
+        user_id=user_id,
+        current_user_id=current_user.id if current_user else None,
+        skip=skip,
+        limit=limit
+    )
+    return pagination_response(
+        data=users,
+        total=total,
+        page=skip // limit + 1,
+        page_size=limit
+    )
+
+
+@router.get("/users/{user_id}/activities")
+@limiter.limit("30/minute")
+def get_user_activities(
+    request: Request,
+    user_id: int,
+    skip: int = Query(0, ge=0),
+    limit: int = Query(20, ge=1, le=100),
+    current_user: Optional[User] = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    activities = user_service.get_user_activities(
+        db,
+        user_id=user_id,
+        skip=skip,
+        limit=limit
+    )
+    return success_response(
+        data=activities,
+        message="获取用户动态成功"
+    )
+
+
+@router.get("/me/following/activities")
+@limiter.limit("30/minute")
+def get_following_activities(
+    request: Request,
+    skip: int = Query(0, ge=0),
+    limit: int = Query(20, ge=1, le=100),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    activities = user_service.get_following_activities(
+        db,
+        user_id=current_user.id,
+        skip=skip,
+        limit=limit
+    )
+    return success_response(
+        data=activities,
+        message="获取关注动态成功"
+    )
+
+
+@router.post("/me/background")
+@limiter.limit("10/minute")
+def update_background_image(
+    request: Request,
+    background_url: str,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    user = user_service.update_background(db, current_user.id, background_url)
+    return success_response(
+        data=UserResponse.model_validate(user),
+        message="背景图片更新成功"
     )

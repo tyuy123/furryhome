@@ -5,12 +5,15 @@ export interface User {
   email?: string
   phone?: string
   avatar_url?: string
+  background_url?: string
   bio?: string
   tagline?: string
   province?: string
   city?: string
   district?: string
   address?: string
+  following_count?: number
+  follower_count?: number
   is_admin: boolean
   is_active: boolean
   created_at?: string
@@ -22,6 +25,7 @@ export interface UserUpdateParams {
   email?: string
   phone?: string
   avatar_url?: string
+  background_url?: string
   bio?: string
   tagline?: string
   province?: string
@@ -36,6 +40,68 @@ export interface UserPublic {
   nickname?: string
   avatar_url?: string
   is_admin: boolean
+}
+
+export interface UserPublicProfile {
+  id: number
+  username: string
+  nickname?: string
+  avatar_url?: string
+  background_url?: string
+  bio?: string
+  tagline?: string
+  city?: string
+  province?: string
+  following_count: number
+  follower_count: number
+  pet_count: number
+  video_count: number
+  is_following: boolean
+  is_self: boolean
+  created_at?: string
+}
+
+export interface FollowUser {
+  id: number
+  username: string
+  nickname?: string
+  avatar_url?: string
+  bio?: string
+  following_count: number
+  follower_count: number
+  is_following?: boolean
+}
+
+export interface ActivityItem {
+  id: number
+  type: 'pet' | 'video' | 'pet_comment' | 'video_comment'
+  title: string
+  image_url?: string
+  description?: string
+  content?: string
+  likes_count: number
+  comments_count: number
+  views_count?: number
+  pet_id?: number
+  video_id?: number
+  user?: UserPublic
+  created_at: string
+}
+
+export interface FollowResponse {
+  success: boolean
+  message: string
+  following: {
+    id: number
+    username?: string
+    nickname?: string
+    avatar_url?: string
+    follower_count: number
+  }
+}
+
+export interface FollowStatus {
+  is_following: boolean
 }
 
 export interface LoginParams {

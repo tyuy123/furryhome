@@ -60,9 +60,17 @@
         </div>
         
         <div class="video-meta">
-          <div class="author-info" v-if="video.user">
+          <div class="author-info" v-if="video.user" @click="goUserProfile(video.user?.id)">
             <div class="author-avatar">
-              {{ (video.user.nickname || video.user.username || 'U')[0].toUpperCase() }}
+              <img 
+                v-if="video.user.avatar_url" 
+                :src="getAvatarUrl(video.user.avatar_url)" 
+                :alt="video.user.nickname || video.user.username" 
+                class="author-avatar-img"
+              />
+              <template v-else>
+                {{ (video.user.nickname || video.user.username || 'U')[0].toUpperCase() }}
+              </template>
             </div>
             <div class="author-detail">
               <span class="author-name">
@@ -118,7 +126,7 @@
         <div v-else class="comments-list">
           <template v-for="comment in comments" :key="comment.id">
             <div class="comment-item">
-              <div class="comment-avatar">
+              <div class="comment-avatar" @click.stop="goUserProfile(comment.user?.id)">
                 <img 
                   :src="getAvatarUrl(comment.user?.avatar_url)" 
                   :alt="getUsername(comment.user)" 
@@ -131,7 +139,7 @@
               </div>
               <div class="comment-content">
                 <div class="comment-header">
-                  <span class="comment-user">{{ getUsername(comment.user) }}</span>
+                  <span class="comment-user" @click.stop="goUserProfile(comment.user?.id)">{{ getUsername(comment.user) }}</span>
                   <span class="comment-time">{{ formatDate(comment.created_at) }}</span>
                 </div>
                 <p class="comment-text">{{ comment.content }}</p>
@@ -196,7 +204,7 @@
                 :key="reply.id" 
                 class="reply-item"
               >
-                <div class="comment-avatar">
+                <div class="comment-avatar" @click.stop="goUserProfile(reply.user?.id)">
                   <img 
                     :src="getAvatarUrl(reply.user?.avatar_url)" 
                     :alt="getUsername(reply.user)" 
@@ -209,10 +217,10 @@
                 </div>
                 <div class="comment-content">
                   <div class="comment-header">
-                    <span class="comment-user">{{ getUsername(reply.user) }}</span>
+                    <span class="comment-user" @click.stop="goUserProfile(reply.user?.id)">{{ getUsername(reply.user) }}</span>
                     <span v-if="reply.reply_to_user" class="reply-indicator">
                       回复
-                      <span class="reply-target-user">{{ getUsername(reply.reply_to_user) }}</span>
+                      <span class="reply-target-user" @click.stop="goUserProfile(reply.reply_to_user?.id)">{{ getUsername(reply.reply_to_user) }}</span>
                     </span>
                     <span class="comment-time">{{ formatDate(reply.created_at) }}</span>
                   </div>
@@ -370,6 +378,12 @@ const shareUrl = computed(() => {
 
 const goBack = () => {
   router.back()
+}
+
+const goUserProfile = (userId?: number) => {
+  if (userId) {
+    router.push(`/users/${userId}`)
+  }
 }
 
 const getVideoUrl = (url: string) => {
@@ -894,6 +908,12 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: 12px;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.author-info:hover {
+  opacity: 0.8;
 }
 
 .author-avatar {
@@ -907,6 +927,14 @@ onMounted(() => {
   color: #5c3a21;
   font-weight: bold;
   font-size: 1.2rem;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.author-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .author-detail {

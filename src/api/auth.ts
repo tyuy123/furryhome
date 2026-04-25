@@ -1,5 +1,18 @@
 import request from '@/utils/request'
-import type { LoginParams, RegisterParams, LoginResponse, User, UserUpdateParams, Pet, Video } from '@/types'
+import type {
+  LoginParams,
+  RegisterParams,
+  LoginResponse,
+  User,
+  UserUpdateParams,
+  Pet,
+  Video,
+  UserPublicProfile,
+  FollowUser,
+  ActivityItem,
+  FollowResponse,
+  FollowStatus
+} from '@/types'
 
 export const login = (data: LoginParams): Promise<LoginResponse> => {
   const formData = new URLSearchParams()
@@ -103,5 +116,107 @@ export const getMyVideos = (params?: { skip?: number; limit?: number }): Promise
     url: '/auth/me/videos',
     method: 'get',
     params
+  })
+}
+
+export const getUserPublicProfile = (userId: number): Promise<UserPublicProfile> => {
+  return request({
+    url: `/auth/users/${userId}/info`,
+    method: 'post'
+  })
+}
+
+export const followUser = (userId: number): Promise<FollowResponse> => {
+  return request({
+    url: `/auth/users/${userId}/follow`,
+    method: 'post'
+  })
+}
+
+export const unfollowUser = (userId: number): Promise<FollowResponse> => {
+  return request({
+    url: `/auth/users/${userId}/unfollow`,
+    method: 'post'
+  })
+}
+
+export const getFollowStatus = (userId: number): Promise<FollowStatus> => {
+  return request({
+    url: `/auth/users/${userId}/follow-status`,
+    method: 'get'
+  })
+}
+
+export const getMyFollowing = (params?: {
+  skip?: number
+  limit?: number
+}): Promise<{ data: FollowUser[]; total: number; page: number; page_size: number }> => {
+  return request({
+    url: '/auth/me/following',
+    method: 'get',
+    params
+  })
+}
+
+export const getMyFollowers = (params?: {
+  skip?: number
+  limit?: number
+}): Promise<{ data: FollowUser[]; total: number; page: number; page_size: number }> => {
+  return request({
+    url: '/auth/me/followers',
+    method: 'get',
+    params
+  })
+}
+
+export const getUserFollowing = (
+  userId: number,
+  params?: { skip?: number; limit?: number }
+): Promise<{ data: FollowUser[]; total: number; page: number; page_size: number }> => {
+  return request({
+    url: `/auth/users/${userId}/following`,
+    method: 'get',
+    params
+  })
+}
+
+export const getUserFollowers = (
+  userId: number,
+  params?: { skip?: number; limit?: number }
+): Promise<{ data: FollowUser[]; total: number; page: number; page_size: number }> => {
+  return request({
+    url: `/auth/users/${userId}/followers`,
+    method: 'get',
+    params
+  })
+}
+
+export const getUserActivities = (
+  userId: number,
+  params?: { skip?: number; limit?: number }
+): Promise<ActivityItem[]> => {
+  return request({
+    url: `/auth/users/${userId}/activities`,
+    method: 'get',
+    params
+  })
+}
+
+export const getFollowingActivities = (params?: {
+  skip?: number
+  limit?: number
+}): Promise<ActivityItem[]> => {
+  return request({
+    url: '/auth/me/following/activities',
+    method: 'get',
+    params
+  })
+}
+
+export const updateBackground = (backgroundUrl: string): Promise<User> => {
+  return request({
+    url: '/auth/me/background',
+    method: 'post',
+    params: { background_url: backgroundUrl }
   })
 }

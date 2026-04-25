@@ -19,7 +19,7 @@
           <div class="pet-info-section">
             <div class="pet-header">
               <h1 class="pet-name">{{ pet.name }}</h1>
-              <div class="pet-owner">
+              <div class="pet-owner" @click="goUserProfile(pet.owner_id)" v-if="pet.owner_id">
                 <span class="owner-label">{{ t('pet.ownerLabel') }}</span>
                 <span class="owner-name">{{ pet.username }}</span>
               </div>
@@ -85,7 +85,7 @@
           <div v-else class="comments-list">
             <template v-for="comment in comments" :key="comment.id">
               <div class="comment-item">
-                <div class="comment-avatar">
+                <div class="comment-avatar" @click.stop="goUserProfile(comment.user?.id)">
                   <img 
                     :src="getAvatarUrl(comment.user?.avatar_url)" 
                     :alt="getUsername(comment.user)" 
@@ -98,7 +98,7 @@
                 </div>
                 <div class="comment-content">
                   <div class="comment-header">
-                    <span class="comment-user">{{ getUsername(comment.user) }}</span>
+                    <span class="comment-user" @click.stop="goUserProfile(comment.user?.id)">{{ getUsername(comment.user) }}</span>
                     <span class="comment-time">{{ formatDate(comment.created_at) }}</span>
                   </div>
                   <p class="comment-text">{{ comment.content }}</p>
@@ -163,7 +163,7 @@
                   :key="reply.id" 
                   class="reply-item"
                 >
-                  <div class="comment-avatar">
+                  <div class="comment-avatar" @click.stop="goUserProfile(reply.user?.id)">
                     <img 
                       :src="getAvatarUrl(reply.user?.avatar_url)" 
                       :alt="getUsername(reply.user)" 
@@ -176,10 +176,10 @@
                   </div>
                   <div class="comment-content">
                     <div class="comment-header">
-                      <span class="comment-user">{{ getUsername(reply.user) }}</span>
+                      <span class="comment-user" @click.stop="goUserProfile(reply.user?.id)">{{ getUsername(reply.user) }}</span>
                       <span v-if="reply.reply_to_user" class="reply-indicator">
                         回复
-                        <span class="reply-target-user">{{ getUsername(reply.reply_to_user) }}</span>
+                        <span class="reply-target-user" @click.stop="goUserProfile(reply.reply_to_user?.id)">{{ getUsername(reply.reply_to_user) }}</span>
                       </span>
                       <span class="comment-time">{{ formatDate(reply.created_at) }}</span>
                     </div>
@@ -400,6 +400,7 @@ const fetchPet = async () => {
       id: data.id,
       name: data.name,
       username: data.owner?.nickname || data.owner?.username || t('pet.unknownUser'),
+      owner_id: data.owner?.id,
       image: getImageUrl(data.image_url),
       description: data.description,
       likes: data.likes_count || 0,
@@ -616,6 +617,12 @@ const goLogin = () => {
   router.push('/login')
 }
 
+const goUserProfile = (userId?: number) => {
+  if (userId) {
+    router.push(`/users/${userId}`)
+  }
+}
+
 const openShareModal = () => {
   showShareModal.value = true
 }
@@ -773,6 +780,12 @@ onMounted(() => {
   flex-direction: column;
   align-items: flex-end;
   gap: 5px;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.pet-owner:hover {
+  opacity: 0.8;
 }
 
 .owner-label {

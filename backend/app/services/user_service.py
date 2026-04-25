@@ -1,4 +1,4 @@
-from typing import List, Optional, Dict, Any
+from typing import List, Optional, Dict, Any, Tuple
 from sqlalchemy.orm import Session
 from sqlalchemy import or_
 
@@ -174,6 +174,163 @@ class UserService:
         
         db.delete(user)
         db.commit()
+
+    def follow_user(
+        self,
+        db: Session,
+        follower_id: int,
+        following_id: int
+    ) -> Dict[str, Any]:
+        if follower_id == following_id:
+            raise BadRequestException("不能关注自己")
+        
+        following = self.get_by_id(db, following_id)
+        if not following:
+            raise NotFoundException("用户不存在")
+        
+        success = user_repository.follow_user(db, follower_id, following_id)
+        
+        if not success:
+            raise ConflictException("已经关注了该用户")
+        
+        return {
+            "success": True,
+            "message": "关注成功",
+            "following": {
+                "id": following.id,
+                "username": following.username,
+                "nickname": following.nickname,
+                "avatar_url": following.avatar_url,
+                "follower_count": following.follower_count or 0
+            }
+        }
+
+    def unfollow_user(
+        self,
+        db: Session,
+        follower_id: int,
+        following_id: int
+    ) -> Dict[str, Any]:
+        following = self.get_by_id(db, following_id)
+        
+        success = user_repository.unfollow_user(db, follower_id, following_id)
+        
+        if not success:
+            raise NotFoundException("未关注该用户")
+        
+        return {
+            "success": True,
+            "message": "取消关注成功",
+            "following": {
+                "id": following_id,
+                "follower_count": following.follower_count - 1 if following else 0
+            }
+        }
+
+    def check_follow(
+        self,
+        db: Session,
+        follower_id: int,
+        following_id: int
+    ) -> Dict[str, Any]:
+        is_following = user_repository.is_following(db, follower_id, following_id)
+        return {
+            "is_following": is_following
+        }
+
+    def get_following_list(
+        self,
+        db: Session,
+        user_id: int,
+        skip: int = 0,
+        limit: int = 20
+    ) -> Tuple[List[Dict[str, Any]], int]:
+        users, total = user_repository.get_following_list(db, user_id, skip, limit)
+        
+        result = []
+        for user in users:
+            result.append({
+                "id": user.id,
+                "username": user.username,
+                "nickname": user.nickname,
+                "avatar_url": user.avatar_url,
+                "bio": user.bio,
+                "following_count": user.following_count or 0,
+                "follower_count": user.follower_count or 0
+            })
+        
+        return result, total
+
+    def get_follower_list(
+        self,
+        db: Session,
+        user_id: int,
+        current_user_id: Optional[int] = None,
+        skip: int = 0,
+        limit: int = 20
+    ) -> Tuple[List[Dict[str, Any]], int]:
+        users, total = user_repository.get_follower_list(db, user_id, skip, limit)
+        
+        result = []
+        for user in users:
+            is_following = False
+            if current_user_id:
+                is_following = user_repository.is_following(db, current_user_id, user.id)
+            
+            result.append({
+                "id": user.id,
+                "username": user.username,
+                "nickname": user.nickname,
+                "avatar_url": user.avatar_url,
+                "bio": user.bio,
+                "following_count": user.following_count or 0,
+                "follower_count": user.follower_count or 0,
+                "is_following": is_following
+            })
+        
+        return result, total
+
+    def get_user_public_info(
+        self,
+        db: Session,
+        user_id: int,
+        current_user_id: Optional[int] = None
+    ) -> Optional[Dict[str, Any]]:
+        return user_repository.get_user_public_info(db, user_id, current_user_id)
+
+    def get_user_activities(
+        self,
+        db: Session,
+        user_id: int,
+        skip: int = 0,
+        limit: int = 20
+    ) -> List[Dict[str, Any]]:
+        return user_repository.get_user_activities(db, user_id, skip, limit)
+
+    def get_following_activities(
+        self,
+        db: Session,
+        user_id: int,
+        skip: int = 0,
+        limit: int = 20
+    ) -> List[Dict[str, Any]]:
+        return user_repository.get_following_activities(db, user_id, skip, limit)
+
+    def update_background(
+        self,
+        db: Session,
+        user_id: int,
+        background_url: str
+    ) -> User:
+        user = self.get_by_id(db, user_id)
+        if not user:
+            raise NotFoundException("用户不存在")
+        
+        user.background_url = background_url
+        db.commit()
+        db.refresh(user)
+        
+        return user
 
 
 user_service = UserService()

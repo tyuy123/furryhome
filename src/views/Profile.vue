@@ -1,7 +1,30 @@
 <template>
   <div class="profile-page">
     <div class="profile-container">
-      <div class="profile-header">
+      <div class="profile-header" :style="headerStyle">
+        <div class="profile-background" v-if="userStore.userInfo?.background_url || defaultBackground">
+          <img 
+            v-if="userStore.userInfo?.background_url" 
+            :src="getImageUrl(userStore.userInfo.background_url)" 
+            :alt="'背景图'" 
+            class="background-img" 
+          />
+          <div v-else class="default-background"></div>
+          <div class="background-overlay" @click="triggerBackgroundUpload">
+            <span class="camera-icon">📷</span>
+            <span class="change-text">更换背景</span>
+          </div>
+        </div>
+        <div class="default-background" v-else></div>
+        
+        <input 
+          type="file" 
+          ref="backgroundInputRef" 
+          accept="image/*" 
+          @change="handleBackgroundChange" 
+          style="display: none;" 
+        />
+        
         <div class="avatar-section">
           <div class="avatar-wrapper">
             <img 
@@ -32,9 +55,17 @@
           <p class="user-tagline" v-if="userStore.userInfo?.tagline">「{{ userStore.userInfo?.tagline }}」</p>
           <p class="user-bio" v-if="userStore.userInfo?.bio">{{ userStore.userInfo?.bio }}</p>
           <div class="user-stats">
-            <div class="stat-item">
+            <div class="stat-item" @click="goUserContent">
               <span class="stat-value">{{ pets.length + videos.length }}</span>
               <span class="stat-label">发布内容</span>
+            </div>
+            <div class="stat-item" @click="goFollowing">
+              <span class="stat-value">{{ followingCount }}</span>
+              <span class="stat-label">关注</span>
+            </div>
+            <div class="stat-item" @click="goFollowers">
+              <span class="stat-value">{{ followerCount }}</span>
+              <span class="stat-label">粉丝</span>
             </div>
             <div class="stat-item" @click="goOrders">
               <span class="stat-value">{{ orderCount }}</span>
@@ -320,7 +351,14 @@ import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import PetCard from '@/components/PetCard.vue'
 import VideoCard from '@/components/VideoCard.vue'
-import { updateProfile, getMyPets, getMyVideos, sendCode, changePhone } from '@/api/auth'
+import { 
+  updateProfile, 
+  getMyPets, 
+  getMyVideos, 
+  sendCode, 
+  changePhone,
+  updateBackground
+} from '@/api/auth'
 import { getImageUrl } from '@/utils'
 import { provinces } from '@/data/regions'
 import request from '@/utils/request'
@@ -332,12 +370,14 @@ const userStore = useUserStore()
 const activeTab = ref<'edit' | 'pets' | 'videos'>('edit')
 const saving = ref(false)
 const uploadingAvatar = ref(false)
+const uploadingBackground = ref(false)
 const loadingPets = ref(false)
 const loadingVideos = ref(false)
 const pets = ref<Pet[]>([])
 const videos = ref<Video[]>([])
 const orderCount = ref(0)
 const avatarInputRef = ref<HTMLInputElement | null>(null)
+const backgroundInputRef = ref<HTMLInputElement | null>(null)
 const phoneError = ref<string>('')
 const originalPhone = ref<string>('')
 const phoneVerifyCode = ref<string>('')
@@ -354,6 +394,23 @@ const selectedDistrict = ref('')
 
 const currentCities = ref<{ value: string; label: string; districts: string[] }[]>([])
 const currentDistricts = ref<string[]>([])
+
+const defaultBackground = 'linear-gradient(135deg, #fffaf0 0%, #fff8e6 50%, #ffe4b5 100%)'
+
+const headerStyle = computed(() => {
+  if (userStore.userInfo?.background_url) {
+    return {}
+  }
+  return { background: defaultBackground }
+})
+
+const followingCount = computed(() => {
+  return userStore.userInfo?.following_count || 0
+})
+
+const followerCount = computed(() => {
+  return userStore.userInfo?.follower_count || 0
+})
 
 const editForm = reactive<UserUpdateParams>({
   nickname: '',
@@ -447,16 +504,20 @@ const triggerAvatarUpload = () => {
   avatarInputRef.value?.click()
 }
 
-const uploadAvatar = async (file: File): Promise<string | null> => {
+const triggerBackgroundUpload = () => {
+  backgroundInputRef.value?.click()
+}
+
+const uploadImage = async (file: File, type: 'avatar' | 'background'): Promise<string | null> => {
   const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp']
   if (!allowedTypes.includes(file.type)) {
     alert('不支持的图片格式，请上传 JPG、PNG、GIF 或 WebP 格式的图片')
     return null
   }
   
-  const maxSize = 2 * 1024 * 1024
+  const maxSize = type === 'background' ? 5 * 1024 * 1024 : 2 * 1024 * 1024
   if (file.size > maxSize) {
-    alert('图片大小超过限制，最大允许 2MB')
+    alert(`图片大小超过限制，最大允许 ${maxSize / 1024 / 1024}MB`)
     return null
   }
   
@@ -476,7 +537,7 @@ const uploadAvatar = async (file: File): Promise<string | null> => {
     const result = response as unknown as { image_url?: string; url?: string }
     return result.image_url || result.url || null
   } catch (error) {
-    console.error('Avatar upload failed:', error)
+    console.error('Image upload failed:', error)
     return null
   }
 }
@@ -493,7 +554,7 @@ const handleAvatarChange = async (e: Event) => {
   
   uploadingAvatar.value = true
   try {
-    const imageUrl = await uploadAvatar(file)
+    const imageUrl = await uploadImage(file, 'avatar')
     if (imageUrl) {
       try {
         const result = await updateProfile({ avatar_url: imageUrl })
@@ -506,6 +567,35 @@ const handleAvatarChange = async (e: Event) => {
     }
   } finally {
     uploadingAvatar.value = false
+    input.value = ''
+  }
+}
+
+const handleBackgroundChange = async (e: Event) => {
+  const input = e.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file) return
+  
+  if (!confirm('确定要更换背景图吗？')) {
+    input.value = ''
+    return
+  }
+  
+  uploadingBackground.value = true
+  try {
+    const imageUrl = await uploadImage(file, 'background')
+    if (imageUrl) {
+      try {
+        const result = await updateBackground(imageUrl)
+        userStore.setUserInfo(result)
+        alert('背景图更新成功！')
+      } catch (error) {
+        console.error('Update background failed:', error)
+        alert('背景图上传成功，但保存失败，请稍后再试')
+      }
+    }
+  } finally {
+    uploadingBackground.value = false
     input.value = ''
   }
 }
@@ -697,6 +787,24 @@ const fetchMyVideos = async () => {
   }
 }
 
+const goUserContent = () => {
+  if (pets.value.length > 0) {
+    activeTab.value = 'pets'
+  } else if (videos.value.length > 0) {
+    activeTab.value = 'videos'
+  } else {
+    alert('还没有发布内容，快去上传吧！')
+  }
+}
+
+const goFollowing = () => {
+  router.push('/social/following')
+}
+
+const goFollowers = () => {
+  router.push('/social/followers')
+}
+
 const goPetDetail = (petId: number) => {
   router.push(`/pets/${petId}`)
 }
@@ -734,7 +842,7 @@ onMounted(() => {
 .profile-page {
   min-height: 100vh;
   background: linear-gradient(135deg, #fffaf0 0%, #fff8e6 50%, #ffe4b5 100%);
-  padding: 30px;
+  padding: 0;
 }
 
 .profile-container {
@@ -744,19 +852,68 @@ onMounted(() => {
 
 .profile-header {
   display: flex;
-  gap: 40px;
+  flex-direction: column;
   background: white;
-  border-radius: 20px;
-  padding: 40px;
+  border-radius: 0 0 20px 20px;
   margin-bottom: 30px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-  border: 3px solid #f5deb3;
+  border: none;
+  overflow: hidden;
+  position: relative;
+}
+
+.profile-background {
+  width: 100%;
+  height: 200px;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.background-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.default-background {
+  width: 100%;
+  height: 200px;
+  background: linear-gradient(135deg, #add8e6 0%, #87ceeb 50%, #6bb3d9 100%);
+}
+
+.background-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.profile-background:hover .background-overlay {
+  opacity: 1;
+}
+
+.change-text {
+  font-size: 0.85rem;
+  color: white;
 }
 
 .avatar-section {
   display: flex;
   flex-direction: column;
   align-items: center;
+  position: relative;
+  margin-top: -60px;
+  z-index: 10;
 }
 
 .avatar-wrapper {
@@ -765,7 +922,8 @@ onMounted(() => {
   height: 120px;
   border-radius: 50%;
   overflow: hidden;
-  border: 4px solid #ffdab9;
+  border: 4px solid #fff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   cursor: pointer;
   transition: all 0.3s ease;
 }
@@ -820,37 +978,36 @@ onMounted(() => {
   font-size: 1.5rem;
 }
 
-.change-text {
-  font-size: 0.75rem;
-  color: white;
-}
-
 .user-info-section {
   flex: 1;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 10px;
+  padding: 20px 30px 30px;
 }
 
 .user-name {
-  font-size: 2rem;
+  font-size: 1.5rem;
   font-weight: bold;
   color: #5c3a21;
   margin: 0;
 }
 
 .user-tagline {
-  font-size: 1rem;
+  font-size: 0.95rem;
   color: #87ceeb;
   font-style: italic;
   margin: 0;
 }
 
 .user-bio {
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   color: #8b7355;
   margin: 0;
   line-height: 1.6;
+  text-align: center;
+  max-width: 600px;
 }
 
 .user-stats {
@@ -864,6 +1021,7 @@ onMounted(() => {
 .stat-item {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 5px;
   cursor: pointer;
   transition: transform 0.3s ease;
@@ -890,6 +1048,7 @@ onMounted(() => {
   overflow: hidden;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
   border: 3px solid #f5deb3;
+  margin: 0 20px 20px;
 }
 
 .tab-nav {
@@ -1230,19 +1389,35 @@ onMounted(() => {
 }
 
 @media (max-width: 768px) {
-  .profile-page {
-    padding: 15px;
+  .profile-content {
+    margin: 0 10px 10px;
   }
   
-  .profile-header {
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    padding: 30px 20px;
+  .profile-background {
+    height: 150px;
+  }
+  
+  .default-background {
+    height: 150px;
+  }
+  
+  .avatar-section {
+    margin-top: -50px;
+  }
+  
+  .avatar-wrapper {
+    width: 100px;
+    height: 100px;
+  }
+  
+  .user-info-section {
+    padding: 15px 20px 25px;
   }
   
   .user-stats {
+    flex-wrap: wrap;
     justify-content: center;
+    gap: 20px;
   }
   
   .tab-nav {
