@@ -101,10 +101,11 @@ class CaptchaService:
     def create_captcha(self, purpose: str = "login") -> Tuple[str, str]:
         captcha_id, code, image_data = self.generate_captcha()
         
-        log_debug(f"[Captcha] 生成验证码: id={captcha_id[:16]}..., code={code}")
+        log_info(f"[Captcha] 生成验证码: id={captcha_id[:16]}..., code={code}, purpose={purpose}")
         
         if cache_manager.is_enabled:
             key = self.get_captcha_key(captcha_id)
+            log_debug(f"[Captcha] 存储到 Redis: key={key}, code={code}")
             cache_manager.set(key, code, CAPTCHA_TTL)
         else:
             log_warning("[Captcha] Redis 未启用，验证码存储可能不可靠")
@@ -128,9 +129,14 @@ class CaptchaService:
         stored_code = cache_manager.get(key)
         
         if not stored_code:
+            log_debug(f"[Captcha] 验证码不存在或已过期: key={key}")
             return False, "验证码已过期或不存在"
         
-        if stored_code.upper() != user_code_upper:
+        stored_code_str = stored_code.decode('utf-8') if isinstance(stored_code, bytes) else str(stored_code)
+        
+        log_debug(f"[Captcha] 验证: user_code={user_code_upper}, stored_code={stored_code_str}")
+        
+        if stored_code_str.upper() != user_code_upper:
             return False, "验证码错误"
         
         cache_manager.delete(key)

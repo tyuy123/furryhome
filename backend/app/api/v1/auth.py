@@ -206,7 +206,12 @@ def login_with_captcha(
     data: CaptchaLogin,
     db: Session = Depends(get_db)
 ):
+    from app.core.logger import log_info, log_debug
+    log_info(f"[Login-Captcha] 收到登录请求: username={data.username}, captcha_id={data.captcha_id[:20] if data.captcha_id else None}..., captcha_code={data.captcha_code}")
+    
     valid, msg = captcha_service.verify_captcha(data.captcha_id, data.captcha_code)
+    log_debug(f"[Login-Captcha] 验证码验证结果: valid={valid}, msg={msg}")
+    
     if not valid:
         raise BadRequestException(msg)
     

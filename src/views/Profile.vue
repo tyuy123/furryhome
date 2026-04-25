@@ -54,6 +54,38 @@
           <h1 class="user-name">{{ userStore.nickname || userStore.username }}</h1>
           <p class="user-tagline" v-if="userStore.userInfo?.tagline">「{{ userStore.userInfo?.tagline }}」</p>
           <p class="user-bio" v-if="userStore.userInfo?.bio">{{ userStore.userInfo?.bio }}</p>
+          
+          <div class="points-section" v-if="checkInStatus">
+            <div class="points-display">
+              <div class="points-item">
+                <span class="points-icon">⭐</span>
+                <span class="points-value">{{ checkInStatus.current_points }}</span>
+                <span class="points-label">当前积分</span>
+              </div>
+              <div class="points-item">
+                <span class="points-icon">🏆</span>
+                <span class="points-value">{{ checkInStatus.streak_days }}</span>
+                <span class="points-label">连续签到</span>
+              </div>
+            </div>
+            
+            <div class="check-in-area">
+              <button 
+                class="btn-check-in"
+                :class="{ 'checked-in': checkInStatus.today_checked }"
+                @click="handleCheckIn"
+                :disabled="checkInStatus.today_checked || checkingIn"
+              >
+                <span v-if="checkingIn">签到中...</span>
+                <span v-else-if="checkInStatus.today_checked">✓ 今日已签到</span>
+                <span v-else>📅 每日签到 (+100积分)</span>
+              </button>
+              <button class="btn-points-mall" @click="goPointsMall">
+                🛒 积分商城
+              </button>
+            </div>
+          </div>
+          
           <div class="user-stats">
             <div class="stat-item" @click="goUserContent">
               <span class="stat-value">{{ pets.length + videos.length }}</span>
@@ -359,10 +391,14 @@ import {
   changePhone,
   updateBackground
 } from '@/api/auth'
+import {
+  getCheckInStatus,
+  checkIn
+} from '@/api/points'
 import { getImageUrl } from '@/utils'
 import { provinces } from '@/data/regions'
 import request from '@/utils/request'
-import type { UserUpdateParams, Pet, Video } from '@/types'
+import type { UserUpdateParams, Pet, Video, CheckInStatus } from '@/types'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -387,6 +423,9 @@ const phoneVerifyError = ref<string>('')
 const phoneEditMode = ref<boolean>(false)
 const phoneCodeSent = ref<boolean>(false)
 let phoneCountdownTimer: number | null = null
+
+const checkInStatus = ref<CheckInStatus | null>(null)
+const checkingIn = ref(false)
 
 const selectedProvince = ref('')
 const selectedCity = ref('')
@@ -825,6 +864,37 @@ const goHome = () => {
   router.push('/')
 }
 
+const goPointsMall = () => {
+  router.push('/points-mall')
+}
+
+const fetchCheckInStatus = async () => {
+  try {
+    const status = await getCheckInStatus()
+    checkInStatus.value = status
+  } catch (error) {
+    console.error('Failed to fetch check-in status:', error)
+  }
+}
+
+const handleCheckIn = async () => {
+  if (checkingIn.value || checkInStatus.value?.today_checked) {
+    return
+  }
+  
+  checkingIn.value = true
+  try {
+    const result = await checkIn()
+    checkInStatus.value = result.status
+    alert(`签到成功！获得 100 积分，当前积分: ${result.status.current_points}`)
+  } catch (error) {
+    console.error('Check-in failed:', error)
+    alert('签到失败，请稍后重试')
+  } finally {
+    checkingIn.value = false
+  }
+}
+
 watch(() => activeTab.value, (newTab) => {
   if (newTab === 'pets' && pets.value.length === 0) {
     fetchMyPets()
@@ -835,6 +905,7 @@ watch(() => activeTab.value, (newTab) => {
 
 onMounted(() => {
   resetForm()
+  fetchCheckInStatus()
 })
 </script>
 
@@ -1008,6 +1079,94 @@ onMounted(() => {
   line-height: 1.6;
   text-align: center;
   max-width: 600px;
+}
+
+.points-section {
+  width: 100%;
+  max-width: 500px;
+  margin-top: 10px;
+  padding: 15px 20px;
+  background: linear-gradient(135deg, #fff8e6 0%, #fffaf0 50%, #ffe4b5 100%);
+  border-radius: 12px;
+  border: 2px solid #f5deb3;
+}
+
+.points-display {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  margin-bottom: 15px;
+}
+
+.points-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.points-icon {
+  font-size: 1.5rem;
+}
+
+.points-value {
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: #ff8c00;
+}
+
+.points-label {
+  font-size: 0.85rem;
+  color: #8b7355;
+}
+
+.check-in-area {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+}
+
+.btn-check-in {
+  padding: 10px 24px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: white;
+  background: linear-gradient(135deg, #ff8c00 0%, #ff6b35 100%);
+  border: none;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-check-in:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(255, 140, 0, 0.4);
+}
+
+.btn-check-in:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-check-in.checked-in {
+  background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+}
+
+.btn-points-mall {
+  padding: 10px 24px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #5c3a21;
+  background: linear-gradient(135deg, #add8e6 0%, #87ceeb 100%);
+  border: none;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-points-mall:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(135, 206, 235, 0.4);
 }
 
 .user-stats {

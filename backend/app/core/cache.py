@@ -87,7 +87,11 @@ class CacheManager:
 
     def _deserialize(self, data: bytes) -> Any:
         try:
-            return json.loads(data.decode('utf-8'))
+            decoded = data.decode('utf-8')
+            try:
+                return json.loads(decoded)
+            except json.JSONDecodeError:
+                return decoded
         except Exception:
             return None
 

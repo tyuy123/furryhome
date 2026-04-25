@@ -42,8 +42,33 @@ async def lifespan(app: FastAPI):
     try:
         system_setting_service.init_default_settings(db)
         setting_manager.refresh_from_db(db)
+        
+        from app.models import PointsProduct
+        from init_points_products import INITIAL_PRODUCTS
+        existing_count = db.query(PointsProduct).count()
+        
+        if existing_count == 0:
+            log_info("正在初始化积分商品数据...")
+            for product_data in INITIAL_PRODUCTS:
+                product = PointsProduct(
+                    name=product_data["name"],
+                    image_url=product_data["image_url"],
+                    description=product_data["description"],
+                    points_price=product_data["points_price"],
+                    stock=product_data["stock"],
+                    category=product_data["category"],
+                    is_featured=product_data["is_featured"],
+                    sort_order=product_data["sort_order"]
+                )
+                db.add(product)
+            db.commit()
+            log_info(f"成功初始化 {len(INITIAL_PRODUCTS)} 个积分商品")
+        else:
+            log_info(f"积分商品已存在 ({existing_count} 个)，跳过初始化")
+            
     except Exception as e:
-        print(f"Warning: Failed to refresh settings from database: {e}")
+        log_info(f"Warning: Failed to initialize: {e}")
+        db.rollback()
     finally:
         db.close()
     

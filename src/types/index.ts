@@ -438,3 +438,74 @@ export interface MessageParams {
   conversation_id?: number
   user_id?: number
 }
+
+export interface CheckInStatus {
+  today_checked: boolean
+  current_points: number
+  total_points: number
+  streak_days: number
+  last_check_in: string | null
+}
+
+export interface CheckInRecord {
+  id: number
+  user_id: number
+  check_in_date: string
+  points_earned: number
+  streak_days: number
+  created_at: string
+}
+
+export interface PointsRecord {
+  id: number
+  user_id: number
+  points: number
+  balance_before: number
+  balance_after: number
+  type: string
+  description: string | null
+  created_at: string
+}
+
+export interface PointsProduct {
+  id: number
+  name: string
+  image_url: string
+  description: string | null
+  points_price: number
+  stock: number
+  sales_count: number
+  category: string
+  is_active: boolean
+  is_featured: boolean
+  sort_order: number
+  created_at: string
+  updated_at: string | null
+}
+
+export interface PointsOrder {
+  id: number
+  order_no: string
+  user_id: number
+  product_id: number
+  product_name: string | null
+  product_image: string | null
+  points_spent: number
+  quantity: number
+  status: string
+  contact_name: string | null
+  contact_phone: string | null
+  address: string | null
+  remark: string | null
+  created_at: string
+  updated_at: string | null
+}
+
+export interface ExchangeParams {
+  product_id: number
+  quantity: number
+  contact_name?: string
+  contact_phone?: string
+  address?: string
+  remark?: string
+}

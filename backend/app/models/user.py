@@ -21,6 +21,8 @@ class User(Base):
     district = Column(String(50))
     address = Column(String(255))
     tagline = Column(String(100))
+    points = Column(Integer, default=0)
+    total_points = Column(Integer, default=0)
     following_count = Column(Integer, default=0)
     follower_count = Column(Integer, default=0)
     is_active = Column(Boolean, default=True)
@@ -35,6 +37,9 @@ class User(Base):
     videos = relationship("PetVideo", back_populates="user", foreign_keys="PetVideo.user_id", cascade="all, delete-orphan")
     video_likes = relationship("VideoLike", back_populates="user", cascade="all, delete-orphan")
     video_comments = relationship("VideoComment", back_populates="user", foreign_keys="VideoComment.user_id", cascade="all, delete-orphan")
+    check_in_records = relationship("CheckInRecord", back_populates="user", cascade="all, delete-orphan")
+    points_records = relationship("PointsRecord", back_populates="user", cascade="all, delete-orphan")
+    points_orders = relationship("PointsOrder", back_populates="user", cascade="all, delete-orphan")
 
     following = relationship(
         "UserFollow",

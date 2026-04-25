@@ -140,6 +140,12 @@ const routes: RouteRecordRaw[] = [
     name: 'Messages',
     component: () => import('@/views/Messages.vue'),
     meta: { title: '私信', requiresAuth: true }
+  },
+  {
+    path: '/points-mall',
+    name: 'PointsMall',
+    component: () => import('@/views/PointsMall.vue'),
+    meta: { title: '积分商城', requiresAuth: true }
   }
 ]
 

@@ -121,6 +121,10 @@
                 <span class="dropdown-icon">📦</span>
                 <span>{{ t('nav.orders') }}</span>
               </div>
+              <div class="dropdown-item" @click="goPointsMall">
+                <span class="dropdown-icon">⭐</span>
+                <span>积分商城</span>
+              </div>
               <div class="dropdown-divider"></div>
               <div class="dropdown-item logout-item" @click="handleLogout">
                 <span class="dropdown-icon">🚪</span>
@@ -232,6 +236,11 @@ const goMyVideos = () => {
 const goVideoUpload = () => {
   isDropdownOpen.value = false
   router.push('/video-upload')
+}
+
+const goPointsMall = () => {
+  isDropdownOpen.value = false
+  router.push('/points-mall')
 }
 
 const handleDropdownHover = (isEnter: boolean) => {
