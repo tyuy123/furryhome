@@ -509,3 +509,43 @@ export interface ExchangeParams {
   address?: string
   remark?: string
 }
+
+export interface ProductReview {
+  id: number
+  order_id: number
+  product_id: number
+  user_id: number
+  rating: number
+  content: string | null
+  images: string | null
+  is_anonymous: boolean
+  like_count: number
+  reply_count: number
+  is_visible: boolean
+  created_at: string
+  updated_at: string | null
+  user_nickname: string | null
+  user_avatar: string | null
+  product_name: string | null
+  product_image: string | null
+}
+
+export interface ReviewCreateParams {
+  order_id: number
+  rating: number
+  content?: string
+  images?: string
+  is_anonymous?: boolean
+}
+
+export interface ProductRatingStats {
+  average_rating: number
+  total_count: number
+  rating_distribution: {
+    '1': number
+    '2': number
+    '3': number
+    '4': number
+    '5': number
+  }
+}

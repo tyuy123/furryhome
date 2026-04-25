@@ -28,6 +28,7 @@ class Order(Base):
     completed_at = Column(DateTime)
     
     is_active = Column(Boolean, default=True)
+    is_reviewed = Column(Boolean, default=False)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 

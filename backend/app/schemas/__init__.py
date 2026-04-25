@@ -24,6 +24,13 @@ from app.schemas.message import (
     MessagePublic, MessagePublicWithUsers,
     MessageConversationPublic, ConversationDetail
 )
+from app.schemas.points import (
+    CheckInStatus, CheckInResponse, PointsRecordResponse,
+    PointsProductResponse, PointsOrderCreate, PointsOrderResponse
+)
+from app.schemas.review import (
+    ReviewCreate, ReviewResponse, ProductRatingStats
+)
 
 __all__ = [
     "UserBase", "UserCreate", "UserLogin", "UserUpdate",
@@ -37,5 +44,8 @@ __all__ = [
     "VideoResponse", "VideoPublic", "VideoUploadResponse",
     "MessageCreate", "MessageSendRequest", "MessageReplyRequest",
     "MessagePublic", "MessagePublicWithUsers",
-    "MessageConversationPublic", "ConversationDetail"
+    "MessageConversationPublic", "ConversationDetail",
+    "CheckInStatus", "CheckInResponse", "PointsRecordResponse",
+    "PointsProductResponse", "PointsOrderCreate", "PointsOrderResponse",
+    "ReviewCreate", "ReviewResponse", "ProductRatingStats"
 ]

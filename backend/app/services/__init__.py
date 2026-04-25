@@ -10,6 +10,7 @@ from app.services.video_service import video_service
 from app.services.message_service import message_service
 from app.services.captcha_service import captcha_service
 from app.services.points_service import points_service
+from app.services.review_service import review_service
 
 __all__ = [
     "auth_service",
@@ -23,5 +24,6 @@ __all__ = [
     "video_service",
     "message_service",
     "captcha_service",
-    "points_service"
+    "points_service",
+    "review_service"
 ]

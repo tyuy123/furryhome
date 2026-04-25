@@ -26,6 +26,20 @@
           
           <div class="product-price-section">
             <span class="product-price">¥{{ formatPrice(product.price) }}</span>
+            
+            <div class="rating-summary" v-if="ratingStats.total_count > 0">
+              <div class="stars-small">
+                <span 
+                  v-for="star in 5" 
+                  :key="star"
+                  class="star-small"
+                  :class="{ 'active': star <= Math.round(ratingStats.average_rating) }"
+                >
+                  ★
+                </span>
+              </div>
+              <span class="rating-count">{{ ratingStats.total_count }} 条评价</span>
+            </div>
           </div>
           
           <div class="product-description" v-if="product.description">
@@ -53,6 +67,115 @@
         </div>
       </div>
       
+      <div class="reviews-section" v-if="product.id">
+        <div class="section-header">
+          <h2 class="section-title">用户评价</h2>
+          <div class="rating-stats-card" v-if="ratingStats.total_count > 0">
+            <div class="big-rating">
+              <span class="rating-number">{{ ratingStats.average_rating }}</span>
+              <div class="stars-big">
+                <span 
+                  v-for="star in 5" 
+                  :key="star"
+                  class="star-big"
+                  :class="{ 'active': star <= Math.round(ratingStats.average_rating) }"
+                >
+                  ★
+                </span>
+              </div>
+              <span class="total-count">{{ ratingStats.total_count }} 条评价</span>
+            </div>
+            <div class="rating-distribution">
+              <div 
+                v-for="(count, rating) in ratingStats.rating_distribution" 
+                :key="rating"
+                class="rating-bar-row"
+              >
+                <span class="rating-label">{{ rating }}星</span>
+                <div class="rating-bar">
+                  <div 
+                    class="rating-bar-fill" 
+                    :style="{ width: ratingStats.total_count > 0 ? (count / ratingStats.total_count * 100) + '%' : '0%' }"
+                  ></div>
+                </div>
+                <span class="rating-count">{{ count }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div v-if="reviewsLoading" class="reviews-loading">
+          <div class="loading-spinner small"></div>
+          <p>加载评价中...</p>
+        </div>
+        
+        <div v-else-if="reviews.length === 0" class="no-reviews">
+          <div class="no-reviews-icon">💬</div>
+          <p class="no-reviews-text">暂无评价，快来发表第一条评价吧！</p>
+        </div>
+        
+        <div v-else class="reviews-list">
+          <div v-for="review in reviews" :key="review.id" class="review-card">
+            <div class="review-header">
+              <div class="reviewer-info">
+                <div class="reviewer-avatar">
+                  <img 
+                    v-if="review.user_avatar && !review.is_anonymous" 
+                    :src="review.user_avatar" 
+                    :alt="review.user_nickname" 
+                    class="avatar-img" 
+                  />
+                  <span v-else class="avatar-placeholder">
+                    {{ review.is_anonymous ? '匿' : (review.user_nickname?.charAt(0) || '用') }}
+                  </span>
+                </div>
+                <div class="reviewer-details">
+                  <span class="reviewer-name">
+                    {{ review.is_anonymous ? '匿名用户' : (review.user_nickname || '用户') }}
+                  </span>
+                  <span class="review-date">{{ formatDate(review.created_at) }}</span>
+                </div>
+              </div>
+              <div class="review-rating">
+                <span 
+                  v-for="star in 5" 
+                  :key="star"
+                  class="star-review"
+                  :class="{ 'active': star <= review.rating }"
+                >
+                  ★
+                </span>
+              </div>
+            </div>
+            
+            <div class="review-content" v-if="review.content">
+              <p class="review-text">{{ review.content }}</p>
+            </div>
+            
+            <div class="review-images" v-if="review.images">
+              <img 
+                v-for="(img, idx) in review.images.split(',')" 
+                :key="idx"
+                :src="img.trim()" 
+                :alt="`评价图片${idx + 1}" 
+                class="review-image"
+              />
+            </div>
+          </div>
+        </div>
+        
+        <div v-if="reviews.length > 0 && hasMoreReviews" class="load-more-section">
+          <button 
+            class="btn-load-more" 
+            @click="loadMoreReviews"
+            :disabled="loadingMoreReviews"
+          >
+            <span v-if="loadingMoreReviews">加载中...</span>
+            <span v-else>加载更多</span>
+          </button>
+        </div>
+      </div>
+      
       <div v-else class="not-found">
         <div class="not-found-icon">😿</div>
         <p class="not-found-text">商品不存在</p>
@@ -62,14 +185,16 @@
   </div>
 </template>
 
-<script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+<script setup lang="ts">
+import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useCartStore } from '@/stores/cart'
 import { useUserStore } from '@/stores/user'
 import { getProductById } from '@/api/product'
 import { createOrder } from '@/api/order'
-import { getImageUrl, formatPrice } from '@/utils'
+import { getProductReviews, getProductRatingStats } from '@/api/review'
+import { getImageUrl, formatPrice, formatDate } from '@/utils'
+import type { ProductReview, ProductRatingStats } from '@/types'
 
 const route = useRoute()
 const router = useRouter()
@@ -77,9 +202,22 @@ const cartStore = useCartStore()
 const userStore = useUserStore()
 
 const productId = computed(() => parseInt(route.params.id) || 0)
-const product = ref({})
+const product = ref<any>({})
 const quantity = ref(1)
 const loading = ref(false)
+
+const reviews = ref<ProductReview[]>([])
+const reviewsLoading = ref(false)
+const loadingMoreReviews = ref(false)
+const hasMoreReviews = ref(true)
+const reviewsPage = ref(1)
+const reviewsPageSize = 10
+
+const ratingStats = ref<ProductRatingStats>({
+  average_rating: 0,
+  total_count: 0,
+  rating_distribution: { '1': 0, '2': 0, '3': 0, '4': 0, '5': 0 }
+})
 
 const fetchProduct = async () => {
   if (!productId.value) return
@@ -102,6 +240,61 @@ const fetchProduct = async () => {
   } finally {
     loading.value = false
   }
+}
+
+const fetchRatingStats = async () => {
+  if (!productId.value) return
+  
+  try {
+    const stats = await getProductRatingStats(productId.value)
+    ratingStats.value = stats
+  } catch (error) {
+    console.error('Failed to fetch rating stats:', error)
+  }
+}
+
+const fetchReviews = async (isLoadMore = false) => {
+  if (!productId.value) return
+  
+  if (isLoadMore) {
+    loadingMoreReviews.value = true
+  } else {
+    reviewsLoading.value = true
+    reviewsPage.value = 1
+    hasMoreReviews.value = true
+  }
+  
+  try {
+    const data = await getProductReviews(productId.value, {
+      page: reviewsPage.value,
+      page_size: reviewsPageSize
+    })
+    
+    const reviewList = data || []
+    
+    if (isLoadMore) {
+      reviews.value = [...reviews.value, ...reviewList]
+    } else {
+      reviews.value = reviewList
+    }
+    
+    if (reviewList.length < reviewsPageSize) {
+      hasMoreReviews.value = false
+    }
+  } catch (error) {
+    console.error('Failed to fetch reviews:', error)
+    if (!isLoadMore) {
+      reviews.value = []
+    }
+  } finally {
+    reviewsLoading.value = false
+    loadingMoreReviews.value = false
+  }
+}
+
+const loadMoreReviews = async () => {
+  reviewsPage.value++
+  await fetchReviews(true)
 }
 
 const goBack = () => {
@@ -149,6 +342,8 @@ const handleBuyNow = async () => {
 
 onMounted(() => {
   fetchProduct()
+  fetchRatingStats()
+  fetchReviews()
 })
 </script>
 
@@ -204,6 +399,11 @@ onMounted(() => {
   animation: spin 1s linear infinite;
 }
 
+.loading-spinner.small {
+  width: 24px;
+  height: 24px;
+}
+
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
@@ -212,6 +412,7 @@ onMounted(() => {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 50px;
+  margin-bottom: 50px;
 }
 
 .product-gallery {
@@ -260,6 +461,32 @@ onMounted(() => {
   font-size: 2rem;
   color: #ff6b6b;
   font-weight: bold;
+  margin-right: 20px;
+}
+
+.rating-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stars-small {
+  display: flex;
+  gap: 2px;
+}
+
+.star-small {
+  font-size: 1rem;
+  color: #ddd;
+}
+
+.star-small.active {
+  color: #ffd700;
+}
+
+.rating-count {
+  font-size: 0.9rem;
+  color: #8b7355;
 }
 
 .product-description {
@@ -404,10 +631,278 @@ onMounted(() => {
   box-shadow: 0 5px 15px rgba(173, 216, 230, 0.4);
 }
 
+.reviews-section {
+  margin-top: 50px;
+  padding-top: 30px;
+  border-top: 2px solid #f5deb3;
+}
+
+.section-header {
+  margin-bottom: 25px;
+}
+
+.rating-stats-card {
+  margin-top: 20px;
+  padding: 25px;
+  background: #fffaf0;
+  border-radius: 15px;
+  border: 2px solid #ffe4b5;
+  display: flex;
+  gap: 40px;
+  align-items: flex-start;
+}
+
+.big-rating {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 150px;
+}
+
+.rating-number {
+  font-size: 3rem;
+  font-weight: bold;
+  color: #ff8c00;
+}
+
+.stars-big {
+  display: flex;
+  gap: 4px;
+}
+
+.star-big {
+  font-size: 1.5rem;
+  color: #ddd;
+}
+
+.star-big.active {
+  color: #ffd700;
+}
+
+.total-count {
+  font-size: 0.95rem;
+  color: #8b7355;
+}
+
+.rating-distribution {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rating-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rating-label {
+  font-size: 0.9rem;
+  color: #5c3a21;
+  min-width: 40px;
+}
+
+.rating-bar {
+  flex: 1;
+  height: 8px;
+  background: #f5deb3;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.rating-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #ff8c00 0%, #ffd700 100%);
+  border-radius: 4px;
+  transition: width 0.5s ease;
+}
+
+.rating-count {
+  font-size: 0.85rem;
+  color: #8b7355;
+  min-width: 30px;
+  text-align: right;
+}
+
+.reviews-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  gap: 15px;
+  color: #8b7355;
+}
+
+.no-reviews {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  gap: 15px;
+}
+
+.no-reviews-icon {
+  font-size: 4rem;
+}
+
+.no-reviews-text {
+  font-size: 1.1rem;
+  color: #8b7355;
+  margin: 0;
+}
+
+.reviews-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.review-card {
+  padding: 20px;
+  background: #fffaf0;
+  border-radius: 15px;
+  border: 2px solid #f5deb3;
+}
+
+.review-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.reviewer-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.reviewer-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: linear-gradient(135deg, #add8e6 0%, #87ceeb 100%);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar-placeholder {
+  font-size: 1rem;
+  font-weight: bold;
+  color: white;
+}
+
+.reviewer-details {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.reviewer-name {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #5c3a21;
+}
+
+.review-date {
+  font-size: 0.85rem;
+  color: #8b7355;
+}
+
+.review-rating {
+  display: flex;
+  gap: 2px;
+}
+
+.star-review {
+  font-size: 1.1rem;
+  color: #ddd;
+}
+
+.star-review.active {
+  color: #ffd700;
+}
+
+.review-content {
+  margin-bottom: 12px;
+}
+
+.review-text {
+  font-size: 1rem;
+  color: #5c3a21;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.review-images {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.review-image {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 8px;
+  cursor: pointer;
+  border: 2px solid #f5deb3;
+}
+
+.load-more-section {
+  display: flex;
+  justify-content: center;
+  margin-top: 30px;
+}
+
+.btn-load-more {
+  padding: 12px 40px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #5c3a21;
+  background: #f5deb3;
+  border: none;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-load-more:hover:not(:disabled) {
+  background: #ffe4b5;
+  transform: translateY(-1px);
+}
+
+.btn-load-more:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 @media (max-width: 900px) {
   .product-detail {
     grid-template-columns: 1fr;
     gap: 30px;
+  }
+  
+  .rating-stats-card {
+    flex-direction: column;
+    gap: 25px;
+  }
+  
+  .big-rating {
+    min-width: auto;
   }
 }
 
@@ -427,6 +922,20 @@ onMounted(() => {
   
   .action-buttons {
     flex-direction: column;
+  }
+  
+  .rating-stats-card {
+    padding: 15px;
+  }
+  
+  .rating-number {
+    font-size: 2rem;
+  }
+  
+  .review-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
   }
 }
 </style>

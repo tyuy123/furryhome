@@ -7,6 +7,7 @@ from app.models.system_setting import SystemSetting
 from app.models.virtual_pet import VirtualPet
 from app.models.user_follow import UserFollow
 from app.models.points import CheckInRecord, PointsRecord, PointsProduct, PointsOrder
+from app.models.review import ProductReview
 from app.models.user import User
 from app.models.message import MessageConversation, Message
 
@@ -31,6 +32,7 @@ __all__ = [
     "PointsRecord",
     "PointsProduct",
     "PointsOrder",
+    "ProductReview",
     "User",
     "MessageConversation",
     "Message"
