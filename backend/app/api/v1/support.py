@@ -7,6 +7,8 @@ from fastapi import (
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 import json
+import asyncio
+import threading
 
 from app.database import get_db
 from app.models import User, SessionStatus, SenderType
@@ -55,8 +57,22 @@ def build_session_public(session, db: Session) -> SupportSessionPublic:
     )
 
 
+async def safe_send_to_admins(message: dict):
+    try:
+        await ws_manager.broadcast_to_admins(message)
+    except Exception as e:
+        logger.error(f"发送消息给管理员失败: {e}")
+
+
+async def safe_send_to_user(message: dict, user_id: int):
+    try:
+        await ws_manager.send_personal_message(message, user_id)
+    except Exception as e:
+        logger.error(f"发送消息给用户 {user_id} 失败: {e}")
+
+
 @router.get("/sessions")
-def get_user_sessions(
+async def get_user_sessions(
     skip: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
     current_user: User = Depends(get_current_user),
@@ -77,7 +93,7 @@ def get_user_sessions(
 
 
 @router.get("/sessions/{session_id}")
-def get_session_detail(
+async def get_session_detail(
     session_id: int = Path(..., ge=1),
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=200),
@@ -111,7 +127,7 @@ def get_session_detail(
 
 
 @router.post("/sessions")
-def create_session(
+async def create_session(
     data: SupportSessionCreate,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
@@ -123,17 +139,17 @@ def create_session(
     session_public = build_session_public(session, db)
     
     if ws_manager.get_active_admins():
-        await ws_manager.broadcast_to_admins({
+        asyncio.create_task(safe_send_to_admins({
             "type": "session_update",
             "action": "new" if is_new else "existing",
             "session": {
                 "id": session.id,
                 "user_id": session.user_id,
-                "status": session.status,
+                "status": str(session.status),
                 "subject": session.subject,
-                "created_at": session.created_at.isoformat()
+                "created_at": session.created_at.isoformat() if session.created_at else None
             }
-        })
+        }))
     
     return success_response(
         data={"session": session_public, "is_new": is_new},
@@ -142,7 +158,7 @@ def create_session(
 
 
 @router.post("/sessions/{session_id}/close")
-def close_session(
+async def close_session(
     session_id: int = Path(..., ge=1),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
@@ -158,11 +174,11 @@ def close_session(
     session = support_service.close_session(db, session_id)
     
     if ws_manager.get_active_admins():
-        await ws_manager.broadcast_to_admins({
+        asyncio.create_task(safe_send_to_admins({
             "type": "session_update",
             "action": "closed",
             "session_id": session_id
-        })
+        }))
     
     return success_response(
         data={"session_id": session_id, "status": "closed"},
@@ -171,7 +187,7 @@ def close_session(
 
 
 @router.get("/unread/count")
-def get_unread_count(
+async def get_unread_count(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
@@ -186,7 +202,6 @@ async def websocket_user_endpoint(
     db: Session = Depends(get_db)
 ):
     from app.core.security import decode_access_token
-    from app.core.exceptions import AuthenticationException
     
     try:
         payload = decode_access_token(token)
@@ -212,7 +227,7 @@ async def websocket_user_endpoint(
         await websocket.send_json({
             "type": "connected",
             "session_id": session.id,
-            "session_status": session.status,
+            "session_status": str(session.status),
             "has_admin": session.admin_id is not None
         })
         
@@ -227,13 +242,13 @@ async def websocket_user_endpoint(
                     if not content:
                         continue
                     
-                    session = support_service.get_session_by_id(db, message_data.get("session_id", session.id))
-                    if not session:
-                        session, _ = support_service.get_or_create_session(db, user_id)
+                    session_obj = support_service.get_session_by_id(db, message_data.get("session_id", session.id))
+                    if not session_obj:
+                        session_obj, _ = support_service.get_or_create_session(db, user_id)
                     
                     message = support_service.create_message(
                         db,
-                        session.id,
+                        session_obj.id,
                         SenderType.USER,
                         user_id,
                         content
@@ -247,46 +262,48 @@ async def websocket_user_endpoint(
                         "sender_id": message.sender_id,
                         "content": message.content,
                         "is_read": message.is_read,
-                        "created_at": message.created_at.isoformat()
+                        "created_at": message.created_at.isoformat() if message.created_at else None
                     }
                     
                     await websocket.send_json(response_msg)
                     
-                    if session.admin_id and ws_manager.is_admin_online(session.admin_id):
-                        await ws_manager.send_to_admin(response_msg)
+                    if session_obj.admin_id and ws_manager.is_admin_online(session_obj.admin_id):
+                        asyncio.create_task(safe_send_to_admins(response_msg))
                     else:
-                        await ws_manager.broadcast_to_admins({
+                        asyncio.create_task(safe_send_to_admins({
                             **response_msg,
                             "session_info": {
-                                "id": session.id,
-                                "user_id": session.user_id,
+                                "id": session_obj.id,
+                                "user_id": session_obj.user_id,
                                 "user_nickname": user.nickname,
-                                "status": session.status
+                                "status": str(session_obj.status)
                             }
-                        })
+                        }))
                 
                 elif msg_type == "read_receipt":
                     session_id = message_data.get("session_id")
                     if session_id:
                         support_service.mark_messages_as_read(db, session_id, SenderType.USER)
                         
-                        if session.admin_id and ws_manager.is_admin_online(session.admin_id):
-                            await ws_manager.send_to_admin({
+                        session_obj = support_service.get_session_by_id(db, session_id)
+                        if session_obj and session_obj.admin_id and ws_manager.is_admin_online(session_obj.admin_id):
+                            asyncio.create_task(safe_send_to_admins({
                                 "type": "read_receipt",
                                 "session_id": session_id,
                                 "reader_type": "user",
                                 "reader_id": user_id
-                            })
+                            }))
                 
                 elif msg_type == "typing":
                     session_id = message_data.get("session_id", session.id)
-                    if session.admin_id and ws_manager.is_admin_online(session.admin_id):
-                        await ws_manager.send_to_admin({
+                    session_obj = support_service.get_session_by_id(db, session_id)
+                    if session_obj and session_obj.admin_id and ws_manager.is_admin_online(session_obj.admin_id):
+                        asyncio.create_task(safe_send_to_admins({
                             "type": "typing",
                             "session_id": session_id,
                             "user_id": user_id,
                             "is_typing": message_data.get("is_typing", True)
-                        })
+                        }))
             
             except json.JSONDecodeError:
                 continue
@@ -301,7 +318,7 @@ async def websocket_user_endpoint(
 
 
 @router.get("/admin/sessions")
-def admin_get_sessions(
+async def admin_get_sessions(
     status: Optional[str] = Query(None),
     skip: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
@@ -337,7 +354,7 @@ def admin_get_sessions(
 
 
 @router.get("/admin/sessions/{session_id}")
-def admin_get_session_detail(
+async def admin_get_session_detail(
     session_id: int = Path(..., ge=1),
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=200),
@@ -354,6 +371,7 @@ def admin_get_session_detail(
     
     if session.status == SessionStatus.PENDING:
         support_service.assign_admin(db, session_id, current_admin.id)
+        session = support_service.get_session_by_id(db, session_id)
     
     support_service.mark_messages_as_read(db, session_id, SenderType.ADMIN)
     
@@ -375,7 +393,7 @@ def admin_get_session_detail(
 
 
 @router.post("/admin/sessions/{session_id}/assign")
-def admin_assign_session(
+async def admin_assign_session(
     session_id: int = Path(..., ge=1),
     current_admin: User = Depends(get_current_active_admin),
     db: Session = Depends(get_db)
@@ -389,13 +407,13 @@ def admin_assign_session(
         )
     
     if ws_manager.is_user_online(session.user_id):
-        await ws_manager.send_personal_message({
+        asyncio.create_task(safe_send_to_user({
             "type": "session_update",
             "action": "assigned",
             "session_id": session_id,
             "admin_id": current_admin.id,
             "admin_nickname": current_admin.nickname
-        }, session.user_id)
+        }, session.user_id))
     
     return success_response(
         data=build_session_public(session, db),
@@ -404,7 +422,7 @@ def admin_assign_session(
 
 
 @router.post("/admin/sessions/{session_id}/close")
-def admin_close_session(
+async def admin_close_session(
     session_id: int = Path(..., ge=1),
     current_admin: User = Depends(get_current_active_admin),
     db: Session = Depends(get_db)
@@ -418,11 +436,11 @@ def admin_close_session(
         )
     
     if ws_manager.is_user_online(session.user_id):
-        await ws_manager.send_personal_message({
+        asyncio.create_task(safe_send_to_user({
             "type": "session_update",
             "action": "closed",
             "session_id": session_id
-        }, session.user_id)
+        }, session.user_id))
     
     return success_response(
         data={"session_id": session_id, "status": "closed"},
@@ -431,7 +449,7 @@ def admin_close_session(
 
 
 @router.get("/admin/unread/count")
-def admin_get_unread_count(
+async def admin_get_unread_count(
     current_admin: User = Depends(get_current_active_admin),
     db: Session = Depends(get_db)
 ):
@@ -512,20 +530,20 @@ async def websocket_admin_endpoint(
                         "sender_id": message.sender_id,
                         "content": message.content,
                         "is_read": message.is_read,
-                        "created_at": message.created_at.isoformat()
+                        "created_at": message.created_at.isoformat() if message.created_at else None
                     }
                     
                     await websocket.send_json(response_msg)
                     
                     if ws_manager.is_user_online(session.user_id):
-                        await ws_manager.send_personal_message({
+                        asyncio.create_task(safe_send_to_user({
                             **response_msg,
                             "admin_info": {
                                 "id": admin_id,
                                 "nickname": admin.nickname,
                                 "avatar_url": admin.avatar_url
                             }
-                        }, session.user_id)
+                        }, session.user_id))
                 
                 elif msg_type == "read_receipt":
                     session_id = message_data.get("session_id")
@@ -537,12 +555,12 @@ async def websocket_admin_endpoint(
                     if session_id:
                         session = support_service.get_session_by_id(db, session_id)
                         if session and ws_manager.is_user_online(session.user_id):
-                            await ws_manager.send_personal_message({
+                            asyncio.create_task(safe_send_to_user({
                                 "type": "typing",
                                 "session_id": session_id,
                                 "admin_id": admin_id,
                                 "is_typing": message_data.get("is_typing", True)
-                            }, session.user_id)
+                            }, session.user_id))
             
             except json.JSONDecodeError:
                 continue
