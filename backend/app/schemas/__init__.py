@@ -19,6 +19,11 @@ from app.schemas.video import (
     VideoBase, VideoCreate, VideoUpdate, VideoReview,
     VideoResponse, VideoPublic, VideoUploadResponse
 )
+from app.schemas.message import (
+    MessageCreate, MessageSendRequest, MessageReplyRequest,
+    MessagePublic, MessagePublicWithUsers,
+    MessageConversationPublic, ConversationDetail
+)
 
 __all__ = [
     "UserBase", "UserCreate", "UserLogin", "UserUpdate",
@@ -29,5 +34,8 @@ __all__ = [
     "ProductBase", "ProductCreate", "ProductUpdate", "ProductResponse", "ProductPublic",
     "OrderBase", "OrderCreate", "OrderUpdate", "OrderResponse",
     "VideoBase", "VideoCreate", "VideoUpdate", "VideoReview",
-    "VideoResponse", "VideoPublic", "VideoUploadResponse"
+    "VideoResponse", "VideoPublic", "VideoUploadResponse",
+    "MessageCreate", "MessageSendRequest", "MessageReplyRequest",
+    "MessagePublic", "MessagePublicWithUsers",
+    "MessageConversationPublic", "ConversationDetail"
 ]

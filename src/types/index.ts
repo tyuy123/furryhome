@@ -373,3 +373,45 @@ export interface VideoUploadParams {
 export interface VideoReviewParams {
   review_comment?: string
 }
+
+export interface Message {
+  id: number
+  conversation_id: number
+  sender_id: number
+  receiver_id: number
+  content: string
+  is_read: boolean
+  created_at: string
+}
+
+export interface MessageConversation {
+  id: number
+  user1_id: number
+  user2_id: number
+  last_message_at: string
+  created_at: string
+  unread_count: number
+  last_message: string
+  other_user_id: number
+  other_user_nickname: string
+  other_user_avatar_url: string
+}
+
+export interface MessageConversationDetail {
+  conversation: MessageConversation
+  messages: Message[]
+  total_messages: number
+  is_new?: boolean
+}
+
+export interface SendMessageParams {
+  receiver_id: number
+  content: string
+}
+
+export interface MessageParams {
+  skip?: number
+  limit?: number
+  conversation_id?: number
+  user_id?: number
+}

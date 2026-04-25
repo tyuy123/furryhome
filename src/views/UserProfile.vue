@@ -292,7 +292,18 @@ const toggleFollow = async () => {
 }
 
 const sendMessage = () => {
-  alert('私信功能开发中，敬请期待！')
+  if (!userStore.isLoggedIn) {
+    router.push({ path: '/login', query: { redirect: route.fullPath } })
+    return
+  }
+  
+  if (userInfo.value?.is_self) {
+    return
+  }
+  
+  if (userId.value) {
+    router.push({ path: '/messages', query: { userId: userId.value.toString() } })
+  }
 }
 
 const goUserContent = () => {

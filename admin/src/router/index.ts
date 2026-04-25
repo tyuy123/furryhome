@@ -63,6 +63,12 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '视频评论管理' }
       },
       {
+        path: 'messages',
+        name: 'Messages',
+        component: () => import('@/views/Messages.vue'),
+        meta: { title: '私信管理' }
+      },
+      {
         path: 'settings',
         name: 'Settings',
         component: () => import('@/views/Settings.vue'),

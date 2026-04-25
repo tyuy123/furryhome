@@ -7,6 +7,7 @@ from app.models.system_setting import SystemSetting
 from app.models.virtual_pet import VirtualPet
 from app.models.user_follow import UserFollow
 from app.models.user import User
+from app.models.message import MessageConversation, Message
 
 __all__ = [
     "Category", 
@@ -25,5 +26,7 @@ __all__ = [
     "SystemSetting",
     "VirtualPet",
     "UserFollow",
-    "User"
+    "User",
+    "MessageConversation",
+    "Message"
 ]

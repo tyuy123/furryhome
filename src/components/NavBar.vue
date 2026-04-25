@@ -57,6 +57,16 @@
           <span class="nav-text">{{ t('nav.cart') }}</span>
         </div>
         
+        <div class="nav-item messages-item" v-if="userStore.isLoggedIn" @click="goMessages">
+          <div class="nav-icon messages-icon">
+            💬
+            <span v-if="unreadMessageCount > 0" class="messages-badge">
+              {{ unreadMessageCount > 99 ? '99+' : unreadMessageCount }}
+            </span>
+          </div>
+          <span class="nav-text">私信</span>
+        </div>
+        
         <div class="nav-item language-item">
           <LanguageSwitcher />
         </div>
@@ -99,6 +109,10 @@
                 <span class="dropdown-icon">📤</span>
                 <span>{{ t('video.uploadNew') }}</span>
               </div>
+              <div class="dropdown-item" @click="goMessages">
+                <span class="dropdown-icon">💬</span>
+                <span>私信</span>
+              </div>
               <div class="dropdown-item" @click="goOrders">
                 <span class="dropdown-icon">📦</span>
                 <span>{{ t('nav.orders') }}</span>
@@ -122,7 +136,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch, onMounted, onUnmounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useUserStore } from '@/stores/user'
@@ -130,6 +144,7 @@ import { useCartStore } from '@/stores/cart'
 import LanguageSwitcher from './LanguageSwitcher.vue'
 import SearchModal from './SearchModal.vue'
 import { search } from '@/api/search'
+import { getUnreadCount } from '@/api/message'
 import type { SearchResult } from '@/types'
 
 const router = useRouter()
@@ -142,7 +157,23 @@ const searchText = ref('')
 const isDropdownOpen = ref(false)
 const showSearchModal = ref(false)
 const searchLoading = ref(false)
+const unreadMessageCount = ref(0)
 let dropdownTimer: number | null = null
+let unreadCheckInterval: number | null = null
+
+const fetchUnreadCount = async () => {
+  if (!userStore.isLoggedIn) {
+    unreadMessageCount.value = 0
+    return
+  }
+  
+  try {
+    const res = await getUnreadCount()
+    unreadMessageCount.value = res.unread_count || 0
+  } catch (e) {
+    console.error('Failed to fetch unread count:', e)
+  }
+}
 
 const isActive = (path: string) => {
   return route.path === path
@@ -162,6 +193,11 @@ const goVideos = () => {
 
 const goCart = () => {
   router.push('/cart')
+}
+
+const goMessages = () => {
+  isDropdownOpen.value = false
+  router.push('/messages')
 }
 
 const goLogin = () => {
@@ -238,6 +274,27 @@ const handleSearch = async () => {
     searchLoading.value = false
   }
 }
+
+onMounted(() => {
+  if (userStore.isLoggedIn) {
+    fetchUnreadCount()
+  }
+  unreadCheckInterval = window.setInterval(fetchUnreadCount, 30000)
+})
+
+onUnmounted(() => {
+  if (unreadCheckInterval) {
+    clearInterval(unreadCheckInterval)
+    unreadCheckInterval = null
+  }
+})
+
+watch(
+  () => userStore.isLoggedIn,
+  () => {
+    fetchUnreadCount()
+  }
+)
 </script>
 
 <style scoped>
@@ -404,6 +461,32 @@ const handleSearch = async () => {
 }
 
 .cart-badge {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  background-color: #ff6b6b;
+  color: white;
+  font-size: 0.65rem;
+  font-weight: bold;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fff8e6;
+}
+
+.messages-item {
+  position: relative;
+}
+
+.messages-icon {
+  position: relative;
+  background-color: #ffe4e1;
+}
+
+.messages-badge {
   position: absolute;
   top: -3px;
   right: -3px;

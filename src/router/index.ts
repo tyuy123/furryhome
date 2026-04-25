@@ -134,6 +134,12 @@ const routes: RouteRecordRaw[] = [
     name: 'UserFollowers',
     component: () => import('@/views/FollowList.vue'),
     meta: { title: 'TA的粉丝', requiresAuth: false }
+  },
+  {
+    path: '/messages',
+    name: 'Messages',
+    component: () => import('@/views/Messages.vue'),
+    meta: { title: '私信', requiresAuth: true }
   }
 ]
 
