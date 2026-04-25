@@ -145,7 +145,7 @@ const formatDate = (dateStr: string | null | undefined) => {
 
 const fetchPetList = async () => {
   try {
-    const data = await pet.getPetList({ limit: 1000 })
+    const data = await pet.getPetList({ limit: 100 })
     petList.value = data || []
   } catch (error) {
     console.error('获取宠物列表失败:', error)

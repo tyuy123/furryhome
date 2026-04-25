@@ -152,7 +152,7 @@ const formatDate = (dateStr: string | null | undefined) => {
 
 const fetchVideoList = async () => {
   try {
-    const data = await video.getVideoList({ limit: 1000 })
+    const data = await video.getVideoList({ limit: 100 })
     videoList.value = data || []
   } catch (error) {
     console.error('获取视频列表失败:', error)
