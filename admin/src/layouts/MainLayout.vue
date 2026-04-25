@@ -58,6 +58,10 @@
           <el-icon><ChatLineSquare /></el-icon>
           <span>私信管理</span>
         </el-menu-item>
+        <el-menu-item index="/support">
+          <el-icon><Headset /></el-icon>
+          <span>客服管理</span>
+        </el-menu-item>
         <el-menu-item index="/settings">
           <el-icon><Setting /></el-icon>
           <span>系统设置</span>
@@ -120,7 +124,8 @@ import {
   VideoCamera,
   ChatDotSquare,
   ChatLineSquare,
-  Star
+  Star,
+  Headset
 } from '@element-plus/icons-vue'
 
 const route = useRoute()

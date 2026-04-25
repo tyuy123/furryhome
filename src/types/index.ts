@@ -560,3 +560,51 @@ export interface ProductRatingStats {
     '5': number
   }
 }
+
+export type SessionStatus = 'pending' | 'active' | 'closed'
+export type SenderType = 'user' | 'admin'
+
+export interface SupportMessage {
+  id: number
+  session_id: number
+  sender_type: SenderType
+  sender_id: number
+  content: string
+  is_read: boolean
+  created_at: string
+}
+
+export interface SupportSession {
+  id: number
+  user_id: number
+  admin_id: number | null
+  status: SessionStatus
+  subject: string | null
+  last_message_at: string
+  created_at: string
+  updated_at: string
+  user_nickname?: string
+  user_avatar_url?: string
+  admin_nickname?: string
+  admin_avatar_url?: string
+  unread_count: number
+  last_message?: string
+}
+
+export interface SupportSessionDetail {
+  session: SupportSession
+  messages: SupportMessage[]
+  total_messages: number
+}
+
+export interface WebSocketMessage {
+  type: 'message' | 'session_update' | 'typing' | 'read_receipt' | 'error' | 'connected'
+  session_id?: number
+  content?: string
+  sender_type?: SenderType
+  sender_id?: number
+  timestamp?: string
+  data?: Record<string, any>
+  id?: number
+  is_read?: boolean
+}

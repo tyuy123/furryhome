@@ -67,6 +67,13 @@
           <span class="nav-text">私信</span>
         </div>
         
+        <div class="nav-item support-item" v-if="userStore.isLoggedIn" @click="goSupport">
+          <div class="nav-icon support-icon">
+            🎧
+          </div>
+          <span class="nav-text">客服</span>
+        </div>
+        
         <div class="nav-item language-item">
           <LanguageSwitcher />
         </div>
@@ -116,6 +123,10 @@
               <div class="dropdown-item" @click="goMessages">
                 <span class="dropdown-icon">💬</span>
                 <span>私信</span>
+              </div>
+              <div class="dropdown-item" @click="goSupport">
+                <span class="dropdown-icon">🎧</span>
+                <span>客服</span>
               </div>
               <div class="dropdown-item" @click="goOrders">
                 <span class="dropdown-icon">📦</span>
@@ -207,6 +218,11 @@ const goCart = () => {
 const goMessages = () => {
   isDropdownOpen.value = false
   router.push('/messages')
+}
+
+const goSupport = () => {
+  isDropdownOpen.value = false
+  router.push('/support')
 }
 
 const goLogin = () => {
@@ -501,6 +517,10 @@ watch(
 .messages-icon {
   position: relative;
   background-color: var(--accent-peach);
+}
+
+.support-icon {
+  background-color: var(--accent-light-blue);
 }
 
 .messages-badge {

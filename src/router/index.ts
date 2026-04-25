@@ -142,6 +142,12 @@ const routes: RouteRecordRaw[] = [
     meta: { title: '私信', requiresAuth: true }
   },
   {
+    path: '/support',
+    name: 'Support',
+    component: () => import('@/views/SupportChat.vue'),
+    meta: { title: '在线客服', requiresAuth: true }
+  },
+  {
     path: '/points-mall',
     name: 'PointsMall',
     component: () => import('@/views/PointsMall.vue'),

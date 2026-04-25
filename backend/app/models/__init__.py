@@ -10,6 +10,7 @@ from app.models.points import CheckInRecord, PointsRecord, PointsProduct, Points
 from app.models.review import ProductReview
 from app.models.user import User
 from app.models.message import MessageConversation, Message
+from app.models.support import SupportSession, SupportMessage, SessionStatus, SenderType
 
 __all__ = [
     "Category", 
@@ -35,5 +36,9 @@ __all__ = [
     "ProductReview",
     "User",
     "MessageConversation",
-    "Message"
+    "Message",
+    "SupportSession",
+    "SupportMessage",
+    "SessionStatus",
+    "SenderType"
 ]
