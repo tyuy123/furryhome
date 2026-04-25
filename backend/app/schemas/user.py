@@ -75,9 +75,8 @@ class ChangePhoneRequest(BaseModel):
     _validate_phone = validator("new_phone", allow_reuse=True)(validate_phone)
 
 
-class UserLogin(BaseModel):
-    username: str
-    password: str
+class UserCreate(UserBase):
+    password: str = Field(..., min_length=6, max_length=100)
 
 
 class UserUpdate(BaseModel):

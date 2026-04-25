@@ -42,8 +42,8 @@ class CacheManager:
                 "port": settings.REDIS_PORT,
                 "db": settings.REDIS_DB,
                 "decode_responses": False,
-                "socket_timeout": 0.1,
-                "socket_connect_timeout": 0.2,
+                "socket_timeout": 2.0,
+                "socket_connect_timeout": 3.0,
                 "socket_keepalive": True,
                 "max_connections": 10,
             }

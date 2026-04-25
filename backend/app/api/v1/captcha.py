@@ -1,8 +1,6 @@
 from typing import Optional
-from fastapi import APIRouter, Depends, Query, Request
-from sqlalchemy.orm import Session
+from fastapi import APIRouter, Query, Request
 
-from app.database import get_db
 from app.core import (
     success_response,
     limiter
@@ -17,7 +15,6 @@ router = APIRouter(prefix="/captcha", tags=["图形验证码"])
 def generate_captcha(
     request: Request,
     purpose: Optional[str] = Query("login", description="验证码用途: login/register/admin"),
-    db: Session = Depends(get_db)
 ):
     captcha_id, image_data = captcha_service.create_captcha(purpose)
     return success_response(
@@ -34,6 +31,5 @@ def generate_captcha(
 def refresh_captcha(
     request: Request,
     purpose: Optional[str] = Query("login", description="验证码用途"),
-    db: Session = Depends(get_db)
 ):
-    return generate_captcha(request, purpose, db)
+    return generate_captcha(request, purpose)
