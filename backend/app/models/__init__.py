@@ -5,6 +5,7 @@ from app.models.pet import Pet, PetLike, PetComment, PetCommentLike
 from app.models.order import Order
 from app.models.system_setting import SystemSetting
 from app.models.virtual_pet import VirtualPet
+from app.models.user_follow import UserFollow
 from app.models.user import User
 
 __all__ = [
@@ -23,5 +24,6 @@ __all__ = [
     "Order", 
     "SystemSetting",
     "VirtualPet",
+    "UserFollow",
     "User"
 ]
