@@ -1,6 +1,6 @@
 from typing import Optional, List
 from datetime import date
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, Query, Request, Form
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
@@ -21,6 +21,7 @@ from app.services.sms_service import (
     clear_verify_code,
     UNIVERSAL_VERIFY_CODE
 )
+from app.services import captcha_service
 from app.repositories import user_repository
 from app.core.security import get_password_hash
 from app.schemas import UserCreate, UserResponse, UserUpdate
@@ -31,7 +32,8 @@ from app.schemas.user import (
     SendCodeRequest,
     PhoneRegister,
     ResetPasswordRequest,
-    ChangePhoneRequest
+    ChangePhoneRequest,
+    CaptchaLogin
 )
 
 router = APIRouter(prefix="/auth", tags=["认证"])
@@ -42,8 +44,15 @@ router = APIRouter(prefix="/auth", tags=["认证"])
 def send_code(
     request: Request,
     data: SendCodeRequest,
+    captcha_id: Optional[str] = Form(None),
+    captcha_code: Optional[str] = Form(None),
     db: Session = Depends(get_db)
 ):
+    if captcha_id and captcha_code:
+        valid, msg = captcha_service.verify_captcha(captcha_id, captcha_code)
+        if not valid:
+            raise BadRequestException(msg)
+    
     success, message = send_verify_code(data.phone, data.purpose)
     if success:
         return success_response(
@@ -65,6 +74,11 @@ def phone_register(
     data: PhoneRegister,
     db: Session = Depends(get_db)
 ):
+    if data.captcha_id and data.captcha_code:
+        valid, msg = captcha_service.verify_captcha(data.captcha_id, data.captcha_code)
+        if not valid:
+            raise BadRequestException(msg)
+    
     if user_repository.get_by_username(db, data.username):
         raise ConflictException("用户名已存在")
     
@@ -179,6 +193,24 @@ def login(
     db: Session = Depends(get_db)
 ):
     access_token = auth_service.authenticate(db, form_data.username, form_data.password)
+    return success_response(
+        data=Token(access_token=access_token, token_type="bearer"),
+        message="登录成功"
+    )
+
+
+@router.post("/login-captcha")
+@limiter.limit("20/minute")
+def login_with_captcha(
+    request: Request,
+    data: CaptchaLogin,
+    db: Session = Depends(get_db)
+):
+    valid, msg = captcha_service.verify_captcha(data.captcha_id, data.captcha_code)
+    if not valid:
+        raise BadRequestException(msg)
+    
+    access_token = auth_service.authenticate(db, data.username, data.password)
     return success_response(
         data=Token(access_token=access_token, token_type="bearer"),
         message="登录成功"

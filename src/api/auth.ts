@@ -11,7 +11,10 @@ import type {
   FollowUser,
   ActivityItem,
   FollowResponse,
-  FollowStatus
+  FollowStatus,
+  CaptchaResponse,
+  LoginWithCaptchaParams,
+  RegisterWithCaptchaParams
 } from '@/types'
 
 export const login = (data: LoginParams): Promise<LoginResponse> => {
@@ -29,6 +32,22 @@ export const login = (data: LoginParams): Promise<LoginResponse> => {
   })
 }
 
+export const loginWithCaptcha = (data: LoginWithCaptchaParams): Promise<LoginResponse> => {
+  return request({
+    url: '/auth/login-captcha',
+    method: 'post',
+    data
+  })
+}
+
+export const getCaptcha = (purpose: 'login' | 'register' | 'admin' = 'login'): Promise<CaptchaResponse> => {
+  return request({
+    url: '/captcha/generate',
+    method: 'get',
+    params: { purpose }
+  })
+}
+
 export const register = (data: RegisterParams): Promise<{ message: string }> => {
   return request({
     url: '/auth/register',
@@ -37,15 +56,31 @@ export const register = (data: RegisterParams): Promise<{ message: string }> => 
   })
 }
 
-export const sendCode = (phone: string, purpose: 'register' | 'reset' = 'register'): Promise<{
+export const sendCode = (
+  phone: string, 
+  purpose: 'register' | 'reset' = 'register',
+  captchaId?: string,
+  captchaCode?: string
+): Promise<{
   phone: string
   purpose: string
   message: string
 }> => {
+  const formData = new URLSearchParams()
+  formData.append('phone', phone)
+  formData.append('purpose', purpose)
+  if (captchaId && captchaCode) {
+    formData.append('captcha_id', captchaId)
+    formData.append('captcha_code', captchaCode)
+  }
+  
   return request({
     url: '/auth/send-code',
     method: 'post',
-    data: { phone, purpose }
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded'
+    },
+    data: formData
   })
 }
 
@@ -56,6 +91,8 @@ export const phoneRegister = (data: {
   password: string
   email?: string
   nickname?: string
+  captcha_id?: string
+  captcha_code?: string
 }): Promise<{ message: string }> => {
   return request({
     url: '/auth/phone-register',

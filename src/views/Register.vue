@@ -43,7 +43,37 @@
           <div class="form-group">
             <label class="form-label">
               <span class="label-icon">🔢</span>
-              验证码 <span class="required">*</span>
+              图形验证码 <span class="required">*</span>
+            </label>
+            <div class="captcha-row">
+              <input 
+                v-model="form.captchaCode" 
+                type="text" 
+                placeholder="请输入图形验证码" 
+                class="form-input captcha-input"
+                :disabled="loading"
+                maxlength="4"
+                autocomplete="off"
+              />
+              <div 
+                class="captcha-image" 
+                @click="refreshCaptcha"
+                title="点击刷新验证码"
+              >
+                <img 
+                  v-if="captchaData.image_data" 
+                  :src="captchaData.image_data" 
+                  alt="验证码"
+                />
+                <span v-else class="captcha-loading">加载中...</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">
+              <span class="label-icon">🔢</span>
+              短信验证码 <span class="required">*</span>
             </label>
             <div class="code-input-row">
               <input 
@@ -200,12 +230,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useUserStore } from '@/stores/user'
 import { validateEmail } from '@/utils'
-import { sendCode, phoneRegister } from '@/api/auth'
+import { sendCode, phoneRegister, getCaptcha } from '@/api/auth'
+import type { CaptchaResponse } from '@/types'
 
 const router = useRouter()
 const { t } = useI18n()
@@ -215,11 +246,17 @@ const form = reactive({
   username: '',
   phone: '',
   verify_code: '',
+  captchaCode: '',
   email: '',
   nickname: '',
   password: '',
   confirmPassword: '',
   agreed: false
+})
+
+const captchaData = reactive<CaptchaResponse>({
+  captcha_id: '',
+  image_data: ''
 })
 
 const formErrors = reactive<Record<string, string>>({
@@ -245,6 +282,20 @@ const clearErrors = () => {
   formErrors.confirmPassword = ''
 }
 
+const refreshCaptcha = async () => {
+  try {
+    const response = await getCaptcha('register')
+    captchaData.captcha_id = response.captcha_id
+    captchaData.image_data = response.image_data
+  } catch (error) {
+    console.error('Failed to load captcha:', error)
+  }
+}
+
+onMounted(() => {
+  refreshCaptcha()
+})
+
 const validateForm = (): boolean => {
   clearErrors()
   let valid = true
@@ -255,6 +306,10 @@ const validateForm = (): boolean => {
   
   if (!form.phone || !phoneRegex.test(form.phone)) {
     formErrors.phone = '请输入正确的11位手机号'
+    valid = false
+  }
+  
+  if (!form.captchaCode || form.captchaCode.length !== 4) {
     valid = false
   }
   
@@ -306,6 +361,17 @@ const handleSendCode = async () => {
     return
   }
   
+  if (!form.captchaCode || form.captchaCode.length !== 4) {
+    alert('请先输入图形验证码')
+    return
+  }
+  
+  if (!captchaData.captcha_id) {
+    alert('验证码加载失败，请刷新页面重试')
+    refreshCaptcha()
+    return
+  }
+  
   if (codeCountdown.value > 0 || loading.value) {
     return
   }
@@ -314,13 +380,14 @@ const handleSendCode = async () => {
   formErrors.phone = ''
   
   try {
-    await sendCode(form.phone, 'register')
+    await sendCode(form.phone, 'register', captchaData.captcha_id, form.captchaCode)
     alert('验证码已发送！请注意查收')
     codeSent.value = true
     startCountdown()
-  } catch (error) {
+  } catch (error: any) {
     console.error('Send code error:', error)
-    alert('验证码发送失败，请稍后重试')
+    alert(error.response?.data?.detail || '验证码发送失败，请稍后重试')
+    refreshCaptcha()
   } finally {
     loading.value = false
   }
@@ -345,14 +412,17 @@ const handleRegister = async () => {
       verify_code: form.verify_code,
       password: form.password,
       email: form.email || undefined,
-      nickname: form.nickname || undefined
+      nickname: form.nickname || undefined,
+      captcha_id: captchaData.captcha_id,
+      captcha_code: form.captchaCode
     })
     
     alert('注册成功！请登录')
     router.push('/login')
-  } catch (error) {
+  } catch (error: any) {
     console.error('Register error:', error)
-    alert('注册失败，请检查输入是否正确')
+    alert(error.response?.data?.detail || '注册失败，请检查输入是否正确')
+    refreshCaptcha()
   } finally {
     loading.value = false
   }
@@ -463,6 +533,46 @@ const handleRegister = async () => {
   border-color: #ffdab9;
   background-color: #fff;
   box-shadow: 0 0 0 3px rgba(255, 218, 185, 0.3);
+}
+
+.captcha-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.captcha-input {
+  flex: 1;
+}
+
+.captcha-image {
+  width: 120px;
+  height: 44px;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: pointer;
+  border: 2px solid #f5deb3;
+  background-color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.captcha-image:hover {
+  border-color: #ffdab9;
+  transform: scale(1.02);
+}
+
+.captcha-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.captcha-loading {
+  font-size: 0.8rem;
+  color: #a0826d;
 }
 
 .password-input-wrapper {
@@ -711,6 +821,15 @@ const handleRegister = async () => {
   
   .social-btn {
     justify-content: center;
+  }
+  
+  .captcha-row {
+    flex-direction: column;
+  }
+  
+  .captcha-image {
+    width: 100%;
+    height: 46px;
   }
 }
 </style>

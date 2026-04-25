@@ -10,6 +10,7 @@ from app.api.v1.settings import router as settings_router
 from app.api.v1.videos import router as videos_router
 from app.api.v1.virtual_pet import router as virtual_pet_router
 from app.api.v1.messages import router as messages_router
+from app.api.v1.captcha import router as captcha_router
 
 api_router = APIRouter()
 
@@ -26,5 +27,6 @@ api_router.include_router(settings_router)
 api_router.include_router(videos_router)
 api_router.include_router(virtual_pet_router)
 api_router.include_router(messages_router)
+api_router.include_router(captcha_router)
 
 __all__ = ["api_router"]

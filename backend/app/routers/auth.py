@@ -17,6 +17,8 @@ from app.utils.security import (
     create_access_token,
     decode_access_token
 )
+from app.services import captcha_service
+from app.schemas.user import CaptchaLogin
 
 router = APIRouter(prefix="/auth", tags=["认证"], redirect_slashes=False)
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl=f"{settings.API_PREFIX}/auth/login")
@@ -116,6 +118,47 @@ def login(
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="用户已被禁用"
+        )
+    
+    access_token = create_access_token(
+        subject=user.id,
+        expires_delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
+    )
+    
+    return Token(access_token=access_token, token_type="bearer")
+
+
+@router.post("/login-captcha", response_model=Token)
+def login_with_captcha(
+    data: CaptchaLogin,
+    db: Session = Depends(get_db)
+):
+    valid, msg = captcha_service.verify_captcha(data.captcha_id, data.captcha_code)
+    if not valid:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=msg
+        )
+    
+    user = db.query(User).filter(User.username == data.username).first()
+    
+    if not user or not verify_password(data.password, user.password_hash):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="用户名或密码错误",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    
+    if not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="用户已被禁用"
+        )
+    
+    if not user.is_admin:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="权限不足"
         )
     
     access_token = create_access_token(

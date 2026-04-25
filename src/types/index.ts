@@ -104,6 +104,29 @@ export interface FollowStatus {
   is_following: boolean
 }
 
+export interface CaptchaResponse {
+  captcha_id: string
+  image_data: string
+}
+
+export interface LoginWithCaptchaParams {
+  username: string
+  password: string
+  captcha_id: string
+  captcha_code: string
+}
+
+export interface RegisterWithCaptchaParams {
+  username: string
+  phone: string
+  verify_code: string
+  password: string
+  email?: string
+  nickname?: string
+  captcha_id: string
+  captcha_code: string
+}
+
 export interface LoginParams {
   username: string
   password: string

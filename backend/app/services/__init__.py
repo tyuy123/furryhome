@@ -8,6 +8,7 @@ from app.services.stats_service import stats_service
 from app.services.system_setting_service import system_setting_service
 from app.services.video_service import video_service
 from app.services.message_service import message_service
+from app.services.captcha_service import captcha_service
 
 __all__ = [
     "auth_service",
@@ -19,5 +20,6 @@ __all__ = [
     "stats_service",
     "system_setting_service",
     "video_service",
-    "message_service"
+    "message_service",
+    "captcha_service"
 ]

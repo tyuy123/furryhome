@@ -5,9 +5,21 @@ export interface LoginParams {
   password: string
 }
 
+export interface LoginWithCaptchaParams {
+  username: string
+  password: string
+  captcha_id: string
+  captcha_code: string
+}
+
 export interface LoginResult {
   access_token: string
   token_type: string
+}
+
+export interface CaptchaResponse {
+  captcha_id: string
+  image_data: string
 }
 
 export interface UserInfo {
@@ -44,6 +56,22 @@ export const login = (data: LoginParams) => {
       'Content-Type': 'application/x-www-form-urlencoded'
     },
     data: formData
+  })
+}
+
+export const loginWithCaptcha = (data: LoginWithCaptchaParams) => {
+  return request<LoginResult>({
+    url: '/auth/login-captcha',
+    method: 'post',
+    data
+  })
+}
+
+export const getCaptcha = (purpose: 'login' | 'register' | 'admin' = 'admin') => {
+  return request<CaptchaResponse>({
+    url: '/captcha/generate',
+    method: 'get',
+    params: { purpose }
   })
 }
 

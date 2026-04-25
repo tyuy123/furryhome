@@ -27,8 +27,16 @@ class UserBase(BaseModel):
     tagline: Optional[str] = Field(None, max_length=100)
 
 
-class UserCreate(UserBase):
-    password: str = Field(..., min_length=6, max_length=100)
+class UserLogin(BaseModel):
+    username: str
+    password: str
+
+
+class CaptchaLogin(BaseModel):
+    username: str
+    password: str
+    captcha_id: str
+    captcha_code: str
 
 
 class PhoneRegister(BaseModel):
@@ -38,6 +46,8 @@ class PhoneRegister(BaseModel):
     password: str = Field(..., min_length=6, max_length=100)
     email: Optional[EmailStr] = None
     nickname: Optional[str] = Field(None, max_length=50)
+    captcha_id: Optional[str] = None
+    captcha_code: Optional[str] = None
     
     _validate_phone = validator("phone", allow_reuse=True)(validate_phone)
 

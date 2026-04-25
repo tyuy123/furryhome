@@ -49,6 +49,36 @@
             </div>
           </div>
           
+          <div class="form-group">
+            <label class="form-label">
+              <span class="label-icon">🔢</span>
+              验证码
+            </label>
+            <div class="captcha-row">
+              <input 
+                v-model="form.captchaCode" 
+                type="text" 
+                placeholder="请输入验证码" 
+                class="form-input captcha-input"
+                :disabled="loading"
+                maxlength="4"
+                autocomplete="off"
+              />
+              <div 
+                class="captcha-image" 
+                @click="refreshCaptcha"
+                title="点击刷新验证码"
+              >
+                <img 
+                  v-if="captchaData.image_data" 
+                  :src="captchaData.image_data" 
+                  alt="验证码"
+                />
+                <span v-else class="captcha-loading">加载中...</span>
+              </div>
+            </div>
+          </div>
+          
           <div class="form-options">
             <label class="remember-me">
               <input type="checkbox" v-model="form.remember" />
@@ -96,10 +126,12 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useUserStore } from '@/stores/user'
+import { getCaptcha, loginWithCaptcha } from '@/api/auth'
+import type { CaptchaResponse } from '@/types'
 
 const router = useRouter()
 const route = useRoute()
@@ -109,11 +141,31 @@ const userStore = useUserStore()
 const form = reactive({
   username: '',
   password: '',
+  captchaCode: '',
   remember: false
+})
+
+const captchaData = reactive<CaptchaResponse>({
+  captcha_id: '',
+  image_data: ''
 })
 
 const showPassword = ref(false)
 const loading = ref(false)
+
+const refreshCaptcha = async () => {
+  try {
+    const response = await getCaptcha('login')
+    captchaData.captcha_id = response.captcha_id
+    captchaData.image_data = response.image_data
+  } catch (error) {
+    console.error('Failed to load captcha:', error)
+  }
+}
+
+onMounted(() => {
+  refreshCaptcha()
+})
 
 const handleLogin = async () => {
   if (!form.username || !form.password) {
@@ -121,19 +173,37 @@ const handleLogin = async () => {
     return
   }
   
+  if (!form.captchaCode) {
+    alert('请输入验证码')
+    return
+  }
+  
+  if (!captchaData.captcha_id) {
+    alert('验证码加载失败，请刷新页面重试')
+    return
+  }
+  
   loading.value = true
   
   try {
-    await userStore.loginAction({
+    const response = await loginWithCaptcha({
       username: form.username,
-      password: form.password
+      password: form.password,
+      captcha_id: captchaData.captcha_id,
+      captcha_code: form.captchaCode
     })
+    
+    userStore.setToken(response.access_token)
+    if (form.remember) {
+      localStorage.setItem('token', response.access_token)
+    }
     
     const redirect = route.query.redirect || '/'
     router.push(redirect as string)
-  } catch (error) {
+  } catch (error: any) {
     console.error('Login error:', error)
-    alert(t('auth.loginFailed'))
+    alert(error.response?.data?.detail || t('auth.loginFailed'))
+    refreshCaptcha()
   } finally {
     loading.value = false
   }
@@ -244,6 +314,46 @@ const handleLogin = async () => {
   border-color: #add8e6;
   background-color: #fff;
   box-shadow: 0 0 0 3px rgba(173, 216, 230, 0.3);
+}
+
+.captcha-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.captcha-input {
+  flex: 1;
+}
+
+.captcha-image {
+  width: 120px;
+  height: 48px;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: pointer;
+  border: 2px solid #f5deb3;
+  background-color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.captcha-image:hover {
+  border-color: #add8e6;
+  transform: scale(1.02);
+}
+
+.captcha-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.captcha-loading {
+  font-size: 0.85rem;
+  color: #a0826d;
 }
 
 .password-input-wrapper {
@@ -446,6 +556,15 @@ const handleLogin = async () => {
   
   .social-btn {
     justify-content: center;
+  }
+  
+  .captcha-row {
+    flex-direction: column;
+  }
+  
+  .captcha-image {
+    width: 100%;
+    height: 50px;
   }
 }
 </style>
