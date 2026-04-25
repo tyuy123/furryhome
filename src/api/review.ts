@@ -1,5 +1,5 @@
 import request from '@/utils/request'
-import type { ProductReview, ReviewCreateParams, ProductRatingStats } from '@/types'
+import type { ProductReview, ReviewCreateParams, ProductRatingStats, FollowReviewCreateParams } from '@/types'
 
 export const getPendingReviews = (params: {
   page: number
@@ -64,5 +64,25 @@ export const checkCanReview = (orderId: number): Promise<{
     url: '/reviews/check',
     method: 'get',
     params: { order_id: orderId }
+  })
+}
+
+export const checkCanFollowReview = (reviewId: number): Promise<{
+  can_follow: boolean
+  message: string
+  has_follow: boolean
+}> => {
+  return request({
+    url: '/reviews/check-follow',
+    method: 'get',
+    params: { review_id: reviewId }
+  })
+}
+
+export const createFollowReview = (data: FollowReviewCreateParams) => {
+  return request({
+    url: '/reviews/follow',
+    method: 'post',
+    data
   })
 }

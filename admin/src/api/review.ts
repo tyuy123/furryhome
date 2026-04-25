@@ -19,6 +19,10 @@ export interface ProductReview {
   reply_count: number
   created_at?: string
   updated_at?: string
+  has_follow: boolean
+  follow_content?: string
+  follow_images: string[]
+  follow_created_at?: string
 }
 
 export interface ReviewListParams {

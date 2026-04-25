@@ -45,6 +45,12 @@
             >
               待评价
             </span>
+            <span 
+              v-if="order.status === 'completed' && order.is_reviewed && !order.has_follow" 
+              class="follow-badge"
+            >
+              可追评
+            </span>
           </div>
         </div>
         
@@ -56,6 +62,10 @@
             <div class="item-info">
               <h3 class="item-name">{{ order.product_name }}</h3>
               <p class="item-price">¥{{ formatPrice(order.product_price) }} × {{ order.quantity }}</p>
+              <div v-if="order.is_reviewed" class="review-status">
+                <span class="reviewed-tag">已评价</span>
+                <span v-if="order.has_follow" class="followed-tag">已追评</span>
+              </div>
             </div>
           </div>
         </div>
@@ -93,6 +103,13 @@
               @click="openReviewModal(order)"
             >
               去评价
+            </button>
+            <button 
+              v-if="order.status === 'completed' && order.is_reviewed && !order.has_follow" 
+              class="btn-action btn-follow"
+              @click="openFollowModal(order)"
+            >
+              追评
             </button>
           </div>
         </div>
@@ -175,6 +192,52 @@
         </div>
       </div>
     </div>
+    
+    <div 
+      v-if="showFollowModal" 
+      class="modal-overlay"
+      @click.self="closeFollowModal"
+    >
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="modal-title">发表追评</h3>
+          <button class="modal-close" @click="closeFollowModal">×</button>
+        </div>
+        
+        <div class="modal-body">
+          <div class="product-preview">
+            <img :src="currentOrder?.product_image" :alt="currentOrder?.product_name" class="preview-img" />
+            <div class="preview-info">
+              <h4 class="preview-name">{{ currentOrder?.product_name }}</h4>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">追评内容</label>
+            <textarea 
+              v-model="followForm.content"
+              class="form-textarea"
+              placeholder="分享一下你使用一段时间后的真实感受..."
+              rows="4"
+              maxlength="500"
+            ></textarea>
+            <div class="char-count">{{ followForm.content?.length || 0 }}/500</div>
+          </div>
+        </div>
+        
+        <div class="modal-footer">
+          <button class="btn-cancel" @click="closeFollowModal">取消</button>
+          <button 
+            class="btn-submit" 
+            @click="submitFollowReview"
+            :disabled="submitting"
+          >
+            <span v-if="submitting">提交中...</span>
+            <span v-else>提交追评</span>
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -182,9 +245,9 @@
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { getOrders, payOrder, cancelOrder, confirmOrder } from '@/api/order'
-import { createReview } from '@/api/review'
+import { createReview, getOrderReview, checkCanFollowReview, createFollowReview } from '@/api/review'
 import { getImageUrl, formatPrice, formatDate, getOrderStatusText } from '@/utils'
-import type { ReviewCreateParams } from '@/types'
+import type { ReviewCreateParams, FollowReviewCreateParams } from '@/types'
 
 const router = useRouter()
 
@@ -193,7 +256,9 @@ const loading = ref(false)
 const activeTab = ref('all')
 
 const showReviewModal = ref(false)
+const showFollowModal = ref(false)
 const currentOrder = ref<any>(null)
+const currentReviewId = ref<number>(0)
 const submitting = ref(false)
 const hoverStar = ref(0)
 
@@ -202,6 +267,11 @@ const reviewForm = reactive<ReviewCreateParams>({
   rating: 0,
   content: '',
   is_anonymous: false
+})
+
+const followForm = reactive<FollowReviewCreateParams>({
+  review_id: 0,
+  content: ''
 })
 
 const filterTabs = [
@@ -242,10 +312,27 @@ const fetchOrders = async () => {
     }
     
     const data = await getOrders(params)
-    orders.value = (data || []).map(order => ({
+    const orderList = (data || []).map(order => ({
       ...order,
-      product_image: getImageUrl(order.product_image)
+      product_image: getImageUrl(order.product_image),
+      has_follow: false
     }))
+    
+    for (const order of orderList) {
+      if (order.is_reviewed && order.status === 'completed') {
+        try {
+          const review = await getOrderReview(order.id)
+          if (review) {
+            order.has_follow = review.has_follow || false
+            order.review_id = review.id
+          }
+        } catch (e) {
+          console.error('获取评价信息失败:', e)
+        }
+      }
+    }
+    
+    orders.value = orderList
   } catch (error) {
     console.error('Failed to fetch orders:', error)
     orders.value = []
@@ -325,6 +412,42 @@ const closeReviewModal = () => {
   currentOrder.value = null
 }
 
+const openFollowModal = async (order: any) => {
+  if (!order.review_id) {
+    try {
+      const review = await getOrderReview(order.id)
+      if (review) {
+        order.review_id = review.id
+        order.has_follow = review.has_follow || false
+      } else {
+        alert('未找到该订单的评价信息')
+        return
+      }
+    } catch (e) {
+      console.error('获取评价信息失败:', e)
+      alert('获取评价信息失败')
+      return
+    }
+  }
+  
+  if (order.has_follow) {
+    alert('该评价已有追评')
+    return
+  }
+  
+  currentOrder.value = order
+  currentReviewId.value = order.review_id
+  followForm.review_id = order.review_id
+  followForm.content = ''
+  showFollowModal.value = true
+}
+
+const closeFollowModal = () => {
+  showFollowModal.value = false
+  currentOrder.value = null
+  currentReviewId.value = 0
+}
+
 const submitReview = async () => {
   if (reviewForm.rating === 0) {
     alert('请选择评分')
@@ -346,6 +469,25 @@ const submitReview = async () => {
   } catch (error: any) {
     console.error('Submit review failed:', error)
     alert(`评价失败: ${error.message || '请稍后重试'}`)
+  } finally {
+    submitting.value = false
+  }
+}
+
+const submitFollowReview = async () => {
+  submitting.value = true
+  try {
+    await createFollowReview({
+      review_id: followForm.review_id,
+      content: followForm.content
+    })
+    
+    alert('追评成功！感谢您的反馈')
+    closeFollowModal()
+    fetchOrders()
+  } catch (error: any) {
+    console.error('Submit follow review failed:', error)
+    alert(`追评失败: ${error.message || '请稍后重试'}`)
   } finally {
     submitting.value = false
   }
@@ -539,6 +681,15 @@ onMounted(() => {
   animation: pulse 1.5s infinite;
 }
 
+.follow-badge {
+  padding: 4px 12px;
+  border-radius: 15px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(135deg, #6b9bff 0%, #6b6bff 100%);
+}
+
 @keyframes pulse {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.7; }
@@ -609,7 +760,28 @@ onMounted(() => {
 .item-price {
   font-size: 1rem;
   color: #8b7355;
-  margin: 0;
+  margin: 0 0 8px 0;
+}
+
+.review-status {
+  display: flex;
+  gap: 8px;
+}
+
+.reviewed-tag {
+  padding: 2px 8px;
+  font-size: 0.8rem;
+  background: #e8f5e9;
+  color: #43a047;
+  border-radius: 4px;
+}
+
+.followed-tag {
+  padding: 2px 8px;
+  font-size: 0.8rem;
+  background: #e3f2fd;
+  color: #1976d2;
+  border-radius: 4px;
 }
 
 .order-footer {
@@ -684,6 +856,16 @@ onMounted(() => {
 .btn-review:hover {
   transform: translateY(-1px);
   box-shadow: 0 3px 10px rgba(255, 140, 0, 0.4);
+}
+
+.btn-follow {
+  background: linear-gradient(135deg, #6b9bff 0%, #6b6bff 100%);
+  color: white;
+}
+
+.btn-follow:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(107, 155, 255, 0.4);
 }
 
 .modal-overlay {

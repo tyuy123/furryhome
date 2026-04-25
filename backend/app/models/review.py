@@ -26,6 +26,11 @@ class ProductReview(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
+    follow_content = Column(Text)
+    follow_images = Column(Text)
+    follow_created_at = Column(DateTime)
+    has_follow = Column(Boolean, default=False)
+
     user = relationship("User")
     product = relationship("Product")
     order = relationship("Order")

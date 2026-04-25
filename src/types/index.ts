@@ -518,7 +518,7 @@ export interface ProductReview {
   user_id: number
   rating: number
   content: string | null
-  images: string | null
+  images: string[] | string | null
   is_anonymous: boolean
   like_count: number
   reply_count: number
@@ -529,6 +529,10 @@ export interface ProductReview {
   user_avatar: string | null
   product_name: string | null
   product_image: string | null
+  follow_content: string | null
+  follow_images: string[] | string | null
+  follow_created_at: string | null
+  has_follow: boolean
 }
 
 export interface ReviewCreateParams {
@@ -537,6 +541,12 @@ export interface ReviewCreateParams {
   content?: string
   images?: string
   is_anonymous?: boolean
+}
+
+export interface FollowReviewCreateParams {
+  review_id: number
+  content?: string
+  images?: string
 }
 
 export interface ProductRatingStats {

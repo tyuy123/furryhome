@@ -11,6 +11,12 @@ class ReviewCreate(BaseModel):
     is_anonymous: bool = False
 
 
+class FollowReviewCreate(BaseModel):
+    review_id: int = Field(..., ge=1)
+    content: Optional[str] = Field(None, max_length=1000)
+    images: Optional[str] = None
+
+
 class ReviewResponse(BaseModel):
     id: int
     order_id: int
@@ -25,6 +31,11 @@ class ReviewResponse(BaseModel):
     is_visible: bool
     created_at: datetime
     updated_at: Optional[datetime]
+    
+    follow_content: Optional[str] = None
+    follow_images: Optional[str] = None
+    follow_created_at: Optional[datetime] = None
+    has_follow: bool = False
     
     user_nickname: Optional[str] = None
     user_avatar: Optional[str] = None

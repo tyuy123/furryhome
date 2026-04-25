@@ -86,7 +86,7 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="评价内容" min-width="200">
+        <el-table-column label="评价内容" min-width="250">
           <template #default="{ row }">
             <div class="review-content">
               <div class="content-text">{{ row.content || '（无内容）' }}</div>
@@ -102,6 +102,29 @@
                 <span v-if="row.images.length > 3" class="more-images">
                   +{{ row.images.length - 3 }}
                 </span>
+              </div>
+              
+              <div v-if="row.has_follow" class="follow-review">
+                <div class="follow-header">
+                  <el-tag type="primary" size="small">追评</el-tag>
+                  <span class="follow-date">{{ formatDate(row.follow_created_at) }}</span>
+                </div>
+                <div class="follow-content" v-if="row.follow_content">
+                  <div class="follow-text">{{ row.follow_content }}</div>
+                </div>
+                <div v-if="row.follow_images && row.follow_images.length > 0" class="follow-images">
+                  <el-image
+                    v-for="(img, idx) in row.follow_images.slice(0, 3)"
+                    :key="idx"
+                    :src="img"
+                    fit="cover"
+                    style="width: 36px; height: 36px; margin-right: 4px; border-radius: 4px;"
+                    :preview-src-list="row.follow_images"
+                  />
+                  <span v-if="row.follow_images.length > 3" class="more-images">
+                    +{{ row.follow_images.length - 3 }}
+                  </span>
+                </div>
               </div>
             </div>
           </template>
@@ -475,5 +498,46 @@ onMounted(() => {
 .status-badges {
   display: flex;
   gap: 4px;
+}
+
+.follow-review {
+  margin-top: 12px;
+  padding: 10px;
+  background: #f0f7ff;
+  border-radius: 6px;
+  border-left: 3px solid #409eff;
+}
+
+.follow-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.follow-date {
+  font-size: 12px;
+  color: #909399;
+}
+
+.follow-content {
+  margin-bottom: 6px;
+}
+
+.follow-text {
+  font-size: 13px;
+  color: #606266;
+  line-height: 1.5;
+  max-height: 3em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.follow-images {
+  display: flex;
+  align-items: center;
 }
 </style>

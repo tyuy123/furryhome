@@ -152,14 +152,33 @@
               <p class="review-text">{{ review.content }}</p>
             </div>
             
-            <div class="review-images" v-if="review.images">
+            <div class="review-images" v-if="review.images && (Array.isArray(review.images) ? review.images.length : (typeof review.images === 'string' ? review.images.split(',').length : 0)) > 0">
               <img 
-                v-for="(img, idx) in review.images.split(',')" 
+                v-for="(img, idx) in (Array.isArray(review.images) ? review.images : (typeof review.images === 'string' ? review.images.split(',') : []))" 
                 :key="idx"
                 :src="img.trim()" 
                 :alt="`评价图片${idx + 1}" 
                 class="review-image"
               />
+            </div>
+            
+            <div class="follow-review" v-if="review.has_follow">
+              <div class="follow-header">
+                <span class="follow-label">追评</span>
+                <span class="follow-date">{{ formatDate(review.follow_created_at) }}</span>
+              </div>
+              <div class="follow-content" v-if="review.follow_content">
+                <p class="follow-text">{{ review.follow_content }}</p>
+              </div>
+              <div class="follow-images" v-if="review.follow_images && (Array.isArray(review.follow_images) ? review.follow_images.length : (typeof review.follow_images === 'string' ? review.follow_images.split(',').length : 0)) > 0">
+                <img 
+                  v-for="(img, idx) in (Array.isArray(review.follow_images) ? review.follow_images : (typeof review.follow_images === 'string' ? review.follow_images.split(',') : []))" 
+                  :key="idx"
+                  :src="img.trim()" 
+                  :alt="`追评图片${idx + 1}" 
+                  class="follow-image"
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -860,6 +879,61 @@ onMounted(() => {
   border-radius: 8px;
   cursor: pointer;
   border: 2px solid #f5deb3;
+}
+
+.follow-review {
+  margin-top: 20px;
+  padding: 15px;
+  background: #f5f9ff;
+  border-radius: 12px;
+  border-left: 3px solid #6b9bff;
+}
+
+.follow-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.follow-label {
+  padding: 2px 10px;
+  background: linear-gradient(135deg, #6b9bff 0%, #6b6bff 100%);
+  color: white;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-radius: 4px;
+}
+
+.follow-date {
+  font-size: 0.85rem;
+  color: #8b7355;
+}
+
+.follow-content {
+  margin-bottom: 10px;
+}
+
+.follow-text {
+  font-size: 0.95rem;
+  color: #5c3a21;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.follow-images {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.follow-image {
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 6px;
+  cursor: pointer;
+  border: 1px solid #d0e0ff;
 }
 
 .load-more-section {

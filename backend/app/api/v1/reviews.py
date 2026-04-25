@@ -14,7 +14,7 @@ from app.models import User
 from app.routers.auth import get_current_active_admin
 from app.services import review_service
 from app.schemas.review import (
-    ReviewCreate, ReviewResponse, ProductRatingStats
+    ReviewCreate, FollowReviewCreate, ReviewResponse, ProductRatingStats
 )
 
 router = APIRouter(prefix="/reviews", tags=["评价系统"])
@@ -78,7 +78,7 @@ def get_product_reviews(
             "user_id": review.user_id,
             "rating": review.rating,
             "content": review.content,
-            "images": review.images,
+            "images": review.images.split(",") if review.images else [],
             "is_anonymous": review.is_anonymous,
             "like_count": review.like_count,
             "reply_count": review.reply_count,
@@ -86,7 +86,11 @@ def get_product_reviews(
             "created_at": review.created_at,
             "updated_at": review.updated_at,
             "user_nickname": "匿名用户" if review.is_anonymous else (review.user.nickname or review.user.username) if review.user else "匿名用户",
-            "user_avatar": None if review.is_anonymous else review.user.avatar_url if review.user else None
+            "user_avatar": None if review.is_anonymous else review.user.avatar_url if review.user else None,
+            "follow_content": review.follow_content,
+            "follow_images": review.follow_images.split(",") if review.follow_images else [],
+            "follow_created_at": review.follow_created_at,
+            "has_follow": review.has_follow
         }
         review_list.append(review_data)
     
@@ -134,7 +138,7 @@ def get_my_reviews(
             "user_id": review.user_id,
             "rating": review.rating,
             "content": review.content,
-            "images": review.images,
+            "images": review.images.split(",") if review.images else [],
             "is_anonymous": review.is_anonymous,
             "like_count": review.like_count,
             "reply_count": review.reply_count,
@@ -142,7 +146,11 @@ def get_my_reviews(
             "created_at": review.created_at,
             "updated_at": review.updated_at,
             "product_name": review.product.name if review.product else None,
-            "product_image": review.product.image_url if review.product else None
+            "product_image": review.product.image_url if review.product else None,
+            "follow_content": review.follow_content,
+            "follow_images": review.follow_images.split(",") if review.follow_images else [],
+            "follow_created_at": review.follow_created_at,
+            "has_follow": review.has_follow
         }
         review_list.append(review_data)
     
@@ -175,14 +183,66 @@ def get_order_review(
         "user_id": review.user_id,
         "rating": review.rating,
         "content": review.content,
-        "images": review.images,
+        "images": review.images.split(",") if review.images else [],
         "is_anonymous": review.is_anonymous,
-        "created_at": review.created_at
+        "created_at": review.created_at,
+        "follow_content": review.follow_content,
+        "follow_images": review.follow_images.split(",") if review.follow_images else [],
+        "follow_created_at": review.follow_created_at,
+        "has_follow": review.has_follow
     }
     
     return success_response(
         data=review_data,
         message="获取订单评价成功"
+    )
+
+
+@router.get("/check-follow")
+@limiter.limit("30/minute")
+def check_can_follow_review(
+    request: Request,
+    review_id: int = Query(..., description="评价ID"),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    can_follow, message, review = review_service.can_follow_review(db, current_user.id, review_id)
+    
+    return success_response(
+        data={
+            "can_follow": can_follow,
+            "message": message,
+            "has_follow": review.has_follow if review else False
+        },
+        message="检查追评权限成功"
+    )
+
+
+@router.post("/follow")
+@limiter.limit("10/minute")
+def create_follow_review(
+    request: Request,
+    data: FollowReviewCreate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    success, message, review = review_service.create_follow_review(
+        db,
+        current_user.id,
+        data.review_id,
+        data.content or "",
+        data.images or ""
+    )
+    
+    if not success:
+        raise BadRequestException(message)
+    
+    return success_response(
+        data={
+            "id": review.id if review else None,
+            "has_follow": review.has_follow if review else True
+        },
+        message=message
     )
 
 
@@ -278,7 +338,11 @@ def get_admin_reviews(
             "like_count": r.like_count,
             "reply_count": r.reply_count,
             "created_at": r.created_at,
-            "updated_at": r.updated_at
+            "updated_at": r.updated_at,
+            "follow_content": r.follow_content,
+            "follow_images": r.follow_images.split(",") if r.follow_images else [],
+            "follow_created_at": r.follow_created_at,
+            "has_follow": r.has_follow
         } for r in reviews],
         total=total,
         page=skip // limit + 1,
@@ -318,7 +382,11 @@ def get_admin_review(
             "like_count": review.like_count,
             "reply_count": review.reply_count,
             "created_at": review.created_at,
-            "updated_at": review.updated_at
+            "updated_at": review.updated_at,
+            "follow_content": review.follow_content,
+            "follow_images": review.follow_images.split(",") if review.follow_images else [],
+            "follow_created_at": review.follow_created_at,
+            "has_follow": review.has_follow
         },
         message="获取评价详情成功"
     )

@@ -97,6 +97,47 @@ class ReviewService:
         
         return True, "可以评价"
 
+    def can_follow_review(self, db: Session, user_id: int, review_id: int) -> Tuple[bool, str, Optional[ProductReview]]:
+        review = db.query(ProductReview).filter(
+            ProductReview.id == review_id,
+            ProductReview.user_id == user_id
+        ).first()
+        
+        if not review:
+            return False, "评价不存在", None
+        
+        if review.has_follow:
+            return False, "该评价已有追评", None
+        
+        if review.is_deleted:
+            return False, "评价已被删除", None
+        
+        return True, "可以追评", review
+
+    def create_follow_review(
+        self,
+        db: Session,
+        user_id: int,
+        review_id: int,
+        content: str = "",
+        images: str = ""
+    ) -> Tuple[bool, str, Optional[ProductReview]]:
+        can_follow, msg, review = self.can_follow_review(db, user_id, review_id)
+        if not can_follow:
+            return False, msg, None
+        
+        review.follow_content = content
+        review.follow_images = images
+        review.follow_created_at = datetime.utcnow()
+        review.has_follow = True
+        
+        db.commit()
+        db.refresh(review)
+        
+        log_info(f"[Review] 用户 {user_id} 对评价 {review_id} 追评成功")
+        
+        return True, "追评成功", review
+
     def create_review(self, db: Session, user_id: int, order_id: int, 
                       rating: int, content: str = "", images: str = "", 
                       is_anonymous: bool = False) -> Tuple[bool, str, Optional[ProductReview]]:
