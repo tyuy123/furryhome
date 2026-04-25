@@ -92,6 +92,9 @@ class PetComment(Base):
     pet = relationship("Pet", back_populates="comments")
     user = relationship("User", back_populates="comments", foreign_keys=[user_id])
     comment_likes = relationship("PetCommentLike", back_populates="comment", cascade="all, delete-orphan")
+    parent_comment = relationship("PetComment", back_populates="replies", remote_side=[id])
+    replies = relationship("PetComment", back_populates="parent_comment", cascade="all, delete-orphan")
+    reply_to_user = relationship("User", foreign_keys=[reply_to_user_id])
 
     def __repr__(self):
         return f"<PetComment pet_id={self.pet_id}>"
