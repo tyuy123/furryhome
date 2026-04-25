@@ -585,8 +585,8 @@ const nextPage = () => {
 
 const canDeleteComment = (comment: VideoComment) => {
   if (!userStore.isLoggedIn) return false
-  if (userStore.user?.is_admin) return true
-  return comment.user_id === userStore.user?.id
+  if (userStore.isAdmin) return true
+  return comment.user_id === userStore.userId
 }
 
 const handleLikeComment = async (comment: VideoComment) => {
