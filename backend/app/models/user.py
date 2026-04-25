@@ -40,6 +40,12 @@ class User(Base):
     check_in_records = relationship("CheckInRecord", back_populates="user", cascade="all, delete-orphan")
     points_records = relationship("PointsRecord", back_populates="user", cascade="all, delete-orphan")
     points_orders = relationship("PointsOrder", back_populates="user", cascade="all, delete-orphan")
+    support_sessions = relationship(
+        "SupportSession",
+        back_populates="user",
+        foreign_keys="SupportSession.user_id",
+        cascade="all, delete-orphan"
+    )
 
     following = relationship(
         "UserFollow",

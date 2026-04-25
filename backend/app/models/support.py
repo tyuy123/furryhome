@@ -33,11 +33,12 @@ class SupportSession(Base):
     
     user = relationship(
         "User",
-        foreign_keys=[user_id]
+        foreign_keys="SupportSession.user_id",
+        back_populates="support_sessions"
     )
     admin = relationship(
         "User",
-        foreign_keys=[admin_id]
+        foreign_keys="SupportSession.admin_id"
     )
     messages = relationship(
         "SupportMessage",
