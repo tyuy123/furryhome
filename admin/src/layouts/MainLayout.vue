@@ -42,6 +42,14 @@
           <el-icon><VideoCamera /></el-icon>
           <span>视频审核</span>
         </el-menu-item>
+        <el-menu-item index="/pet-comments">
+          <el-icon><ChatDotSquare /></el-icon>
+          <span>宠物评论</span>
+        </el-menu-item>
+        <el-menu-item index="/video-comments">
+          <el-icon><ChatDotSquare /></el-icon>
+          <span>视频评论</span>
+        </el-menu-item>
         <el-menu-item index="/settings">
           <el-icon><Setting /></el-icon>
           <span>系统设置</span>
@@ -101,7 +109,8 @@ import {
   Fold,
   Expand,
   ArrowDown,
-  VideoCamera
+  VideoCamera,
+  ChatDotSquare
 } from '@element-plus/icons-vue'
 
 const route = useRoute()

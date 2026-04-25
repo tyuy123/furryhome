@@ -51,6 +51,18 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '视频审核' }
       },
       {
+        path: 'pet-comments',
+        name: 'PetComments',
+        component: () => import('@/views/PetComments.vue'),
+        meta: { title: '宠物评论管理' }
+      },
+      {
+        path: 'video-comments',
+        name: 'VideoComments',
+        component: () => import('@/views/VideoComments.vue'),
+        meta: { title: '视频评论管理' }
+      },
+      {
         path: 'settings',
         name: 'Settings',
         component: () => import('@/views/Settings.vue'),

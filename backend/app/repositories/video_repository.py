@@ -500,5 +500,37 @@ class VideoRepository(BaseRepository[PetVideo, None, None]):
             "is_disliked": like.is_like == 0 if like else False
         }
 
+    def get_all_comments(
+        self,
+        db: Session,
+        skip: int = 0,
+        limit: int = 20,
+        video_id: Optional[int] = None
+    ) -> Tuple[List[VideoComment], int]:
+        from sqlalchemy.orm import joinedload
+        from app.models.video import PetVideo
+        
+        query = db.query(VideoComment).options(
+            joinedload(VideoComment.user),
+            joinedload(VideoComment.reply_to_user)
+        )
+        
+        if video_id:
+            query = query.filter(VideoComment.video_id == video_id)
+        
+        total = query.count()
+        comments = query.order_by(desc(VideoComment.created_at)).offset(skip).limit(limit).all()
+        
+        video_ids = {c.video_id for c in comments}
+        videos_dict = {}
+        if video_ids:
+            videos = db.query(PetVideo).filter(PetVideo.id.in_(video_ids)).all()
+            videos_dict = {v.id: v for v in videos}
+        
+        for comment in comments:
+            comment.video = videos_dict.get(comment.video_id)
+        
+        return comments, total
+
 
 video_repository = VideoRepository()

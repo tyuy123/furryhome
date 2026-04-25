@@ -334,6 +334,63 @@ def dislike_pet_comment(
     )
 
 
+@router.get("/comments/all")
+@limiter.limit("30/minute")
+def get_all_pet_comments(
+    request: Request,
+    skip: int = Query(0, ge=0),
+    limit: int = Query(20, ge=1, le=100),
+    pet_id: Optional[int] = Query(None),
+    current_user: User = Depends(get_current_active_admin),
+    db: Session = Depends(get_db)
+):
+    comments, total = pet_service.get_all_comments(
+        db,
+        skip=skip,
+        limit=limit,
+        pet_id=pet_id
+    )
+    
+    comment_list = []
+    for comment in comments:
+        comment_data = {
+            "id": comment.id,
+            "pet_id": comment.pet_id,
+            "user_id": comment.user_id,
+            "parent_id": comment.parent_id,
+            "reply_to_user_id": comment.reply_to_user_id,
+            "content": comment.content,
+            "likes_count": comment.likes_count,
+            "dislikes_count": comment.dislikes_count,
+            "created_at": comment.created_at,
+            "user": {
+                "id": comment.user.id,
+                "username": comment.user.username,
+                "nickname": comment.user.nickname,
+                "avatar_url": comment.user.avatar_url
+            } if comment.user else None,
+            "reply_to_user": {
+                "id": comment.reply_to_user.id,
+                "username": comment.reply_to_user.username,
+                "nickname": comment.reply_to_user.nickname,
+                "avatar_url": comment.reply_to_user.avatar_url
+            } if comment.reply_to_user else None,
+            "pet": {
+                "id": comment.pet.id,
+                "name": comment.pet.name,
+                "image_url": comment.pet.image_url
+            } if comment.pet else None
+        }
+        comment_list.append(comment_data)
+    
+    return pagination_response(
+        data=comment_list,
+        total=total,
+        page=skip // limit + 1,
+        page_size=limit
+    )
+
+
 @router.post("/{pet_id}/feature")
 @limiter.limit("20/minute")
 def toggle_featured(

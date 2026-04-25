@@ -323,6 +323,20 @@ class PetService:
     ) -> Dict[str, Any]:
         return pet_repository.get_comment_like_status(db, comment_id, user_id)
 
+    def get_all_comments(
+        self,
+        db: Session,
+        skip: int = 0,
+        limit: int = 20,
+        pet_id: Optional[int] = None
+    ) -> Tuple[List[Any], int]:
+        return pet_repository.get_all_comments(
+            db,
+            skip=skip,
+            limit=limit,
+            pet_id=pet_id
+        )
+
     def toggle_featured(
         self,
         db: Session,

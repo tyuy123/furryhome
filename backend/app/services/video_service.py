@@ -348,5 +348,19 @@ class VideoService:
     ) -> Dict[str, Any]:
         return video_repository.get_comment_like_status(db, comment_id, user_id)
 
+    def get_all_comments(
+        self,
+        db: Session,
+        skip: int = 0,
+        limit: int = 20,
+        video_id: Optional[int] = None
+    ) -> Tuple[List[Any], int]:
+        return video_repository.get_all_comments(
+            db,
+            skip=skip,
+            limit=limit,
+            video_id=video_id
+        )
+
 
 video_service = VideoService()

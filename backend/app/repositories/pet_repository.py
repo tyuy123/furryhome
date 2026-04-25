@@ -467,5 +467,38 @@ class PetRepository(BaseRepository[Pet, None, None]):
             "is_disliked": like.is_like == 0 if like else False
         }
 
+    def get_all_comments(
+        self,
+        db: Session,
+        skip: int = 0,
+        limit: int = 20,
+        pet_id: Optional[int] = None
+    ) -> Tuple[List[PetComment], int]:
+        from sqlalchemy.orm import joinedload
+        from app.models.user import User
+        from app.models.pet import Pet
+        
+        query = db.query(PetComment).options(
+            joinedload(PetComment.user),
+            joinedload(PetComment.reply_to_user)
+        )
+        
+        if pet_id:
+            query = query.filter(PetComment.pet_id == pet_id)
+        
+        total = query.count()
+        comments = query.order_by(desc(PetComment.created_at)).offset(skip).limit(limit).all()
+        
+        pet_ids = {c.pet_id for c in comments}
+        pets_dict = {}
+        if pet_ids:
+            pets = db.query(Pet).filter(Pet.id.in_(pet_ids)).all()
+            pets_dict = {p.id: p for p in pets}
+        
+        for comment in comments:
+            comment.pet = pets_dict.get(comment.pet_id)
+        
+        return comments, total
+
 
 pet_repository = PetRepository()
