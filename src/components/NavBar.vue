@@ -71,6 +71,10 @@
           <LanguageSwitcher />
         </div>
         
+        <div class="nav-item theme-item">
+          <ThemeSwitcher />
+        </div>
+        
         <template v-if="!userStore.isLoggedIn">
           <div class="nav-item" @click="goLogin">
             <div class="nav-icon user-icon">👤</div>
@@ -142,6 +146,7 @@ import { useI18n } from 'vue-i18n'
 import { useUserStore } from '@/stores/user'
 import { useCartStore } from '@/stores/cart'
 import LanguageSwitcher from './LanguageSwitcher.vue'
+import ThemeSwitcher from './ThemeSwitcher.vue'
 import SearchModal from './SearchModal.vue'
 import { search } from '@/api/search'
 import { getUnreadCount } from '@/api/message'
