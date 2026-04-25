@@ -6,9 +6,9 @@ from app.models.order import Order
 from app.models.system_setting import SystemSetting
 from app.models.virtual_pet import VirtualPet
 from app.models.user_follow import UserFollow
+from app.models.points import CheckInRecord, PointsRecord, PointsProduct, PointsOrder
 from app.models.user import User
 from app.models.message import MessageConversation, Message
-from app.models.points import CheckInRecord, PointsRecord, PointsProduct, PointsOrder
 
 __all__ = [
     "Category", 
@@ -27,11 +27,11 @@ __all__ = [
     "SystemSetting",
     "VirtualPet",
     "UserFollow",
-    "User",
-    "MessageConversation",
-    "Message",
     "CheckInRecord",
     "PointsRecord",
     "PointsProduct",
-    "PointsOrder"
+    "PointsOrder",
+    "User",
+    "MessageConversation",
+    "Message"
 ]
