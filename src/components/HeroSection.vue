@@ -30,11 +30,12 @@
 
 <style scoped>
 .hero-section {
-  background-color: #fffaf0;
+  background-color: var(--bg-secondary);
   border-radius: 30px;
   overflow: hidden;
   margin: 20px 0;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 20px var(--shadow-color);
+  transition: background-color 0.3s ease;
 }
 
 .hero-container {
@@ -54,16 +55,18 @@
 .hero-title {
   font-size: 3rem;
   font-weight: bold;
-  color: #5c3a21;
+  color: var(--text-primary);
   line-height: 1.3;
   margin: 0;
+  transition: color 0.3s ease;
 }
 
 .hero-subtitle {
   font-size: 1.3rem;
-  color: #8b7355;
+  color: var(--text-secondary);
   line-height: 1.6;
   margin: 0;
+  transition: color 0.3s ease;
 }
 
 .hero-buttons {
@@ -83,25 +86,25 @@
 }
 
 .btn-primary {
-  background-color: #add8e6;
-  color: #5c3a21;
+  background-color: var(--accent-light-blue);
+  color: var(--text-primary);
 }
 
 .btn-primary:hover {
-  background-color: #87ceeb;
+  background-color: var(--accent-blue);
   transform: translateY(-2px);
-  box-shadow: 0 4px 15px rgba(173, 216, 230, 0.4);
+  box-shadow: 0 4px 15px rgba(96, 165, 250, 0.4);
 }
 
 .btn-secondary {
-  background-color: #ffdab9;
-  color: #5c3a21;
+  background-color: var(--accent-peach);
+  color: var(--text-primary);
 }
 
 .btn-secondary:hover {
-  background-color: #ffcba4;
+  background-color: var(--accent-orange);
   transform: translateY(-2px);
-  box-shadow: 0 4px 15px rgba(255, 218, 185, 0.4);
+  box-shadow: 0 4px 15px rgba(251, 146, 60, 0.4);
 }
 
 .hero-image {

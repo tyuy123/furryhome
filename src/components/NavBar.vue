@@ -304,12 +304,13 @@ watch(
 
 <style scoped>
 .navbar {
-  background-color: #fff8e6;
+  background-color: var(--bg-primary);
   padding: 12px 30px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 2px 10px var(--shadow-color);
   position: sticky;
   top: 0;
   z-index: 1000;
+  transition: background-color 0.3s ease;
 }
 
 .nav-container {
@@ -333,12 +334,12 @@ watch(
   width: 50px;
   height: 50px;
   border-radius: 50%;
-  background-color: #ffe4b5;
+  background-color: var(--bg-tertiary);
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border: 2px solid #d2691e;
+  border: 2px solid var(--accent-orange);
 }
 
 .logo-img {
@@ -349,9 +350,10 @@ watch(
 
 .logo-text {
   font-size: 1.5rem;
-  color: #5c3a21;
+  color: var(--text-primary);
   font-weight: bold;
   white-space: nowrap;
+  transition: color 0.3s ease;
 }
 
 .search-section {
@@ -365,7 +367,7 @@ watch(
 .search-box {
   display: flex;
   align-items: center;
-  background-color: #f5deb3;
+  background-color: var(--bg-input);
   padding: 10px 16px;
   border-radius: 25px;
   gap: 8px;
@@ -374,19 +376,19 @@ watch(
 }
 
 .search-box:focus-within {
-  background-color: #ffe4b5;
-  box-shadow: 0 0 0 3px rgba(255, 218, 185, 0.5);
+  background-color: var(--bg-input-focus);
+  box-shadow: 0 0 0 3px var(--shadow-color);
 }
 
 .search-icon {
   font-size: 1.2rem;
-  color: #8b7355;
+  color: var(--text-secondary);
   cursor: pointer;
   transition: all 0.3s ease;
 }
 
 .search-icon:hover {
-  color: #5c3a21;
+  color: var(--text-primary);
   transform: scale(1.1);
 }
 
@@ -394,14 +396,15 @@ watch(
   border: none;
   background: transparent;
   font-size: 0.95rem;
-  color: #5c3a21;
+  color: var(--text-primary);
   width: 100%;
   outline: none;
   min-width: 0;
+  transition: color 0.3s ease;
 }
 
 .search-input::placeholder {
-  color: #a0826d;
+  color: var(--text-tertiary);
 }
 
 .nav-menu {
@@ -425,12 +428,12 @@ watch(
 }
 
 .nav-item:hover {
-  background-color: #ffe4b5;
+  background-color: var(--bg-hover);
   transform: translateY(-2px);
 }
 
 .nav-item.active {
-  background-color: #ffe4b5;
+  background-color: var(--bg-hover);
 }
 
 .nav-icon {
@@ -446,30 +449,30 @@ watch(
 }
 
 .home-icon {
-  background-color: #add8e6;
+  background-color: var(--accent-light-blue);
 }
 
 .paws-icon {
-  background-color: #f5deb3;
+  background-color: var(--bg-tertiary);
 }
 
 .shop-icon {
-  background-color: #ffdab9;
+  background-color: var(--accent-peach);
 }
 
 .video-icon {
-  background-color: #e6e6fa;
+  background-color: var(--accent-purple);
 }
 
 .cart-icon {
-  background-color: #add8e6;
+  background-color: var(--accent-light-blue);
 }
 
 .cart-badge {
   position: absolute;
   top: -3px;
   right: -3px;
-  background-color: #ff6b6b;
+  background-color: var(--accent-orange);
   color: white;
   font-size: 0.65rem;
   font-weight: bold;
@@ -479,7 +482,7 @@ watch(
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid #fff8e6;
+  border: 2px solid var(--bg-primary);
 }
 
 .messages-item {
@@ -488,14 +491,14 @@ watch(
 
 .messages-icon {
   position: relative;
-  background-color: #ffe4e1;
+  background-color: var(--accent-peach);
 }
 
 .messages-badge {
   position: absolute;
   top: -3px;
   right: -3px;
-  background-color: #ff6b6b;
+  background-color: var(--accent-orange);
   color: white;
   font-size: 0.65rem;
   font-weight: bold;
@@ -505,18 +508,19 @@ watch(
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid #fff8e6;
+  border: 2px solid var(--bg-primary);
 }
 
 .user-icon {
-  background-color: #f5deb3;
+  background-color: var(--bg-tertiary);
 }
 
 .nav-text {
   font-size: 0.9rem;
   font-weight: 600;
-  color: #5c3a21;
+  color: var(--text-primary);
   white-space: nowrap;
+  transition: color 0.3s ease;
 }
 
 .nav-item-dropdown {
@@ -539,7 +543,7 @@ watch(
 
 .dropdown-arrow {
   font-size: 0.7rem;
-  color: #8b7355;
+  color: var(--text-secondary);
 }
 
 .dropdown-menu {
@@ -547,13 +551,14 @@ watch(
   top: 100%;
   right: 0;
   margin-top: 5px;
-  background-color: #fffaf0;
+  background-color: var(--bg-card);
   border-radius: 12px;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 8px 30px var(--shadow-color);
   min-width: 160px;
   z-index: 1001;
   overflow: hidden;
-  border: 2px solid #ffe4b5;
+  border: 2px solid var(--border-color);
+  transition: background-color 0.3s ease, border-color 0.3s ease;
 }
 
 .dropdown-enter-active,
@@ -572,14 +577,14 @@ watch(
   align-items: center;
   gap: 10px;
   padding: 10px 16px;
-  color: #5c3a21;
+  color: var(--text-primary);
   font-size: 0.95rem;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .dropdown-item:hover {
-  background-color: #ffe4b5;
+  background-color: var(--bg-hover);
 }
 
 .dropdown-icon {
@@ -588,16 +593,17 @@ watch(
 
 .dropdown-divider {
   height: 1px;
-  background-color: #f5deb3;
+  background-color: var(--border-color);
   margin: 4px 0;
+  transition: background-color 0.3s ease;
 }
 
 .logout-item {
-  color: #ff6b6b;
+  color: var(--accent-orange);
 }
 
 .logout-item:hover {
-  background-color: #ff6b6b;
+  background-color: var(--accent-orange);
   color: #fff;
 }
 
