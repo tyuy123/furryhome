@@ -57,6 +57,12 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '宠物评论管理' }
       },
       {
+        path: 'product-reviews',
+        name: 'ProductReviews',
+        component: () => import('@/views/Reviews.vue'),
+        meta: { title: '商品评价管理' }
+      },
+      {
         path: 'video-comments',
         name: 'VideoComments',
         component: () => import('@/views/VideoComments.vue'),

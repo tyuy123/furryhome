@@ -238,6 +238,7 @@ def get_my_orders(
     skip: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
     status: Optional[str] = Query(None),
+    is_reviewed: Optional[bool] = Query(None),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
@@ -246,7 +247,8 @@ def get_my_orders(
         user_id=current_user.id,
         skip=skip,
         limit=limit,
-        status=status
+        status=status,
+        is_reviewed=is_reviewed
     )
     
     return pagination_response(

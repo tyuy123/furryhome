@@ -46,6 +46,10 @@
           <el-icon><ChatDotSquare /></el-icon>
           <span>宠物评论</span>
         </el-menu-item>
+        <el-menu-item index="/product-reviews">
+          <el-icon><Star /></el-icon>
+          <span>商品评价</span>
+        </el-menu-item>
         <el-menu-item index="/video-comments">
           <el-icon><ChatDotSquare /></el-icon>
           <span>视频评论</span>
@@ -115,7 +119,8 @@ import {
   ArrowDown,
   VideoCamera,
   ChatDotSquare,
-  ChatLineSquare
+  ChatLineSquare,
+  Star
 } from '@element-plus/icons-vue'
 
 const route = useRoute()

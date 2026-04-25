@@ -70,12 +70,16 @@ class OrderRepository(BaseRepository[Order, None, None]):
         user_id: int,
         skip: int = 0,
         limit: int = 20,
-        status: Optional[str] = None
+        status: Optional[str] = None,
+        is_reviewed: Optional[bool] = None
     ) -> Tuple[List[Order], int]:
         query = db.query(Order).options(joinedload(Order.user)).filter(Order.user_id == user_id)
         
         if status:
             query = query.filter(Order.status == status)
+        
+        if is_reviewed is not None:
+            query = query.filter(Order.is_reviewed == is_reviewed)
         
         total = query.count()
         orders = query.order_by(desc(Order.created_at)).offset(skip).limit(limit).all()

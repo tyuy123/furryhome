@@ -1,6 +1,7 @@
 from typing import Optional, Tuple
+from datetime import datetime
 from sqlalchemy.orm import Session
-from sqlalchemy import func, desc
+from sqlalchemy import func, desc, or_
 
 from app.models import ProductReview, Order, User, Product
 from app.core.logger import log_info, log_debug
@@ -151,6 +152,98 @@ class ReviewService:
         ).offset((page - 1) * page_size).limit(page_size).all()
         
         return reviews, total
+
+    def get_admin_reviews(
+        self,
+        db: Session,
+        skip: int = 0,
+        limit: int = 20,
+        product_id: Optional[int] = None,
+        user_name: Optional[str] = None,
+        rating: Optional[int] = None,
+        is_visible: Optional[bool] = None,
+        is_deleted: bool = False
+    ) -> Tuple[list, int]:
+        from sqlalchemy.orm import joinedload
+        
+        query = db.query(ProductReview).options(
+            joinedload(ProductReview.user),
+            joinedload(ProductReview.product),
+            joinedload(ProductReview.order)
+        ).filter(
+            ProductReview.is_deleted == is_deleted
+        )
+        
+        if product_id is not None:
+            query = query.filter(ProductReview.product_id == product_id)
+        
+        if user_name:
+            query = query.join(User).filter(
+                or_(
+                    User.username.ilike(f"%{user_name}%"),
+                    User.nickname.ilike(f"%{user_name}%")
+                )
+            )
+        
+        if rating is not None:
+            query = query.filter(ProductReview.rating == rating)
+        
+        if is_visible is not None:
+            query = query.filter(ProductReview.is_visible == is_visible)
+        
+        total = query.count()
+        
+        reviews = query.order_by(
+            desc(ProductReview.created_at)
+        ).offset(skip).limit(limit).all()
+        
+        return reviews, total
+
+    def get_review_by_id(self, db: Session, review_id: int) -> Optional[ProductReview]:
+        from sqlalchemy.orm import joinedload
+        
+        return db.query(ProductReview).options(
+            joinedload(ProductReview.user),
+            joinedload(ProductReview.product),
+            joinedload(ProductReview.order)
+        ).filter(ProductReview.id == review_id).first()
+
+    def toggle_visibility(self, db: Session, review_id: int) -> Tuple[bool, str]:
+        review = self.get_review_by_id(db, review_id)
+        if not review:
+            return False, "评价不存在"
+        
+        review.is_visible = not review.is_visible
+        db.commit()
+        
+        log_info(f"[Review] 管理员切换评价 {review_id} 可见性: {review.is_visible}")
+        
+        return True, "操作成功"
+
+    def delete_review(self, db: Session, review_id: int) -> Tuple[bool, str]:
+        review = self.get_review_by_id(db, review_id)
+        if not review:
+            return False, "评价不存在"
+        
+        review.is_deleted = True
+        db.commit()
+        
+        log_info(f"[Review] 管理员删除评价 {review_id}")
+        
+        return True, "删除成功"
+
+    def reply_review(self, db: Session, review_id: int, reply: str) -> Tuple[bool, str]:
+        review = self.get_review_by_id(db, review_id)
+        if not review:
+            return False, "评价不存在"
+        
+        review.reply = reply
+        review.replied_at = datetime.utcnow()
+        db.commit()
+        
+        log_info(f"[Review] 管理员回复评价 {review_id}")
+        
+        return True, "回复成功"
 
 
 review_service = ReviewService()

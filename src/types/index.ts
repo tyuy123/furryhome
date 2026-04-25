@@ -309,6 +309,7 @@ export interface OrderParams {
   skip?: number
   limit?: number
   status?: string
+  is_reviewed?: boolean
 }
 
 export interface LikeResponse {

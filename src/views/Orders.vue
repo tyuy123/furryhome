@@ -5,6 +5,17 @@
       <p class="page-subtitle">查看你的所有订单</p>
     </div>
     
+    <div class="filter-tabs">
+      <button 
+        v-for="tab in filterTabs" 
+        :key="tab.value"
+        :class="['tab-btn', { active: activeTab === tab.value }]"
+        @click="handleTabChange(tab)"
+      >
+        {{ tab.label }}
+      </button>
+    </div>
+    
     <div v-if="loading" class="loading-state">
       <div class="loading-spinner"></div>
       <p>加载中...</p>
@@ -13,8 +24,8 @@
     <div v-else-if="orders.length === 0" class="empty-state">
       <div class="empty-icon">📭</div>
       <p class="empty-text">暂无订单</p>
-      <p class="empty-hint">快去选购商品吧！</p>
-      <button class="btn-go-shop" @click="goProducts">去逛逛</button>
+      <p class="empty-hint">{{ emptyHint }}</p>
+      <button v-if="activeTab === 'all'" class="btn-go-shop" @click="goProducts">去逛逛</button>
     </div>
     
     <div v-else class="orders-list">
@@ -168,7 +179,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { getOrders, payOrder, cancelOrder, confirmOrder } from '@/api/order'
 import { createReview } from '@/api/review'
@@ -179,6 +190,7 @@ const router = useRouter()
 
 const orders = ref<any[]>([])
 const loading = ref(false)
+const activeTab = ref('all')
 
 const showReviewModal = ref(false)
 const currentOrder = ref<any>(null)
@@ -192,10 +204,44 @@ const reviewForm = reactive<ReviewCreateParams>({
   is_anonymous: false
 })
 
+const filterTabs = [
+  { value: 'all', label: '全部', status: undefined, is_reviewed: undefined },
+  { value: 'pending', label: '待付款', status: 'pending', is_reviewed: undefined },
+  { value: 'paid', label: '已付款', status: 'paid', is_reviewed: undefined },
+  { value: 'shipped', label: '已发货', status: 'shipped', is_reviewed: undefined },
+  { value: 'completed-pending', label: '待评价', status: 'completed', is_reviewed: false },
+  { value: 'completed-reviewed', label: '已评价', status: 'completed', is_reviewed: true },
+  { value: 'cancelled', label: '已取消', status: 'cancelled', is_reviewed: undefined }
+]
+
+const emptyHint = computed(() => {
+  const tab = filterTabs.find(t => t.value === activeTab.value)
+  if (!tab) return '暂无订单'
+  switch (tab.value) {
+    case 'pending': return '没有待付款的订单'
+    case 'paid': return '没有已付款的订单'
+    case 'shipped': return '没有已发货的订单'
+    case 'completed-pending': return '没有待评价的订单'
+    case 'completed-reviewed': return '没有已评价的订单'
+    case 'cancelled': return '没有已取消的订单'
+    default: return '快去选购商品吧！'
+  }
+})
+
 const fetchOrders = async () => {
   loading.value = true
+  const tab = filterTabs.find(t => t.value === activeTab.value)
+  
   try {
-    const data = await getOrders()
+    const params: any = {}
+    if (tab && tab.status) {
+      params.status = tab.status
+    }
+    if (tab && tab.is_reviewed !== undefined) {
+      params.is_reviewed = tab.is_reviewed
+    }
+    
+    const data = await getOrders(params)
     orders.value = (data || []).map(order => ({
       ...order,
       product_image: getImageUrl(order.product_image)
@@ -206,6 +252,11 @@ const fetchOrders = async () => {
   } finally {
     loading.value = false
   }
+}
+
+const handleTabChange = (tab: any) => {
+  activeTab.value = tab.value
+  fetchOrders()
 }
 
 const goProducts = () => {
@@ -313,7 +364,7 @@ onMounted(() => {
 }
 
 .page-header {
-  margin-bottom: 30px;
+  margin-bottom: 20px;
 }
 
 .page-title {
@@ -327,6 +378,38 @@ onMounted(() => {
   font-size: 1rem;
   color: #8b7355;
   margin: 0;
+}
+
+.filter-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 25px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #f5deb3;
+}
+
+.tab-btn {
+  padding: 8px 20px;
+  font-size: 0.95rem;
+  color: #8b7355;
+  background: #fffaf0;
+  border: 1px solid #f5deb3;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.tab-btn:hover {
+  background: #f5deb3;
+  color: #5c3a21;
+}
+
+.tab-btn.active {
+  background: linear-gradient(135deg, #87ceeb 0%, #4682b4 100%);
+  color: white;
+  border-color: #4682b4;
+  font-weight: 600;
 }
 
 .loading-state {
@@ -820,6 +903,15 @@ onMounted(() => {
 }
 
 @media (max-width: 600px) {
+  .filter-tabs {
+    gap: 8px;
+  }
+  
+  .tab-btn {
+    padding: 6px 16px;
+    font-size: 0.85rem;
+  }
+  
   .order-header {
     flex-direction: column;
     align-items: flex-start;

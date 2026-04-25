@@ -10,7 +10,7 @@ from slowapi.errors import RateLimitExceeded
 from app.config import settings
 from app.database import Base, engine, SessionLocal
 from app.models import *
-from app.routers import auth_router, pets_router, categories_router, products_router, upload_router, users_router, orders_router, stats_router, messages_router
+from app.routers import auth_router, pets_router, categories_router, products_router, upload_router, users_router, orders_router, stats_router, messages_router, reviews_router
 from app.api.v1 import api_router as v1_router
 from app.core.exceptions import AppException
 from app.core.response import error_response
@@ -236,6 +236,7 @@ app.include_router(users_router, prefix=settings.API_PREFIX)
 app.include_router(orders_router, prefix=settings.API_PREFIX)
 app.include_router(stats_router, prefix=settings.API_PREFIX)
 app.include_router(messages_router, prefix=settings.API_PREFIX)
+app.include_router(reviews_router, prefix=settings.API_PREFIX)
 
 app.include_router(v1_router, prefix=f"{settings.API_PREFIX}/v1")
 

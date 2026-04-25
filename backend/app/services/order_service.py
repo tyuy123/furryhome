@@ -65,14 +65,16 @@ class OrderService:
         user_id: int,
         skip: int = 0,
         limit: int = 20,
-        status: Optional[str] = None
+        status: Optional[str] = None,
+        is_reviewed: Optional[bool] = None
     ) -> Tuple[List[Order], int]:
         return order_repository.get_by_user_id(
             db,
             user_id=user_id,
             skip=skip,
             limit=limit,
-            status=status
+            status=status,
+            is_reviewed=is_reviewed
         )
 
     def create_order(

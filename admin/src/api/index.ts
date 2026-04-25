@@ -7,5 +7,6 @@ import * as stats from './stats'
 import * as settings from './settings'
 import * as video from './video'
 import * as message from './message'
+import * as review from './review'
 
-export { auth, user, pet, product, order, stats, settings, video, message }
+export { auth, user, pet, product, order, stats, settings, video, message, review }
