@@ -3,7 +3,8 @@ from datetime import datetime
 from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import desc, or_
 
-from app.models.user import User, UserFollow
+from app.models.user import User
+from app.models.user_follow import UserFollow
 from app.models.pet import Pet, PetComment
 from app.models.video import PetVideo, VideoComment
 from app.repositories.base import BaseRepository
