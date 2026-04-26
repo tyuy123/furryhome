@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 class ProductBase(BaseModel):
     name: str = Field(..., min_length=1, max_length=200)
     image_url: str
+    images: Optional[str] = None
     description: Optional[str] = None
     price: Decimal = Field(..., gt=0)
     original_price: Optional[Decimal] = Field(None, gt=0)
@@ -23,6 +24,7 @@ class ProductCreate(ProductBase):
 class ProductUpdate(BaseModel):
     name: Optional[str] = Field(None, min_length=1, max_length=200)
     image_url: Optional[str] = None
+    images: Optional[str] = None
     description: Optional[str] = None
     price: Optional[Decimal] = Field(None, gt=0)
     original_price: Optional[Decimal] = Field(None, gt=0)
@@ -47,6 +49,7 @@ class ProductPublic(BaseModel):
     id: int
     name: str
     image_url: str
+    images: Optional[str] = None
     description: Optional[str]
     price: Decimal
     original_price: Optional[Decimal]

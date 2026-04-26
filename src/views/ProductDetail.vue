@@ -16,8 +16,40 @@
     <template v-else>
       <div v-if="product.id" class="product-detail">
         <div class="product-gallery">
-          <div class="main-image">
-            <img :src="product.image" :alt="product.name" class="product-img" />
+          <div 
+            class="main-image-container" 
+            @mousemove="handleMouseMove" 
+            @mouseleave="handleMouseLeave"
+            @mouseenter="handleMouseEnter"
+          >
+            <div class="main-image">
+              <img 
+                ref="mainImageRef"
+                :src="currentImage" 
+                :alt="product.name" 
+                class="product-img" 
+              />
+              <div v-if="isZooming" class="zoom-lens" :style="zoomLensStyle"></div>
+            </div>
+            <div v-if="isZooming" class="zoom-view" :style="zoomViewStyle">
+              <img 
+                :src="currentImage" 
+                :alt="product.name" 
+                class="zoom-img" 
+                :style="zoomImgStyle" 
+              />
+            </div>
+          </div>
+          <div v-if="productImages.length > 1" class="thumbnail-list">
+            <div 
+              v-for="(img, index) in productImages" 
+              :key="index"
+              class="thumbnail-item"
+              :class="{ active: index === currentImageIndex }"
+              @click="switchImage(index)"
+            >
+              <img :src="img" :alt="`缩略图${index + 1}`" class="thumbnail-img" />
+            </div>
           </div>
         </div>
         
@@ -157,7 +189,7 @@
                 v-for="(img, idx) in (Array.isArray(review.images) ? review.images : (typeof review.images === 'string' ? review.images.split(',') : []))" 
                 :key="idx"
                 :src="img.trim()" 
-                :alt="`评价图片${idx + 1}" 
+                :alt="`评价图片${idx + 1}`" 
                 class="review-image"
               />
             </div>
@@ -175,7 +207,7 @@
                   v-for="(img, idx) in (Array.isArray(review.follow_images) ? review.follow_images : (typeof review.follow_images === 'string' ? review.follow_images.split(',') : []))" 
                   :key="idx"
                   :src="img.trim()" 
-                  :alt="`追评图片${idx + 1}" 
+                  :alt="`追评图片${idx + 1}`" 
                   class="follow-image"
                 />
               </div>
@@ -205,7 +237,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, reactive } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useCartStore } from '@/stores/cart'
 import { useUserStore } from '@/stores/user'
@@ -224,6 +256,49 @@ const productId = computed(() => parseInt(route.params.id) || 0)
 const product = ref<any>({})
 const quantity = ref(1)
 const loading = ref(false)
+
+const currentImageIndex = ref(0)
+const productImages = ref<string[]>([])
+
+const isZooming = ref(false)
+const mainImageRef = ref<HTMLImageElement | null>(null)
+const zoomState = reactive({
+  mouseX: 0,
+  mouseY: 0,
+  imgWidth: 0,
+  imgHeight: 0
+})
+
+const zoomScale = 2
+const lensSize = 100
+
+const currentImage = computed(() => {
+  if (productImages.value.length > 0 && currentImageIndex.value < productImages.value.length) {
+    return productImages.value[currentImageIndex.value]
+  }
+  return product.value.image || ''
+})
+
+const zoomLensStyle = computed(() => ({
+  left: `${zoomState.mouseX - lensSize / 2}px`,
+  top: `${zoomState.mouseY - lensSize / 2}px`,
+  width: `${lensSize}px`,
+  height: `${lensSize}px`
+}))
+
+const zoomViewStyle = computed(() => ({
+  width: `${lensSize * zoomScale}px`,
+  height: `${lensSize * zoomScale}px`
+}))
+
+const zoomImgStyle = computed(() => {
+  const x = zoomState.mouseX / zoomState.imgWidth * 100
+  const y = zoomState.mouseY / zoomState.imgHeight * 100
+  return {
+    transform: `scale(${zoomScale})`,
+    transformOrigin: `${x}% ${y}%`
+  }
+})
 
 const reviews = ref<ProductReview[]>([])
 const reviewsLoading = ref(false)
@@ -253,12 +328,56 @@ const fetchProduct = async () => {
       stock: data.stock || 999,
       category_id: data.category_id
     }
+    
+    const images: string[] = []
+    if (data.image_url) {
+      images.push(getImageUrl(data.image_url))
+    }
+    if (data.images) {
+      const otherImages = data.images.split(',').map((s: string) => s.trim()).filter((s: string) => s)
+      for (const img of otherImages) {
+        const imgUrl = getImageUrl(img)
+        if (imgUrl && !images.includes(imgUrl)) {
+          images.push(imgUrl)
+        }
+      }
+    }
+    productImages.value = images
+    currentImageIndex.value = 0
   } catch (error) {
     console.error('Failed to fetch product:', error)
     product.value = {}
+    productImages.value = []
   } finally {
     loading.value = false
   }
+}
+
+const switchImage = (index: number) => {
+  currentImageIndex.value = index
+}
+
+const handleMouseEnter = () => {
+  isZooming.value = true
+}
+
+const handleMouseLeave = () => {
+  isZooming.value = false
+}
+
+const handleMouseMove = (e: MouseEvent) => {
+  const container = e.currentTarget as HTMLElement
+  const rect = container.getBoundingClientRect()
+  const mainImage = container.querySelector('.main-image') as HTMLElement
+  
+  if (!mainImage) return
+  
+  const imgRect = mainImage.getBoundingClientRect()
+  
+  zoomState.mouseX = Math.max(0, Math.min(imgRect.width, e.clientX - imgRect.left))
+  zoomState.mouseY = Math.max(0, Math.min(imgRect.height, e.clientY - imgRect.top))
+  zoomState.imgWidth = imgRect.width
+  zoomState.imgHeight = imgRect.height
 }
 
 const fetchRatingStats = async () => {
@@ -440,8 +559,17 @@ onMounted(() => {
   gap: 15px;
 }
 
+.main-image-container {
+  position: relative;
+  display: flex;
+  gap: 20px;
+  cursor: crosshair;
+}
+
 .main-image {
+  position: relative;
   width: 100%;
+  max-width: 450px;
   aspect-ratio: 1/1;
   border-radius: 20px;
   overflow: hidden;
@@ -450,6 +578,63 @@ onMounted(() => {
 }
 
 .product-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.zoom-lens {
+  position: absolute;
+  border: 2px solid #409eff;
+  background-color: rgba(64, 158, 255, 0.1);
+  pointer-events: none;
+  z-index: 10;
+}
+
+.zoom-view {
+  position: absolute;
+  left: calc(100% + 20px);
+  top: 0;
+  border-radius: 20px;
+  border: 3px solid #f5deb3;
+  background-color: #f9f5f0;
+  overflow: hidden;
+  z-index: 100;
+}
+
+.zoom-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.thumbnail-list {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.thumbnail-item {
+  width: 70px;
+  height: 70px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2px solid #f5deb3;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.thumbnail-item:hover {
+  border-color: #87ceeb;
+  transform: scale(1.05);
+}
+
+.thumbnail-item.active {
+  border-color: #409eff;
+  box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.3);
+}
+
+.thumbnail-img {
   width: 100%;
   height: 100%;
   object-fit: cover;

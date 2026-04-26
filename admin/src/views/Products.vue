@@ -162,6 +162,10 @@
         <el-form-item label="图片">
           <el-tabs v-model="imageUploadType" type="card">
             <el-tab-pane label="上传图片" name="upload">
+              <div class="upload-hint">
+                <span style="color: #f5576c; margin-right: 4px;">提示：</span>
+                最多上传10张图片，拖拽可调整顺序，第一张作为主图
+              </div>
               <el-upload
                 ref="uploadRef"
                 :action="uploadUrl"
@@ -170,10 +174,15 @@
                 :on-error="handleUploadError"
                 :before-upload="beforeUpload"
                 :file-list="fileList"
-                :limit="1"
+                :limit="10"
                 :on-exceed="handleExceed"
                 list-type="picture-card"
                 accept="image/*"
+                :on-preview="handlePreview"
+                :on-remove="handleRemove"
+                :on-change="handleFileListChange"
+                :auto-upload="true"
+                :data="{ type: 'product' }"
               >
                 <el-icon><Plus /></el-icon>
                 <template #tip>
@@ -184,19 +193,31 @@
             <el-tab-pane label="网络图片" name="url">
               <el-input
                 v-model="formData.image_url"
-                placeholder="请输入图片URL"
+                placeholder="请输入主图URL（用逗号分隔多图URL）"
                 @blur="handleUrlChange"
               />
+              <div class="url-hint">多个URL用英文逗号分隔，第一个为主图</div>
             </el-tab-pane>
           </el-tabs>
         </el-form-item>
         <el-form-item label="图片预览">
-          <el-image
-            v-if="formData.image_url"
-            :src="formData.image_url"
-            fit="cover"
-            style="width: 150px; height: 150px; border-radius: 8px;"
-          />
+          <div v-if="fileList.length > 0" class="preview-list">
+            <div 
+              v-for="(file, index) in fileList" 
+              :key="index"
+              class="preview-item"
+              :class="{ 'is-main': index === 0 }"
+            >
+              <el-image
+                :src="file.url || (file.response?.url || file.response?.image_url)"
+                fit="cover"
+                style="width: 80px; height: 80px; border-radius: 4px;"
+                :preview-src-list="fileList.map(f => f.url || (f.response?.url || f.response?.image_url))"
+                :initial-index="index"
+              />
+              <span class="preview-index">{{ index === 0 ? '主图' : `图${index + 1}` }}</span>
+            </div>
+          </div>
           <span v-else class="image-placeholder">请上传图片或输入图片URL预览</span>
         </el-form-item>
         <el-form-item label="描述" prop="description">
@@ -311,6 +332,7 @@ const formData = reactive({
   id: 0,
   name: '',
   image_url: '',
+  images: '',
   description: '',
   price: 0,
   original_price: 0,
@@ -476,6 +498,7 @@ const handleAdd = () => {
   formData.id = 0
   formData.name = ''
   formData.image_url = ''
+  formData.images = ''
   formData.description = ''
   formData.price = 0
   formData.original_price = 0
@@ -493,6 +516,7 @@ const handleEdit = (row: any) => {
   formData.id = row.id
   formData.name = row.name
   formData.image_url = row.image_url
+  formData.images = row.images || ''
   formData.description = row.description || ''
   formData.price = row.price
   formData.original_price = row.original_price || 0
@@ -500,13 +524,21 @@ const handleEdit = (row: any) => {
   formData.category_id = row.category_id
   formData.is_featured = row.is_featured
   formData.is_active = row.is_active
-  imageUploadType.value = 'url'
-  fileList.value = row.image_url ? [
-    {
-      name: 'preview',
-      url: row.image_url
-    }
-  ] : []
+  
+  const allImages: string[] = []
+  if (row.image_url) {
+    allImages.push(row.image_url)
+  }
+  if (row.images) {
+    const otherImages = row.images.split(',').map((s: string) => s.trim()).filter((s: string) => s && s !== row.image_url)
+    allImages.push(...otherImages)
+  }
+  
+  imageUploadType.value = allImages.length > 0 ? 'upload' : 'upload'
+  fileList.value = allImages.map((url, idx) => ({
+    name: `图片${idx + 1}`,
+    url: url
+  }))
   dialogVisible.value = true
 }
 
@@ -525,11 +557,7 @@ const beforeUpload = (file: any) => {
 }
 
 const handleUploadSuccess = (response: any, file: any, fileList: any[]) => {
-  if (response && response.url) {
-    formData.image_url = response.url
-    ElMessage.success('图片上传成功')
-  } else if (response && response.image_url) {
-    formData.image_url = response.image_url
+  if (response && (response.url || response.image_url)) {
     ElMessage.success('图片上传成功')
   } else {
     ElMessage.error('上传失败，请重试')
@@ -542,19 +570,54 @@ const handleUploadError = (error: any) => {
 }
 
 const handleExceed = (files: any[], fileList: any[]) => {
-  ElMessage.warning('只能上传一张图片')
+  ElMessage.warning('最多只能上传10张图片')
+}
+
+const handleFileListChange = (file: any, fileList: any[]) => {
+  updateFormDataFromFileList(fileList)
+}
+
+const handleRemove = (file: any, fileList: any[]) => {
+  updateFormDataFromFileList(fileList)
+  ElMessage.success('已移除图片')
+}
+
+const handlePreview = (file: any) => {
+  console.log('预览图片:', file.url)
+}
+
+const updateFormDataFromFileList = (fileList: any[]) => {
+  const urls: string[] = []
+  for (const file of fileList) {
+    const url = file.url || (file.response?.url || file.response?.image_url)
+    if (url) {
+      urls.push(url)
+    }
+  }
+  
+  if (urls.length > 0) {
+    formData.image_url = urls[0]
+    formData.images = urls.slice(1).join(',')
+  } else {
+    formData.image_url = ''
+    formData.images = ''
+  }
 }
 
 const handleUrlChange = () => {
   if (formData.image_url) {
-    fileList.value = [
-      {
-        name: 'preview',
-        url: formData.image_url
-      }
-    ]
+    const urls = formData.image_url.split(',').map(s => s.trim()).filter(s => s)
+    fileList.value = urls.map((url, idx) => ({
+      name: `图片${idx + 1}`,
+      url: url
+    }))
+    if (urls.length > 0) {
+      formData.image_url = urls[0]
+      formData.images = urls.slice(1).join(',')
+    }
   } else {
     fileList.value = []
+    formData.images = ''
   }
 }
 
@@ -614,6 +677,7 @@ const handleSubmit = async () => {
           await product.updateProduct(formData.id, {
             name: formData.name,
             image_url: formData.image_url,
+            images: formData.images || undefined,
             description: formData.description,
             price: formData.price,
             original_price: formData.original_price,
@@ -626,6 +690,7 @@ const handleSubmit = async () => {
           await product.createProduct({
             name: formData.name,
             image_url: formData.image_url,
+            images: formData.images || undefined,
             description: formData.description,
             price: formData.price,
             original_price: formData.original_price,
@@ -681,5 +746,60 @@ onMounted(() => {
   align-items: center;
   color: #909399;
   font-size: 14px;
+}
+
+.upload-hint {
+  font-size: 13px;
+  color: #606266;
+  margin-bottom: 8px;
+  padding: 4px 8px;
+  background-color: #fdf6ec;
+  border-radius: 4px;
+}
+
+.url-hint {
+  font-size: 12px;
+  color: #909399;
+  margin-top: 6px;
+}
+
+.preview-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.preview-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.preview-item.is-main {
+  position: relative;
+}
+
+.preview-item.is-main::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  border: 2px solid #409eff;
+  border-radius: 6px;
+  z-index: 1;
+}
+
+.preview-index {
+  font-size: 12px;
+  color: #909399;
+}
+
+.preview-item.is-main .preview-index {
+  color: #409eff;
+  font-weight: bold;
 }
 </style>

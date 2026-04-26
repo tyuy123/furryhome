@@ -10,6 +10,7 @@ class Product(Base):
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)
     name = Column(String(200), nullable=False)
     image_url = Column(Text, nullable=False)
+    images = Column(Text, nullable=True)
     description = Column(Text)
     price = Column(DECIMAL(10, 2), nullable=False)
     original_price = Column(DECIMAL(10, 2))

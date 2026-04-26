@@ -150,6 +150,7 @@ export interface Product {
   id: number
   name: string
   image_url?: string
+  images?: string
   description?: string
   price: number
   original_price?: number
@@ -168,6 +169,7 @@ export interface ProductPublic {
   id: number
   name: string
   image_url?: string
+  images?: string
   description?: string
   price: number
   original_price?: number

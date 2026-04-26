@@ -12,6 +12,7 @@ export interface Product {
   id: number
   name: string
   image_url: string
+  images?: string
   description?: string
   price: number
   original_price?: number
@@ -37,6 +38,7 @@ export interface ProductListParams {
 export interface CreateProductParams {
   name: string
   image_url: string
+  images?: string
   description?: string
   price: number
   original_price?: number
@@ -49,6 +51,7 @@ export interface CreateProductParams {
 export interface UpdateProductParams {
   name?: string
   image_url?: string
+  images?: string
   description?: string
   price?: number
   original_price?: number
