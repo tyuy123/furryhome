@@ -36,12 +36,11 @@
               <video
                 :ref="el => setVideoRef(el, video.id)"
                 :src="getVideoUrl(video.video_url)"
-                class="preview-video"
+                class="preview-video video-visible"
                 muted
                 playsinline
                 preload="metadata"
                 @timeupdate="handleTimeUpdate($event, video.id)"
-                class="video-visible"
               >
                 您的浏览器不支持视频播放。
               </video>
