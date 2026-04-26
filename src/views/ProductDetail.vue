@@ -270,7 +270,7 @@ const zoomState = reactive({
 })
 
 const zoomScale = 2
-const lensSize = 100
+const lensSize = 250
 
 const currentImage = computed(() => {
   if (productImages.value.length > 0 && currentImageIndex.value < productImages.value.length) {

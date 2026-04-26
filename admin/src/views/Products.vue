@@ -589,8 +589,9 @@ const handlePreview = (file: any) => {
 const updateFormDataFromFileList = (fileList: any[]) => {
   const urls: string[] = []
   for (const file of fileList) {
-    const url = file.url || (file.response?.url || file.response?.image_url)
-    if (url) {
+    const responseUrl = file.response?.url || file.response?.image_url
+    const url = responseUrl || file.url
+    if (url && !url.startsWith('blob:')) {
       urls.push(url)
     }
   }
