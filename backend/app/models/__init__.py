@@ -8,9 +8,9 @@ from app.models.virtual_pet import VirtualPet
 from app.models.user_follow import UserFollow
 from app.models.points import CheckInRecord, PointsRecord, PointsProduct, PointsOrder
 from app.models.review import ProductReview
+from app.models.support import SupportSession, SupportMessage, SessionStatus, SenderType
 from app.models.user import User
 from app.models.message import MessageConversation, Message
-from app.models.support import SupportSession, SupportMessage, SessionStatus, SenderType
 
 __all__ = [
     "Category", 
@@ -34,11 +34,11 @@ __all__ = [
     "PointsProduct",
     "PointsOrder",
     "ProductReview",
-    "User",
-    "MessageConversation",
-    "Message",
     "SupportSession",
     "SupportMessage",
     "SessionStatus",
-    "SenderType"
+    "SenderType",
+    "User",
+    "MessageConversation",
+    "Message"
 ]
